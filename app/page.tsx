@@ -1287,6 +1287,174 @@ export default function SuperAdminPage(){
 
 
 
+/* Navigation rebuild v2: distinct floating dock + genuinely redesigned sidebar */
+.superadmin-shell{--nav-ink:#11110f;--nav-gold:#d6b56f;--nav-gold-light:#f2dfb4;--nav-paper:#fbfaf7}
+.superadmin-sidebar{
+ width:276px!important;min-width:276px!important;min-height:100dvh!important;
+ height:100dvh!important;position:sticky!important;top:0!important;
+ padding:25px 17px 20px!important;gap:0!important;overflow-y:auto!important;
+ background:radial-gradient(ellipse at 10% 0%,#393124 0%,transparent 38%),linear-gradient(180deg,#171715 0%,#0d0d0c 100%)!important;
+ color:#f7f3e9!important;border:0!important;border-left:1px solid #d2ae6840!important;
+ box-shadow:12px 0 34px #00000012!important;
+}
+.superadmin-sidebar-brand{
+ position:relative!important;min-height:68px!important;padding:4px 5px 20px!important;
+ margin-bottom:20px!important;border-bottom:1px solid #ffffff18!important;
+ gap:12px!important;
+}
+.superadmin-sidebar-brand-icon{
+ width:44px!important;height:44px!important;border-radius:14px!important;
+ background:linear-gradient(145deg,#f4dfb1,#bd954d)!important;color:#181611!important;
+ box-shadow:0 7px 20px #d6b56f30!important;
+}
+.superadmin-sidebar-brand-copy{display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0}
+.superadmin-sidebar-brand-copy b{font-size:13px!important;letter-spacing:.35px!important;color:#fff!important}
+.superadmin-sidebar-brand-copy div{font-size:10px!important;letter-spacing:2px!important;color:#d6b56f!important}
+.superadmin-sidebar-close{display:none!important}
+.superadmin-sidebar>div:nth-child(2){
+ margin:5px 9px 12px!important;color:#a99d83!important;font-size:10px!important;
+ letter-spacing:1.8px!important;font-weight:800!important;
+}
+.superadmin-sidebar nav{display:grid!important;gap:7px!important;padding:0!important}
+.superadmin-sidebar nav button{
+ position:relative!important;width:100%!important;min-height:49px!important;
+ display:flex!important;align-items:center!important;gap:13px!important;
+ padding:0 14px!important;border:1px solid transparent!important;border-radius:13px!important;
+ color:#c7c2b7!important;background:transparent!important;text-align:right!important;
+ font-size:13px!important;font-weight:650!important;letter-spacing:0!important;
+ transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease!important;
+}
+.superadmin-sidebar nav button svg{width:18px!important;height:18px!important;color:#bca16c!important;flex:0 0 18px!important}
+.superadmin-sidebar nav button span{
+ display:block!important;margin-right:auto!important;width:7px!important;height:7px!important;
+ border-radius:50%!important;background:#f0d69e!important;box-shadow:0 0 0 4px #d6b56f20!important;
+}
+.superadmin-sidebar nav button[style*="#267448"],
+.superadmin-sidebar nav button[style*="rgb(38, 116, 72)"]{
+ color:#f5dfad!important;background:linear-gradient(100deg,#d6b56f20,#d6b56f0b)!important;
+ border-color:#d6b56f55!important;box-shadow:inset -3px 0 #d6b56f,0 6px 16px #00000020!important;
+}
+.superadmin-sidebar nav button[style*="#267448"] svg{color:#f0d69e!important}
+.superadmin-sidebar nav button:hover{
+ color:#fff!important;background:#ffffff0d!important;border-color:#ffffff12!important;
+ transform:translateX(-2px)!important;
+}
+.superadmin-sidebar>div[style*="#1b5a3b"]{
+ margin-top:auto!important;padding:15px!important;border-radius:15px!important;
+ background:linear-gradient(145deg,#29251d,#1c1b17)!important;
+ border:1px solid #d6b56f35!important;color:#c9c1b1!important;
+}
+.superadmin-sidebar>div[style*="#1b5a3b"] div{color:#f4e4c2!important}
+.superadmin-sidebar>div[style*="#1b5a3b"] p{color:#bdb5a5!important}
+.superadmin-sidebar>button{
+ min-height:47px!important;margin-top:12px!important;padding:0 14px!important;
+ border:1px solid #ffffff20!important;border-radius:13px!important;
+ background:#ffffff08!important;color:#e8e2d7!important;font-size:13px!important;
+}
+.superadmin-sidebar>button:hover{background:#d6b56f18!important;border-color:#d6b56f65!important;color:#f4dfb1!important}
+.superadmin-sidebar>button svg{color:#d6b56f!important}
+
+/* Bottom navigation: floating dark glass dock with legible labels and clear active state */
+.superadmin-app-nav{
+ display:none!important;position:fixed!important;z-index:180!important;
+ left:50%!important;right:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;width:min(520px,calc(100vw - 28px))!important;
+ min-height:76px!important;padding:9px 10px!important;gap:5px!important;
+ align-items:center!important;justify-content:space-between!important;
+ border:1px solid #d6b56f65!important;border-radius:23px!important;
+ background:linear-gradient(145deg,#24221d 0%,#11110f 75%)!important;
+ box-shadow:0 14px 38px #00000038,0 2px 9px #00000024,inset 0 1px #ffffff16!important;
+ backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important;
+}
+.superadmin-app-nav button{
+ position:relative!important;flex:1 1 0!important;min-width:0!important;height:56px!important;
+ min-height:56px!important;padding:7px 3px!important;margin:0!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:4px!important;border:1px solid transparent!important;
+ border-radius:15px!important;background:transparent!important;color:#c5c0b4!important;
+ box-shadow:none!important;font-size:10px!important;font-weight:700!important;
+ line-height:1.15!important;white-space:nowrap!important;
+ transition:background .2s ease,color .2s ease,transform .2s ease!important;
+}
+.superadmin-app-nav button svg{width:19px!important;height:19px!important;flex:0 0 auto!important;color:currentColor!important}
+.superadmin-app-nav button span{display:block!important;color:inherit!important;font-size:10px!important}
+.superadmin-app-nav button.active{
+ color:#f2dcae!important;background:linear-gradient(180deg,#d6b56f26,#d6b56f0d)!important;
+ border-color:#d6b56f35!important;box-shadow:inset 0 -2px #d6b56f!important;
+}
+.superadmin-app-nav button.active svg{color:#f2dcae!important}
+.superadmin-app-nav button:active{transform:scale(.94)!important}
+.superadmin-app-nav button.app-nav-create{
+ flex:0 0 58px!important;width:58px!important;height:58px!important;min-height:58px!important;
+ margin-top:-23px!important;border:3px solid #171612!important;border-radius:19px!important;
+ background:linear-gradient(145deg,#f2dfb4,#c29a52)!important;color:#171510!important;
+ box-shadow:0 7px 19px #00000055,0 0 0 1px #d6b56f!important;
+}
+.superadmin-app-nav button.app-nav-create svg{width:26px!important;height:26px!important;color:#171510!important}
+.superadmin-app-nav button.app-nav-more{color:#c5c0b4!important}
+.superadmin-app-nav button.app-nav-more:active{background:#d6b56f20!important}
+
+/* Responsive sidebar becomes a proper slide-in drawer, not a cramped top strip */
+@media(max-width:760px){
+ .superadmin-shell{display:block!important;min-height:100dvh!important;padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+ .superadmin-sidebar{
+  position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;
+  z-index:230!important;width:min(86vw,350px)!important;min-width:0!important;
+  height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;
+  padding:calc(20px + env(safe-area-inset-top)) 17px calc(20px + env(safe-area-inset-bottom))!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;
+  transform:translateX(110%)!important;transition:transform .34s cubic-bezier(.2,.8,.2,1)!important;
+  box-shadow:-24px 0 70px #0008!important;border-left:1px solid #d6b56f70!important;
+ }
+ .superadmin-shell.menu-open .superadmin-sidebar{transform:translateX(0)!important}
+ .superadmin-sidebar-brand{padding:4px 3px 18px!important;margin-bottom:18px!important}
+ .superadmin-sidebar-close{
+  display:grid!important;place-items:center!important;flex:0 0 36px!important;
+  width:36px!important;height:36px!important;margin-right:auto!important;
+  border:1px solid #d6b56f50!important;border-radius:11px!important;
+  background:#d6b56f18!important;color:#f2dfb4!important;
+ }
+ .superadmin-sidebar nav{display:grid!important;gap:7px!important;overflow:visible!important;padding:0!important}
+ .superadmin-sidebar nav button{
+  width:100%!important;min-height:51px!important;height:51px!important;
+  justify-content:flex-start!important;padding:0 15px!important;font-size:14px!important;
+ }
+ .superadmin-sidebar nav button span{display:block!important}
+ .superadmin-sidebar>div:nth-child(2){display:block!important}
+ .superadmin-sidebar>div[style*="#1b5a3b"]{display:block!important}
+ .superadmin-sidebar>button{
+  position:static!important;width:100%!important;height:48px!important;min-height:48px!important;
+  margin-top:14px!important;justify-content:flex-start!important;font-size:14px!important;
+ }
+ .superadmin-drawer-overlay{
+  display:block!important;position:fixed!important;inset:0!important;z-index:220!important;
+  width:100vw!important;height:100dvh!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:#090907a8!important;
+  backdrop-filter:blur(4px)!important;-webkit-backdrop-filter:blur(4px)!important;
+ }
+ .superadmin-app-nav{display:flex!important}
+ .superadmin-content{width:100%!important;max-width:100vw!important;padding-bottom:22px!important}
+ .superadmin-menu-trigger{display:inline-flex!important}
+ .superadmin-content:has(.superadmin-editor-panel) .superadmin-app-nav,
+ .superadmin-shell:has(.superadmin-editor-panel) .superadmin-app-nav{display:none!important}
+}
+@media(min-width:761px){
+ .superadmin-app-nav{display:none!important}
+ .superadmin-sidebar-close{display:none!important}
+}
+@media(max-width:380px){
+ .superadmin-app-nav{width:calc(100vw - 20px)!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;padding:7px 6px!important;min-height:70px!important}
+ .superadmin-app-nav button{height:52px!important;min-height:52px!important}
+ .superadmin-app-nav button.app-nav-create{width:53px!important;flex-basis:53px!important;height:53px!important;min-height:53px!important}
+ .superadmin-app-nav button span{font-size:9px!important}
+ .superadmin-sidebar{width:min(90vw,340px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .superadmin-sidebar,.superadmin-sidebar nav button,.superadmin-app-nav button{transition:none!important}
+}
+
+
+
 `}</style>
  </main>;
 }
