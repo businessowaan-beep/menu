@@ -110,7 +110,7 @@ export default function SuperAdminPage(){
    {tab==="announcements"&&<section style={{background:"#fff",border:"1px solid #e6ebf2",borderRadius:17,padding:22,maxWidth:900}}><h2 style={{fontSize:19,marginTop:0}}>إعلانات المنصة</h2><p style={{fontSize:12,color:"#8290a3",lineHeight:1.8}}>تحفظ الإعلانات في قاعدة البيانات كمسودات نشطة. إظهارها داخل لوحة العميل يحتاج ربط واجهة الإعلانات في لوحة المتجر.</p><div style={{display:"grid",gap:12}}><label><span style={label}>عنوان الإعلان</span><input style={field} value={announcementForm.title} onChange={e=>AF({...announcementForm,title:e.target.value})}/></label><label><span style={label}>نص الإعلان</span><textarea style={{...field,minHeight:110}} value={announcementForm.message} onChange={e=>AF({...announcementForm,message:e.target.value})}/></label></div><button disabled={busy} onClick={async()=>{B(true);E("");N("");try{const r=await fetch("/api/platform/console",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"announcement",...announcementForm})});const d=await r.json();if(!r.ok)throw new Error(d.error);AF({title:"",message:""});N("تم حفظ الإعلان");await load()}catch(e:any){E(e.message||"تعذر حفظ الإعلان")}finally{B(false)}}} style={{marginTop:14,padding:"11px 17px",border:0,borderRadius:10,background:"#124B32",color:"#fff",fontWeight:800}}>حفظ الإعلان</button><div style={{display:"grid",gap:10,marginTop:20}}>{(consoleData.announcements||[]).map((a:any)=><div key={a._id} style={{padding:13,border:"1px solid #e8edf0",borderRadius:12}}><div style={{display:"flex",justifyContent:"space-between",gap:10}}><b>{a.title}</b><span style={{fontSize:11,color:a.active?"#267448":"#a0a9b4"}}>{a.active?"منشور":"موقوف"}</span></div><p style={{fontSize:12,lineHeight:1.8,color:"#657386"}}>{a.message}</p><button onClick={async()=>{await fetch("/api/platform/console",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"announcement",id:a._id,active:!a.active})});await load()}} style={{padding:"7px 10px",border:"1px solid #e1e8e4",borderRadius:8,background:"#fff"}}>{a.active?"إيقاف الإعلان":"تفعيل الإعلان"}</button></div>)}</div></section>}
    {tab==="activity"&&<section style={{background:"#fff",border:"1px solid #e6ebf2",borderRadius:17,padding:20}}><h2 style={{fontSize:18,marginTop:0}}>سجل نشاط المنصة</h2>{activity.map((a,i)=><div key={a._id||i} style={{display:"flex",gap:12,padding:"13px 0",borderBottom:"1px solid #eef1f5"}}><div style={{width:34,height:34,borderRadius:10,background:"#EFF8F0",display:"grid",placeItems:"center",color:"#267448"}}><Activity size={16}/></div><div><b style={{fontSize:13}}>{a.storeName||a.slug||"المنصة"}</b><div style={{fontSize:12,color:"#77859a",marginTop:4}}>{a.type==="subscription_renewed"?"تجديد اشتراك":a.type==="store_created"?"إنشاء متجر":"تعديل بيانات المتجر"}</div><small style={{color:"#9aa5b5"}}>{a.createdAt?new Date(a.createdAt).toLocaleString("ar-JO"):""}</small></div></div>)}{!activity.length&&<p style={{color:"#8290a3"}}>لا يوجد نشاط مسجل حالياً.</p>}</section>}
    {tab==="settings"&&<section style={{background:"#fff",border:"1px solid #e6ebf2",borderRadius:17,padding:22,maxWidth:850}}><h2 style={{fontSize:18,marginTop:0}}>الإعدادات العامة للمنصة</h2><p style={{fontSize:13,color:"#8290a3",lineHeight:1.7}}>هذه الإعدادات تخص منصة SOWWAN MENU STORE نفسها، ولا تغيّر بيانات المتاجر الفردية.</p><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:16,marginTop:20}}><label><span style={label}>اسم المنصة</span><input style={field} value={settings.platformName||""} onChange={e=>SS({...settings,platformName:e.target.value})}/></label><label><span style={label}>بريد الدعم</span><input style={field} value={settings.supportEmail||""} onChange={e=>SS({...settings,supportEmail:e.target.value})}/></label><label><span style={label}>هاتف الدعم</span><input style={field} value={settings.supportPhone||""} onChange={e=>SS({...settings,supportPhone:e.target.value})}/></label><label><span style={label}>مدة الاشتراك الافتراضية (شهر)</span><input style={field} type="number" min="1" max="60" value={settings.defaultSubscriptionMonths||1} onChange={e=>SS({...settings,defaultSubscriptionMonths:Number(e.target.value)})}/></label></div><label style={{display:"flex",alignItems:"center",gap:10,marginTop:22,fontSize:13,fontWeight:700}}><input type="checkbox" checked={!!settings.maintenanceMode} onChange={e=>SS({...settings,maintenanceMode:e.target.checked})}/> وضع الصيانة: إيقاف ظهور المتاجر مؤقتاً مع إبقاء لوحة السوبر أدمن متاحة</label><label style={{display:"block",marginTop:16}}><span style={label}>رسالة الصيانة التي تظهر للزوار</span><input style={field} value={settings.maintenanceMessage||""} onChange={e=>SS({...settings,maintenanceMessage:e.target.value})} placeholder="نعمل على تحسين الخدمة، عودوا قريباً"/></label><button onClick={saveSettings} disabled={busy} style={{marginTop:22,padding:"12px 20px",border:0,borderRadius:11,background:"#124B32",color:"#fff",fontWeight:800,cursor:"pointer"}}>حفظ إعدادات المنصة</button></section>}
-   {tab!=="editor"&&<><nav className="superadmin-mobile-dock" aria-label="التنقل الرئيسي">{[{id:"overview",name:"الرئيسية",icon:LayoutDashboard},{id:"stores",name:"المتاجر",icon:Store},{id:"subscriptions",name:"الاشتراكات",icon:Wallet},{id:"reports",name:"التقارير",icon:BarChart3}].map(item=><button key={item.id} className={tab===item.id?"active":""} onClick={()=>navigateTab(item.id)}><item.icon size={19}/><span>{item.name}</span></button>)}</nav><button className="superadmin-create-fab" onClick={startNew} aria-label="إنشاء متجر جديد"><Plus size={25}/><span>متجر جديد</span></button></>}
+   {tab!=="editor"&&<nav className="superadmin-mobile-dock superadmin-app-nav" aria-label="التنقل الرئيسي"><button className={tab==="overview"?"active":""} onClick={()=>navigateTab("overview")}><LayoutDashboard size={19}/><span>الرئيسية</span></button><button className={tab==="stores"?"active":""} onClick={()=>navigateTab("stores")}><Store size={19}/><span>المتاجر</span></button><button className="app-nav-create" onClick={startNew} aria-label="إنشاء متجر جديد"><Plus size={25}/></button><button className={tab==="subscriptions"?"active":""} onClick={()=>navigateTab("subscriptions")}><Wallet size={19}/><span>الاشتراكات</span></button><button className="app-nav-more" onClick={()=>MM(true)} aria-label="المزيد"><Menu size={19}/><span>المزيد</span></button></nav>}
   </section>
   <style jsx global>{`
 
@@ -336,6 +336,165 @@ export default function SuperAdminPage(){
 @media(max-width:390px){.plans-fields{grid-template-columns:1fr!important}.login-v2-card{padding:22px 18px}}
 .plans-workspace{max-width:1120px;display:grid;gap:20px}.plans-heading{display:flex;justify-content:space-between;align-items:center;gap:16px}.plans-heading h2{font-size:23px;margin:6px 0}.plans-heading p{margin:0;color:#788a7e;font-size:13px;line-height:1.8}.plans-kicker{font-size:10px;letter-spacing:1.5px;color:#a27b2a;font-weight:800}.plans-add,.plans-save{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 17px;background:#17623d;color:#fff;font-weight:800}.plans-editor{background:#fff;border:1px solid #dcecdf;border-radius:19px;padding:21px;box-shadow:0 10px 35px #17452f08}.plans-editor-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}.plans-editor-title b,.plans-editor-title small{display:block}.plans-editor-title b{font-size:16px;color:#173d29}.plans-editor-title small{font-size:11px;color:#89988e;margin-top:5px}.plans-db-pill{display:flex;align-items:center;gap:5px;border-radius:99px;background:#edf7ee;color:#367349;padding:7px 10px;font-size:10px;font-weight:700}.plans-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.plans-fields label span{display:block;font-size:12px;font-weight:700;color:#405a49;margin-bottom:7px}.plans-features{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;padding:15px 0;border-top:1px solid #edf2ed;border-bottom:1px solid #edf2ed}.plans-features>b{width:100%;font-size:12px;color:#405a49}.plans-features label,.plans-active{display:flex;align-items:center;gap:7px;font-size:12px;color:#52675a}.plans-features input,.plans-active input{accent-color:#17623d;width:17px;height:17px}.plans-editor-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px}.plans-editor-footer>div{display:flex;align-items:center;gap:9px}.plans-reset{border:1px solid #dce7dd;border-radius:11px;padding:12px 15px;background:#fff;color:#52675a;font-weight:700}.plans-save:disabled{opacity:.5}.plans-list-heading{display:flex;align-items:center;justify-content:space-between}.plans-list-heading h3{margin:0;color:#173d29;font-size:17px}.plans-list-heading span{font-size:11px;color:#839188}.plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:13px}.plan-card{background:#fff;border:1px solid #dcecdf;border-radius:17px;padding:17px;min-width:0}.plan-card-disabled{opacity:.65}.plan-card-top{display:flex;align-items:center;justify-content:space-between}.plan-card-icon{width:36px;height:36px;border-radius:11px;background:#edf7ee;color:#267448;display:grid;place-items:center}.plan-status-on,.plan-status-off{font-size:10px;font-weight:800;padding:6px 9px;border-radius:99px}.plan-status-on{background:#e9f6eb;color:#267448}.plan-status-off{background:#f1f2f1;color:#788078}.plan-card h3{font-size:17px;margin:14px 0 5px;color:#173d29}.plan-card-price{font-size:27px;font-weight:800;color:#1c5535}.plan-card-price small{font-size:12px}.plan-card-price span{font-size:11px;font-weight:500;color:#849187}.plan-card-meta{font-size:10px;color:#839188;margin-top:7px}.plan-card-limits{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px;padding:12px 0;border-top:1px solid #edf2ed;border-bottom:1px solid #edf2ed}.plan-card-limits span{display:flex;justify-content:space-between;gap:5px;font-size:10px;color:#738176}.plan-card-limits b{color:#294e36}.plan-card-actions{display:flex;gap:8px;margin-top:12px}.plan-card-actions button{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;border:1px solid #dce7dd;border-radius:9px;padding:9px;background:#f8fbf8;color:#245a38;font-size:11px;font-weight:800}.plan-card-actions .plan-toggle{background:#fff;color:#8b6a24}.plan-card-actions .plan-delete{background:#fff7f5;color:#a33b2b;border-color:#f2d8d3}
 
-`}</style>
+`}
+/* SOWWAN luxury platform redesign — scoped to Super Admin only */
+.superadmin-shell{
+ --sa-ink:#25253a;--sa-muted:#85859a;--sa-line:#ece8e5;--sa-paper:#fffdfa;
+ --sa-plum:#45304f;--sa-plum-deep:#2b2439;--sa-jade:#34796b;--sa-gold:#c9a66b;
+ --sa-rose:#d78f8a;--sa-lilac:#eee8f4;
+ background:
+ radial-gradient(ellipse at 88% 3%,rgba(215,143,138,.14),transparent 27%),
+ radial-gradient(ellipse at 5% 70%,rgba(201,166,107,.12),transparent 30%),
+ #f7f4f1!important;color:var(--sa-ink)!important;
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;
+}
+.superadmin-sidebar{
+ background:linear-gradient(165deg,#30283e 0%,#463451 54%,#315c56 120%)!important;
+ border:0!important;box-shadow:10px 0 36px rgba(50,37,59,.12)!important;
+}
+.superadmin-sidebar>div:first-child{border-bottom:1px solid rgba(255,255,255,.13)!important}
+.superadmin-sidebar>div:first-child>div:first-child{
+ background:linear-gradient(145deg,#f0d9ad,#c9a66b)!important;color:#3a2d40!important;
+ box-shadow:0 8px 22px rgba(201,166,107,.22)
+}
+.superadmin-sidebar nav button{border-radius:14px!important;min-height:45px;transition:all .2s ease!important}
+.superadmin-sidebar nav button[style*="#267448"]{
+ background:linear-gradient(100deg,rgba(201,166,107,.23),rgba(255,255,255,.09))!important;
+ color:#fff!important;box-shadow:inset -3px 0 #e3c58f,0 7px 18px rgba(12,10,20,.08)!important
+}
+.superadmin-sidebar nav button[style*="transparent"]{color:#e1dbe5!important}
+.superadmin-sidebar nav button:hover{background:rgba(255,255,255,.1)!important;color:#fff!important}
+.superadmin-sidebar>div[style*="#1b5a3b"]{background:rgba(255,255,255,.075)!important;border:1px solid rgba(255,255,255,.12)!important}
+.superadmin-sidebar>button{border-color:rgba(255,255,255,.2)!important;color:#f7edf1!important}
+.superadmin-content{padding:30px clamp(18px,3vw,42px) 55px!important}
+.superadmin-content>header{border:0!important;padding:0 0 22px!important;margin-bottom:26px!important;align-items:center!important}
+.superadmin-content header>div:first-child>div:first-child{color:#a17e4e!important;letter-spacing:1.6px!important;font-size:10px!important}
+.superadmin-content header h1{font-size:clamp(25px,2.4vw,34px)!important;letter-spacing:-.8px!important;color:#342a40!important;font-weight:850!important}
+.superadmin-content header>div:first-child>div:last-child{color:#8b8792!important;font-size:13px!important}
+.superadmin-refresh,.superadmin-menu-trigger{border:1px solid #e8e0dc!important;background:rgba(255,255,255,.8)!important;color:#574660!important;border-radius:14px!important;box-shadow:0 5px 16px rgba(60,42,55,.05)}
+.superadmin-content section{
+ border:1px solid rgba(230,221,216,.88)!important;border-radius:23px!important;
+ background:rgba(255,253,250,.92)!important;box-shadow:0 12px 32px rgba(66,48,57,.055)!important;
+}
+.superadmin-content article{border:1px solid #eee7e2!important;border-radius:18px!important;background:#fffdfa!important;box-shadow:0 6px 18px rgba(66,48,57,.035)}
+.superadmin-content input,.superadmin-content select,.superadmin-content textarea{
+ border:1px solid #e7dfdb!important;border-radius:13px!important;background:#fff!important;color:#302a39!important;
+ box-shadow:0 2px 8px rgba(66,48,57,.025)!important;
+}
+.superadmin-content input:focus,.superadmin-content select:focus,.superadmin-content textarea:focus{
+ outline:0!important;border-color:#b79b78!important;box-shadow:0 0 0 4px rgba(201,166,107,.15)!important
+}
+.superadmin-content label{color:#675d6a!important}
+.superadmin-content table{border-radius:16px!important;overflow:hidden}
+.superadmin-content th{background:#f3eee9!important;color:#67596a!important}
+.superadmin-content td{border-color:#f0eae6!important;color:#4a4350!important}
+.superadmin-content button[style*="#124B32"]{background:linear-gradient(115deg,#4b3557,#34796b)!important;color:#fff!important;box-shadow:0 7px 18px rgba(69,48,79,.16)!important;border-radius:13px!important}
+.superadmin-content button[style*="#F4D35E"]{background:linear-gradient(115deg,#e9d3a8,#c9a66b)!important;color:#392d3d!important;border-radius:13px!important}
+.superadmin-content button[style*="#edf2f8"],.superadmin-content button[style*="#eaf5ee"]{background:#f0eaf3!important;color:#594365!important;border-radius:12px!important}
+.superadmin-content a{color:#557b70!important}
+.superadmin-content>div[style*="background: rgb(255, 241, 241)"],.superadmin-content>div[style*="background: rgb(239, 250, 243)"]{border-radius:15px!important}
+.superadmin-content section[style*="#142640"]{background:linear-gradient(145deg,#45304f,#315c56)!important;color:#fff!important;border:0!important}
+.superadmin-content section[style*="#142640"] p{color:#eee5ef!important}
+.superadmin-content section[style*="#142640"] button{background:linear-gradient(115deg,#e9d3a8,#c9a66b)!important;color:#382b3c!important}
+.superadmin-create-fab{background:linear-gradient(120deg,#4b3557,#34796b)!important}
+.login-v2-layout{max-width:1180px!important}
+.superadmin-login-v2{
+ background:
+ radial-gradient(ellipse at 12% 12%,rgba(201,166,107,.28),transparent 32%),
+ radial-gradient(ellipse at 88% 88%,rgba(215,143,138,.22),transparent 34%),
+ linear-gradient(135deg,#2b2439 0%,#45304f 48%,#315c56 100%)!important;
+}
+.login-v2-logo{background:linear-gradient(145deg,#f2dfbd,#c9a66b)!important;color:#3b2e42!important}
+.login-v2-brand span{color:#e8d9c4!important}
+.login-v2-kicker{color:#f0d9ad!important;border-color:#ffffff30!important;background:#ffffff10!important}
+.login-v2-copy h1 em{color:#e8c995!important}
+.login-v2-card{border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 35px 100px rgba(24,16,32,.35)!important}
+.login-v2-card-icon{background:#f3e9dc!important;color:#9c7648!important}
+.login-v2-overline{color:#9c7648!important}
+.login-v2-card h2{color:#382d40!important}
+.login-v2-input-wrap:focus-within{border-color:#b79b78!important;box-shadow:0 0 0 4px rgba(201,166,107,.15)!important}
+.login-v2-submit{background:linear-gradient(110deg,#4b3557,#34796b)!important;box-shadow:0 10px 24px rgba(69,48,79,.2)!important}
+.plans-add,.plans-save{background:linear-gradient(110deg,#4b3557,#34796b)!important}
+.plan-card-price{color:#806044!important}
+.plan-card-icon{background:#f2e9f1!important;color:#60496a!important}
+.superadmin-mobile-dock,.superadmin-create-fab{display:none}
+@media(min-width:761px){
+ .superadmin-sidebar{width:258px!important;padding:26px 17px!important}
+ .superadmin-content{max-width:calc(100vw - 258px)}
+ .superadmin-content>div[style*="grid-template-columns"]>div{border-radius:21px!important}
+ .superadmin-content>div[style*="grid-template-columns"]>div:nth-child(1){background:linear-gradient(145deg,#fffdfa,#f4edf4)!important}
+ .superadmin-content>div[style*="grid-template-columns"]>div:nth-child(2){background:linear-gradient(145deg,#fffdfa,#eaf3ef)!important}
+ .superadmin-content>div[style*="grid-template-columns"]>div:nth-child(3){background:linear-gradient(145deg,#fffdfa,#fbefec)!important}
+ .superadmin-content>div[style*="grid-template-columns"]>div:nth-child(4){background:linear-gradient(145deg,#fffdfa,#f6f0e4)!important}
+}
+@media(max-width:760px){
+ .superadmin-shell{display:block!important;min-height:100dvh!important;padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+ .superadmin-sidebar{position:fixed!important;inset:0 0 0 auto!important;z-index:230!important;width:min(86vw,340px)!important;height:100dvh!important;min-height:100dvh!important;padding:20px 15px!important;transform:translateX(110%);transition:transform .25s cubic-bezier(.2,.75,.25,1)!important}
+ .superadmin-shell.menu-open .superadmin-sidebar{transform:translateX(0)!important}
+ .superadmin-drawer-overlay{z-index:225!important;background:rgba(35,27,42,.56)!important;backdrop-filter:blur(5px)!important}
+ .superadmin-content{padding:20px 14px calc(125px + env(safe-area-inset-bottom))!important;overflow:visible!important}
+ .superadmin-content>header{padding:4px 2px 18px!important;margin-bottom:20px!important}
+ .superadmin-content header h1{font-size:23px!important}
+ .superadmin-content header>div:first-child>div:last-child{font-size:11px!important}
+ .superadmin-content section{padding:16px!important;border-radius:20px!important}
+ .superadmin-content article{display:grid!important;grid-template-columns:46px minmax(0,1fr)!important;gap:10px!important;padding:14px!important}
+ .superadmin-content article>div:last-child{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+ .superadmin-content article>div:last-child button,.superadmin-content article>div:last-child a{min-height:42px!important}
+ .superadmin-content [style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr)!important}
+ .superadmin-content>div[style*="grid-template-columns"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .superadmin-content>div[style*="grid-template-columns"]>div{padding:15px!important;border-radius:18px!important;min-width:0}
+ .superadmin-content>div[style*="grid-template-columns"]>div>div:last-child{font-size:27px!important}
+ .superadmin-content table{display:block!important;max-width:100%;overflow-x:auto!important;white-space:nowrap}
+ .superadmin-content input,.superadmin-content select,.superadmin-content textarea{font-size:16px!important;min-height:46px!important}
+ .superadmin-menu-trigger{display:inline-flex!important;min-width:42px!important}
+ .superadmin-app-nav{
+  display:flex!important;position:fixed!important;z-index:190!important;
+  right:12px!important;left:12px!important;bottom:calc(9px + env(safe-area-inset-bottom))!important;
+  height:78px!important;min-height:78px!important;align-items:center!important;justify-content:space-around!important;
+  gap:3px!important;padding:8px 10px max(8px,env(safe-area-inset-bottom))!important;
+  border:1px solid rgba(255,255,255,.78)!important;border-radius:27px 27px 22px 22px!important;
+  background:linear-gradient(135deg,rgba(255,253,250,.97),rgba(246,239,244,.97))!important;
+  box-shadow:0 14px 38px rgba(50,37,59,.18),inset 0 1px 0 #fff!important;
+  backdrop-filter:blur(22px) saturate(1.4)!important;
+ }
+ .superadmin-app-nav:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,rgba(255,255,255,.65),transparent 48%,rgba(201,166,107,.08))}
+ .superadmin-app-nav button{
+  position:relative!important;z-index:1!important;display:flex!important;flex:1 1 0!important;min-width:0!important;
+  min-height:57px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;padding:5px 2px!important;border:0!important;border-radius:16px!important;
+  background:transparent!important;color:#928796!important;font-size:10px!important;font-weight:750!important;
+ }
+ .superadmin-app-nav button svg{width:19px!important;height:19px!important;stroke-width:1.9}
+ .superadmin-app-nav button span{display:block!important;line-height:1.1!important;white-space:nowrap!important}
+ .superadmin-app-nav button.active{color:#4c3656!important;background:rgba(233,224,237,.78)!important}
+ .superadmin-app-nav button.active svg{color:#a47b4e!important;stroke-width:2.4}
+ .superadmin-app-nav button.app-nav-create{
+  flex:0 0 58px!important;width:58px!important;height:58px!important;min-height:58px!important;
+  margin-top:-28px!important;border:4px solid #f8f4f1!important;border-radius:21px!important;
+  background:linear-gradient(145deg,#c9a66b,#e8cfa0)!important;color:#382b40!important;
+  box-shadow:0 9px 22px rgba(131,96,56,.28)!important;
+ }
+ .superadmin-app-nav button.app-nav-create svg{width:27px!important;height:27px!important;stroke-width:2.5}
+ .superadmin-app-nav button.app-nav-more.active{background:rgba(233,224,237,.78)!important}
+ .superadmin-create-fab{display:none!important}
+ .superadmin-content:has(.superadmin-editor-panel){padding-bottom:18px!important}
+ .superadmin-content:has(.superadmin-editor-panel) .superadmin-app-nav{display:none!important}
+ .superadmin-content section.superadmin-editor-panel{inset:8px 8px calc(8px + env(safe-area-inset-bottom))!important;border-radius:22px!important}
+ .login-v2-layout{gap:22px!important}
+ .login-v2-brand b{font-size:17px!important}
+ .login-v2-card{border-radius:24px!important}
+}
+@media(max-width:390px){
+ .superadmin-content{padding-right:11px!important;padding-left:11px!important}
+ .superadmin-content>div[style*="grid-template-columns"]>div{padding:12px!important}
+ .superadmin-app-nav{right:9px!important;left:9px!important;height:75px!important;min-height:75px!important}
+ .superadmin-app-nav button{font-size:9px!important}
+ .superadmin-app-nav button.app-nav-create{flex-basis:54px!important;width:54px!important;height:54px!important;min-height:54px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .superadmin-sidebar,.superadmin-app-nav,.superadmin-app-nav button{transition:none!important}
+}
+
+</style>
  </main>;
 }
