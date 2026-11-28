@@ -851,3 +851,65 @@ html,body{max-width:100%;overflow-x:clip}
  .superadmin-content{padding:16px 12px calc(100px + env(safe-area-inset-bottom))!important}
  .superadmin-sidebar>button:last-child{margin-bottom:max(18px,env(safe-area-inset-bottom))!important}
 }
+
+
+/* SWAAN super-admin: final readable surface system */
+.superadmin-content{background:#0b0b0a!important;color:#eee5d5!important}
+.superadmin-content>header h1{color:#f4ead8!important}
+.superadmin-content>header>div:first-child>div{color:#d6b66f!important}
+.superadmin-content>header>div:first-child>div:last-child{color:#b8ad9a!important}
+.superadmin-content section,
+.superadmin-content article,
+.superadmin-content .plans-editor,
+.superadmin-content .plan-card,
+.superadmin-content [class*="panel"],
+.superadmin-content [class*="card"]{
+ background:#171613!important;color:#eee5d5!important;
+ border-color:rgba(213,181,111,.2)!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.22)!important;
+}
+.superadmin-content section h1,.superadmin-content section h2,
+.superadmin-content section h3,.superadmin-content article h1,
+.superadmin-content article h2,.superadmin-content article h3,
+.superadmin-content section b,.superadmin-content article b,
+.superadmin-content section strong,.superadmin-content article strong{
+ color:#f2e7d3!important
+}
+.superadmin-content section p,.superadmin-content article p,
+.superadmin-content section small,.superadmin-content article small,
+.superadmin-content section label,.superadmin-content article label{
+ color:#c6bba8!important
+}
+.superadmin-content input,.superadmin-content select,.superadmin-content textarea{
+ background:#100f0d!important;color:#f5eddf!important;
+ border:1px solid rgba(213,181,111,.3)!important
+}
+.superadmin-content input::placeholder,.superadmin-content textarea::placeholder{color:#928875!important}
+.superadmin-content button{
+ color:#f0e5d2!important;border-color:rgba(213,181,111,.28)!important
+}
+.superadmin-content button[style*="background: rgb(255, 255, 255)"],
+.superadmin-content button[style*="background: white"],
+.superadmin-content button[style*="background: transparent"]{
+ background:#24211b!important;color:#e9d4a4!important
+}
+.superadmin-content button[style*="background: rgb(18, 75, 50)"],
+.superadmin-content button[style*="background: rgb(38, 116, 72)"]{
+ background:linear-gradient(120deg,#d9bb79,#a88345)!important;color:#17130b!important
+}
+.superadmin-content button[style*="background: rgb(244, 211, 94)"]{
+ background:linear-gradient(120deg,#e4ca8e,#b99453)!important;color:#17130b!important
+}
+.superadmin-content a{color:#e3c47e!important}
+.superadmin-content table th{background:#24211b!important;color:#e9d8b7!important}
+.superadmin-content table td{background:#171613!important;color:#e9e0d1!important;border-color:#302b20!important}
+.superadmin-content [style*="background: rgb(255, 255, 255)"]{background:#171613!important;color:#eee5d5!important}
+.superadmin-menu-trigger{display:none!important}
+@media(max-width:760px){
+ .superadmin-menu-trigger{display:grid!important}
+ .superadmin-content{padding:14px 11px calc(35px + env(safe-area-inset-bottom))!important}
+ .superadmin-content>header{align-items:flex-start!important}
+ .superadmin-content>header>div:first-child{min-width:0!important}
+ .superadmin-content>header>div:last-child{flex-shrink:0!important}
+ .superadmin-content>header>div:last-child .superadmin-refresh{display:none!important}
+}
