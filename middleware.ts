@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from "next/server";
 
-const PLATFORM_HOSTS=new Set(["menustore.vercel.app","menustore-sow13.vercel.app"]);
+const PLATFORM_HOSTS=new Set(["menu.sowwanjo.online","menustore.vercel.app","menustore-sow13.vercel.app"]);
 function hostOf(req:NextRequest){return (req.headers.get("x-forwarded-host")||req.headers.get("host")||req.nextUrl.hostname).split(",")[0].trim().toLowerCase().replace(/:\\d+$/,"");}
 function isPlatformHost(host:string){return PLATFORM_HOSTS.has(host)||(host.endsWith(".vercel.app")&&host.startsWith("menustore-"))||host==="localhost"||host==="127.0.0.1";}
 
