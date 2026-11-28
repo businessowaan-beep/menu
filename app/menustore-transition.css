@@ -500,3 +500,32 @@ html,body{max-width:100%;overflow-x:clip}
 @media(prefers-reduced-motion:reduce){
   .cart-dock{animation:none!important}
 }
+
+/* Final iPhone centering and safe-area override (wins over legacy transform animations) */
+@media(max-width:760px){
+  .cart-dock{
+    position:fixed!important;
+    left:50%!important;
+    right:auto!important;
+    width:calc(100vw - 20px)!important;
+    max-width:500px!important;
+    min-width:0!important;
+    transform:translate3d(-50%,0,0)!important;
+    margin:0!important;
+    animation:ms-cart-appear .28s ease-out both!important;
+    direction:rtl!important;
+  }
+  .cart-dock:active{transform:translate3d(-50%,0,0)!important}
+  .cart-dock-copy{flex:1 1 0!important;min-width:0!important}
+  .cart-dock>strong{margin-inline-start:auto!important}
+  .cart-dock-arrow{flex:0 0 auto!important}
+  body:has(.app-page){background:#171613!important}
+  body:has(.app-page)::before{
+    content:"";position:fixed;z-index:9999;top:0;left:0;right:0;
+    height:env(safe-area-inset-top,0px);background:#171613;pointer-events:none
+  }
+}
+@keyframes ms-cart-appear{from{opacity:0}to{opacity:1}}
+@supports(padding:env(safe-area-inset-top)){
+  .app-page{padding-top:env(safe-area-inset-top,0px)}
+}
