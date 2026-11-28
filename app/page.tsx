@@ -494,6 +494,68 @@ export default function SuperAdminPage(){
  .superadmin-sidebar,.superadmin-app-nav,.superadmin-app-nav button{transition:none!important}
 }
 
+/* Motion language: confident, soft and restrained */
+@keyframes sa-content-enter{
+ from{opacity:0;transform:translateY(13px) scale(.992);filter:blur(3px)}
+ to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes sa-nav-pop{
+ 0%{transform:translateY(5px) scale(.94);opacity:.55}
+ 65%{transform:translateY(-2px) scale(1.025)}
+ 100%{transform:translateY(0) scale(1);opacity:1}
+}
+@keyframes sa-gold-glow{
+ 0%,100%{box-shadow:0 8px 20px rgba(131,96,56,.2)}
+ 50%{box-shadow:0 10px 28px rgba(201,166,107,.4)}
+}
+.superadmin-sidebar nav button{
+ position:relative!important;overflow:hidden!important;
+ transition:background .24s ease,color .24s ease,transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease!important;
+}
+.superadmin-sidebar nav button:after{
+ content:"";position:absolute;right:0;top:20%;bottom:20%;width:3px;border-radius:8px;
+ background:linear-gradient(180deg,#f0d9ad,#c9a66b);opacity:0;transform:scaleY(.3);
+ transition:opacity .22s ease,transform .22s ease;
+}
+.superadmin-sidebar nav button[style*="#267448"]:after{opacity:1;transform:scaleY(1)}
+.superadmin-sidebar nav button[style*="#267448"]{transform:translateX(-2px)!important}
+.superadmin-sidebar nav button:hover{transform:translateX(-3px)!important}
+.superadmin-sidebar nav button svg{transition:transform .24s ease,color .24s ease}
+.superadmin-sidebar nav button[style*="#267448"] svg{transform:scale(1.08);color:#f0d9ad}
+.superadmin-content>section>div,.superadmin-content>section>article,
+.superadmin-content>section>table,.superadmin-content>div:not(header){
+ animation:sa-content-enter .38s cubic-bezier(.2,.75,.25,1) both;
+}
+.superadmin-content article,.superadmin-content section{
+ transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease!important;
+}
+.superadmin-content article:hover{
+ transform:translateY(-2px)!important;
+ box-shadow:0 14px 30px rgba(66,48,57,.09)!important;
+}
+.superadmin-app-nav button:not(.app-nav-create){transition:color .22s ease,background .22s ease,transform .22s cubic-bezier(.2,.8,.2,1)!important}
+.superadmin-app-nav button.active{animation:sa-nav-pop .3s cubic-bezier(.2,.8,.2,1) both}
+.superadmin-app-nav button.active svg{filter:drop-shadow(0 2px 4px rgba(164,123,78,.22))}
+.superadmin-app-nav button.app-nav-create{animation:sa-gold-glow 3.6s ease-in-out infinite;transition:transform .2s ease!important}
+.superadmin-app-nav button.app-nav-create:active{transform:scale(.92) translateY(2px)!important}
+.superadmin-app-nav button:not(.app-nav-create):active{transform:scale(.92)!important}
+.superadmin-refresh svg{transition:transform .45s ease}
+.superadmin-refresh:hover svg{transform:rotate(90deg)}
+.superadmin-content button{transition:transform .18s ease,box-shadow .2s ease,background .2s ease!important}
+.superadmin-content button:active{transform:scale(.975)}
+@media(max-width:760px){
+ .superadmin-content>section,.superadmin-content>div:not(header){animation:sa-content-enter .34s cubic-bezier(.2,.75,.25,1) both}
+ .superadmin-app-nav button.active{border-radius:17px!important}
+ .superadmin-app-nav button.app-nav-create{animation:sa-gold-glow 3.6s ease-in-out infinite}
+}
+@media(prefers-reduced-motion:reduce){
+ .superadmin-content>section,.superadmin-content>div:not(header),.superadmin-content article,
+ .superadmin-sidebar nav button,.superadmin-app-nav button,.superadmin-refresh svg{
+  animation:none!important;transition:none!important;transform:none!important;filter:none!important
+ }
+}
+
+
 `}</style>
  </main>;
 }
