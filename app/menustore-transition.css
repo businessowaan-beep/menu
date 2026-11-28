@@ -329,3 +329,7 @@ body{background:#f6f7f3}
 @media(prefers-reduced-motion:reduce){
  .food-card,.food-photo img,.category-chip,.add-button,.cart-dock,.admin-dashboard-page .card,.superadmin-content section{animation:none!important;transition:none!important}
 }
+
+
+@keyframes ms-hero-copy{from{opacity:0;transform:translateY(calc(-50% + 15px))}to{opacity:1;transform:translateY(-50%)}}
+.cover-content{transform:translateY(-50%)!important;animation:ms-hero-copy .72s .08s cubic-bezier(.2,.75,.25,1) both!important}
