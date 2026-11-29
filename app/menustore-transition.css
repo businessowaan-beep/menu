@@ -1199,3 +1199,11 @@ html,body{max-width:100%;overflow-x:clip}
  .login-v2-brand b{font-size:16px!important}
  .login-v2-card{padding:21px 17px!important}
 }
+
+
+/* Product images: fixed square cards with edge-to-edge crop */
+.food-grid .food-card .food-photo{aspect-ratio:1 / 1 !important;height:auto !important;min-height:0 !important;overflow:hidden !important;}
+.food-grid .food-card .food-photo>img{display:block !important;width:100% !important;height:100% !important;object-fit:cover !important;object-position:var(--product-image-position,50% 50%) !important;}
+.food-grid .food-card .food-photo>.food-placeholder{width:100% !important;height:100% !important;aspect-ratio:1 / 1 !important;}
+.admin-image-preview img{width:150px !important;height:150px !important;aspect-ratio:1 / 1 !important;object-fit:cover !important;}
+.admin-image-fit-note{font-size:11px;line-height:1.8;color:#766b58;background:#f8f4eb;border:1px solid #ece3d3;border-radius:10px;padding:10px 12px;}
