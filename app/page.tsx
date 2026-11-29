@@ -1929,5 +1929,7 @@ body>aside.superadmin-sidebar.sa-mobile-drawer .superadmin-sidebar-close{display
 
 
 `}</style>
- </main>;
+ </main>
+ {mobileMenuOpen&&typeof document!=="undefined"&&createPortal(<><button className="sa-drawer-overlay" aria-label="إغلاق القائمة" onClick={()=>MM(false)}/>{renderSidebar("sa-mobile-drawer")}</>,document.body)}
+ </>;
 }
