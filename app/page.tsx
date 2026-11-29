@@ -31,7 +31,7 @@ export default function SuperAdminPage(){
   const renderSidebar=(extraClass="")=><aside className={"superadmin-sidebar "+extraClass} style={{width:250,background:"#10100e",color:"#fff",padding:"24px 16px",display:"flex",flexDirection:"column",flexShrink:0,minHeight:"100vh",position:"sticky",top:0,alignSelf:"flex-start"}}>
    <div className="superadmin-sidebar-brand" style={{display:"flex",alignItems:"center",gap:11,padding:"4px 8px 28px",borderBottom:"1px solid #26344a"}}><div className="superadmin-sidebar-brand-icon" style={{width:40,height:40,borderRadius:13,background:"#d4b36a",color:"#171510",display:"grid",placeItems:"center"}}><Store size={21}/></div><div className="superadmin-sidebar-brand-copy"><b style={{fontSize:15}}>SOWWAN MENU STORE</b><div style={{fontSize:11,color:"#8fa0b8",marginTop:4}}>SUPER ADMIN</div></div><button type="button" className="superadmin-sidebar-close" aria-label="إغلاق القائمة" onClick={()=>MM(false)}><X size={19}/></button></div>
    <div style={{fontSize:10,color:"#71829b",fontWeight:800,margin:"26px 10px 10px",letterSpacing:1}}>القائمة الرئيسية</div>
-   <nav style={{display:"grid",gap:6}}>{nav.map(item=><button key={item.id} title={sidebarCollapsed?item.name:undefined} aria-label={item.name} onClick={()=>navigateTab(item.id)} style={{display:"flex",alignItems:"center",gap:12,padding:"13px 14px",border:0,borderRadius:12,textAlign:"right",background:tab===item.id?"#d4b36a":"transparent",color:tab===item.id?"#171510":"#e5e1d8",fontWeight:tab===item.id?800:600,cursor:"pointer"}}><item.icon size={18}/>{item.name}{tab===item.id&&<span style={{marginRight:"auto",width:6,height:6,borderRadius:8,background:"#F4D35E"}}/>}</button>)}</nav>
+   <nav style={{display:"grid",gap:6}}>{nav.map(item=><button key={item.id} className={tab===item.id?"is-active":""} title={sidebarCollapsed?item.name:undefined} aria-label={item.name} onClick={()=>navigateTab(item.id)} style={{display:"flex",alignItems:"center",gap:12,padding:"13px 14px",border:0,borderRadius:12,textAlign:"right",background:tab===item.id?"#d4b36a":"transparent",color:tab===item.id?"#171510":"#e5e1d8",fontWeight:tab===item.id?800:600,cursor:"pointer"}}><item.icon size={18}/>{item.name}{tab===item.id&&<span style={{marginRight:"auto",width:6,height:6,borderRadius:8,background:"#F4D35E"}}/>}</button>)}</nav>
    <div style={{marginTop:"auto",padding:14,borderRadius:14,background:"#1b5a3b",fontSize:12,color:"#aab7ca"}}><div style={{display:"flex",alignItems:"center",gap:8,color:"#fff",fontWeight:700}}><ShieldCheck size={16} color="#F4D35E"/> حساب مدير المنصة</div><p style={{lineHeight:1.7,margin:"8px 0 0"}}>تحكم كامل بالمتاجر والاشتراكات.</p></div>
    <button onClick={()=>{MM(false);logout()}} style={{display:"flex",alignItems:"center",gap:10,padding:13,marginTop:14,border:"1px solid #35435a",borderRadius:12,background:"transparent",color:"#d8e0eb",cursor:"pointer"}}><LogOut size={17}/> تسجيل الخروج</button>
   </aside>;
@@ -2372,6 +2372,16 @@ body>aside.superadmin-sidebar.sa-mobile-drawer .superadmin-sidebar-close{display
  .superadmin-desktop-sidebar,body>aside.superadmin-sidebar.sa-mobile-drawer{background:#0b2032!important}
  .superadmin-content{background:#e7f2f6!important}
  .superadmin-login-v2 .login-v2-card{background:#102a40!important}
+}
+
+.superadmin-sidebar nav button.is-active{
+ background:linear-gradient(110deg,rgba(66,198,217,.22),rgba(22,138,155,.25))!important;
+ border-color:rgba(91,213,226,.28)!important;color:#e8fbff!important;
+ box-shadow:inset 0 0 22px rgba(66,198,217,.07),0 5px 18px rgba(0,0,0,.1)!important;
+}
+.superadmin-sidebar nav button.is-active span{background:var(--sa-cyan)!important;box-shadow:0 0 10px rgba(66,198,217,.7)!important}
+body>aside.superadmin-sidebar.sa-mobile-drawer nav button.is-active{
+ background:rgba(66,198,217,.19)!important;border-color:rgba(66,198,217,.28)!important;color:#e9fcff!important;
 }
 `}</style>
  </main>
