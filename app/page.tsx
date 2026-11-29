@@ -1753,6 +1753,70 @@ export default function SuperAdminPage(){
 
 
 
+/* FINAL MOBILE DRAWER FIX: one opaque, top-layer, touchable drawer */
+@media(max-width:760px){
+ .superadmin-shell{position:relative!important;isolation:isolate!important;overflow:visible!important}
+ .superadmin-drawer-overlay{
+  display:block!important;position:fixed!important;inset:0!important;
+  z-index:9998!important;opacity:1!important;visibility:visible!important;
+  pointer-events:auto!important;border:0!important;border-radius:0!important;
+  background:rgba(0,0,0,.66)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  filter:none!important;transform:none!important;
+ }
+ .superadmin-sidebar{
+  display:flex!important;position:fixed!important;
+  top:0!important;right:0!important;bottom:0!important;left:auto!important;
+  width:min(86vw,340px)!important;height:100dvh!important;max-height:100dvh!important;
+  min-height:100dvh!important;max-width:calc(100vw - 24px)!important;
+  z-index:9999!important;visibility:hidden!important;opacity:1!important;
+  pointer-events:none!important;overflow-x:hidden!important;overflow-y:auto!important;
+  transform:translate3d(110%,0,0)!important;transition:transform .22s ease,visibility .22s ease!important;
+  background:#10100e!important;color:#fff!important;
+  filter:none!important;-webkit-filter:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:-18px 0 48px rgba(0,0,0,.42)!important;
+  isolation:isolate!important;will-change:transform!important;
+ }
+ .superadmin-shell.menu-open .superadmin-sidebar{
+  transform:translate3d(0,0,0)!important;visibility:visible!important;
+  opacity:1!important;pointer-events:auto!important;z-index:9999!important;
+ }
+ .superadmin-sidebar *{pointer-events:auto!important;filter:none!important;-webkit-filter:none!important}
+ .superadmin-sidebar .superadmin-sidebar-brand{position:relative!important;min-height:58px!important;padding:5px 4px 16px!important}
+ .superadmin-sidebar .superadmin-sidebar-brand-copy b{color:#fff!important}
+ .superadmin-sidebar .superadmin-sidebar-brand-copy div{color:#c6a15b!important}
+ .superadmin-sidebar nav{display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  gap:7px!important;overflow:visible!important;padding:15px 0!important}
+ .superadmin-sidebar nav button{
+  display:flex!important;width:100%!important;min-height:49px!important;
+  justify-content:flex-start!important;align-items:center!important;gap:12px!important;
+  padding:12px 14px!important;border:1px solid rgba(255,255,255,.09)!important;
+  border-radius:12px!important;background:transparent!important;color:#eee!important;
+  opacity:1!important;visibility:visible!important;font-size:14px!important;
+  text-align:right!important;white-space:normal!important;cursor:pointer!important;
+  touch-action:manipulation!important;position:relative!important;z-index:2!important;
+ }
+ .superadmin-sidebar nav button[style*="#267448"]{
+  background:linear-gradient(135deg,#e8d5a9,#c6a15b)!important;
+  border-color:#c6a15b!important;color:#171510!important;
+ }
+ .superadmin-sidebar nav button span{display:block!important}
+ .superadmin-sidebar>div:nth-child(2){display:block!important;color:#c6a15b!important;margin:18px 10px 8px!important}
+ .superadmin-sidebar>div:last-of-type{display:block!important;background:#1b1a17!important;color:#c9c2b5!important}
+ .superadmin-sidebar>button{display:flex!important;position:static!important;width:100%!important;
+  min-height:48px!important;margin:12px 0 18px!important;padding:12px 14px!important;
+  justify-content:flex-start!important;color:#eee!important;border-color:#48443b!important;
+  background:transparent!important;font-size:14px!important}
+ .superadmin-sidebar .superadmin-sidebar-close{
+  display:grid!important;place-items:center!important;position:absolute!important;
+  left:0!important;top:0!important;width:38px!important;height:38px!important;
+  padding:0!important;margin:0!important;border:1px solid #514a3d!important;
+  border-radius:10px!important;background:#24221d!important;color:#f4dcae!important;
+ }
+}
+
+
 `}</style>
  </main>;
 }
