@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
+import {createPortal} from "react-dom";
 import {LayoutDashboard,Store,Wallet,Settings,Activity,Plus,Search,RefreshCw,LogOut,ArrowRight,ArrowLeft,ExternalLink,Save,ShieldCheck,CalendarClock,Users,Eye,EyeOff,CheckCircle2,AlertTriangle,Globe,Phone,Mail,Link2,Package,Palette,BarChart3,Megaphone,Ticket,Crown,QrCode,Menu,X} from "lucide-react";
 type StoreRow={_id:string;slug:string;name:string;nameAr?:string;nameEn?:string;adminEmail?:string;phone?:string;city?:string;logoUrl?:string;planId?:string;industry?:string;status:string;adminUsername:string;subscription?:{durationMonths:number;startsAt:string;endsAt:string;status:string}};
 const emptyForm={name:"",nameAr:"",nameEn:"",slug:"",industry:"general",adminEmail:"",phone:"",city:"",logoUrl:"",planId:"",username:"",password:"",months:"1",customMonths:"1"};
@@ -26,6 +27,14 @@ export default function SuperAdminPage(){
  const filtered=useMemo(()=>stores.filter(s=>(s.name+" "+s.slug+" "+s.adminUsername).toLowerCase().includes(query.toLowerCase())&&(statusFilter==="all"||(statusFilter==="expired"&&!!s.subscription?.endsAt&&new Date(s.subscription.endsAt)<new Date())||(statusFilter==="trial"&&(s.status==="trial"||s.subscription?.status==="trial"))||(statusFilter==="active"&&s.status==="active"&&(!s.subscription?.endsAt||new Date(s.subscription.endsAt)>=new Date()))||(statusFilter==="disabled"&&(s.status==="disabled"||s.status==="archived")))),[stores,query,statusFilter]);
  const active=stores.filter(s=>s.status==="active").length,expired=stores.filter(s=>s.subscription?.endsAt&&new Date(s.subscription.endsAt)<new Date()).length;
  const nav=[{id:"overview",name:"الرئيسية",icon:LayoutDashboard},{id:"stores",name:"العملاء والمتاجر",icon:Store},{id:"subscriptions",name:"الاشتراكات",icon:Wallet},{id:"plans",name:"الباقات والميزات",icon:Package},{id:"domains",name:"الدومينات و QR",icon:Globe},{id:"themes",name:"القوالب والتصميم",icon:Palette},{id:"reports",name:"التقارير والإحصائيات",icon:BarChart3},{id:"users",name:"المستخدمون والصلاحيات",icon:Users},{id:"support",name:"الدعم الفني",icon:Ticket},{id:"announcements",name:"الإعلانات",icon:Megaphone},{id:"activity",name:"سجل النشاط",icon:Activity},{id:"settings",name:"إعدادات المنصة",icon:Settings}];
+  const renderSidebar=(extraClass="")=><aside className={"superadmin-sidebar "+extraClass} style={{width:250,background:"#10100e",color:"#fff",padding:"24px 16px",display:"flex",flexDirection:"column",flexShrink:0,minHeight:"100vh",position:"sticky",top:0,alignSelf:"flex-start"}}>
+   <div className="superadmin-sidebar-brand" style={{display:"flex",alignItems:"center",gap:11,padding:"4px 8px 28px",borderBottom:"1px solid #26344a"}}><div className="superadmin-sidebar-brand-icon" style={{width:40,height:40,borderRadius:13,background:"#F4D35E",color:"#124B32",display:"grid",placeItems:"center"}}><Store size={21}/></div><div className="superadmin-sidebar-brand-copy"><b style={{fontSize:15}}>SOWWAN MENU STORE</b><div style={{fontSize:11,color:"#8fa0b8",marginTop:4}}>SUPER ADMIN</div></div><button type="button" className="superadmin-sidebar-close" aria-label="إغلاق القائمة" onClick={()=>MM(false)}><X size={19}/></button></div>
+   <div style={{fontSize:10,color:"#71829b",fontWeight:800,margin:"26px 10px 10px",letterSpacing:1}}>القائمة الرئيسية</div>
+   <nav style={{display:"grid",gap:6}}>{nav.map(item=><button key={item.id} onClick={()=>navigateTab(item.id)} style={{display:"flex",alignItems:"center",gap:12,padding:"13px 14px",border:0,borderRadius:12,textAlign:"right",background:tab===item.id?"#267448":"transparent",color:tab===item.id?"#fff":"#aab7ca",fontWeight:tab===item.id?800:600,cursor:"pointer"}}><item.icon size={18}/>{item.name}{tab===item.id&&<span style={{marginRight:"auto",width:6,height:6,borderRadius:8,background:"#F4D35E"}}/>}</button>)}</nav>
+   <div style={{marginTop:"auto",padding:14,borderRadius:14,background:"#1b5a3b",fontSize:12,color:"#aab7ca"}}><div style={{display:"flex",alignItems:"center",gap:8,color:"#fff",fontWeight:700}}><ShieldCheck size={16} color="#F4D35E"/> حساب مدير المنصة</div><p style={{lineHeight:1.7,margin:"8px 0 0"}}>تحكم كامل بالمتاجر والاشتراكات.</p></div>
+   <button onClick={()=>{MM(false);logout()}} style={{display:"flex",alignItems:"center",gap:10,padding:13,marginTop:14,border:"1px solid #35435a",borderRadius:12,background:"transparent",color:"#d8e0eb",cursor:"pointer"}}><LogOut size={17}/> تسجيل الخروج</button>
+  </aside>;
+
  if(checking)return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",background:"#f4f6fb",fontFamily:"Arial"}}>جارٍ التحقق من الجلسة…</main>;
  if(!auth)return <main className="superadmin-login-v2" dir="rtl">
   <div className="login-v2-glow login-v2-glow-one"/><div className="login-v2-glow login-v2-glow-two"/>
@@ -52,22 +61,15 @@ export default function SuperAdminPage(){
    </div>
   </section>
  </main>;
- return <main className={"superadmin-shell"+(mobileMenuOpen?" menu-open":"")} dir="rtl" style={{minHeight:"100vh",background:"#f3f6fb",fontFamily:"Arial,sans-serif",color:"#172033",display:"flex"}}>
-  {mobileMenuOpen&&<button className="superadmin-drawer-overlay" aria-label="إغلاق القائمة" onClick={()=>MM(false)}/>}
-  <aside className="superadmin-sidebar" style={{width:250,background:"#124B32",color:"#fff",padding:"24px 16px",display:"flex",flexDirection:"column",flexShrink:0,minHeight:"100vh",position:"sticky",top:0,alignSelf:"flex-start"}}>
-   <div className="superadmin-sidebar-brand" style={{display:"flex",alignItems:"center",gap:11,padding:"4px 8px 28px",borderBottom:"1px solid #26344a"}}><div className="superadmin-sidebar-brand-icon" style={{width:40,height:40,borderRadius:13,background:"#F4D35E",color:"#124B32",display:"grid",placeItems:"center"}}><Store size={21}/></div><div className="superadmin-sidebar-brand-copy"><b style={{fontSize:15}}>SOWWAN MENU STORE</b><div style={{fontSize:11,color:"#8fa0b8",marginTop:4}}>SUPER ADMIN</div></div><button type="button" className="superadmin-sidebar-close" aria-label="إغلاق القائمة" onClick={()=>MM(false)}><X size={19}/></button></div>
-   <div style={{fontSize:10,color:"#71829b",fontWeight:800,margin:"26px 10px 10px",letterSpacing:1}}>القائمة الرئيسية</div>
-   <nav style={{display:"grid",gap:6}}>{nav.map(item=><button key={item.id} onClick={()=>navigateTab(item.id)} style={{display:"flex",alignItems:"center",gap:12,padding:"13px 14px",border:0,borderRadius:12,textAlign:"right",background:tab===item.id?"#267448":"transparent",color:tab===item.id?"#fff":"#aab7ca",fontWeight:tab===item.id?800:600,cursor:"pointer"}}><item.icon size={18}/>{item.name}{tab===item.id&&<span style={{marginRight:"auto",width:6,height:6,borderRadius:8,background:"#F4D35E"}}/>}</button>)}</nav>
-   <div style={{marginTop:"auto",padding:14,borderRadius:14,background:"#1b5a3b",fontSize:12,color:"#aab7ca"}}><div style={{display:"flex",alignItems:"center",gap:8,color:"#fff",fontWeight:700}}><ShieldCheck size={16} color="#F4D35E"/> حساب مدير المنصة</div><p style={{lineHeight:1.7,margin:"8px 0 0"}}>تحكم كامل بالمتاجر والاشتراكات.</p></div>
-   <button onClick={()=>{MM(false);logout()}} style={{display:"flex",alignItems:"center",gap:10,padding:13,marginTop:14,border:"1px solid #35435a",borderRadius:12,background:"transparent",color:"#d8e0eb",cursor:"pointer"}}><LogOut size={17}/> تسجيل الخروج</button>
-  </aside>
+ return <><main className={"superadmin-shell"+(mobileMenuOpen?" menu-open":"")} dir="rtl" style={{minHeight:"100vh",background:"#f3f6fb",fontFamily:"Arial,sans-serif",color:"#172033",display:"flex"}}>
+  {renderSidebar("superadmin-desktop-sidebar")}
   <section className="superadmin-content" style={{flex:1,minWidth:0,padding:"26px clamp(16px,3vw,38px) 50px"}}>
    <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:16,flexWrap:"wrap",marginBottom:28}}><div><div style={{fontSize:11,color:"#267448",fontWeight:800,letterSpacing:1.5}}>SOWWAN MENU STORE / CONTROL PANEL</div><h1 style={{fontSize:26,margin:"8px 0 4px"}}>{nav.find(x=>x.id===tab)?.name||"لوحة التحكم"}</h1><div style={{fontSize:13,color:"#8290a3"}}>إدارة المنصة والمتاجر من لوحة واحدة</div></div><div style={{display:"flex",alignItems:"center",gap:10}}><span style={{fontSize:12,color:"#7b8798"}}>مرحباً، مدير المنصة</span><button className="superadmin-refresh" onClick={()=>{load();loadActivity()}} style={{border:"1px solid #e1e7ef",background:"#fff",borderRadius:11,padding:10,cursor:"pointer",color:"#475569"}}><RefreshCw size={17}/></button><button className="superadmin-menu-trigger" aria-label="فتح القائمة" onClick={()=>MM(true)}><Menu size={19}/></button></div></header>
    {(error||notice)&&<div style={{padding:"13px 16px",borderRadius:12,marginBottom:18,background:error?"#fff1f1":"#effaf3",color:error?"#b42318":"#237448",border:"1px solid "+(error?"#ffd3d3":"#cdebd8"),fontSize:13}}>{error||notice}</div>}
    {tab==="overview"&&<>
      <div className="sa-overview-intro"><span>نظرة عامة</span><h2>ملخص المنصة</h2><p>متابعة سريعة لأداء المتاجر والاشتراكات من مكان واحد.</p></div>
      <div className="sa-stats-grid">
-      {[{name:"إجمالي المتاجر",value:stores.length,icon:Store,kind:"total"},{name:"متاجر نشطة",value:active,icon:CheckCircle2,kind:"active"},{name:"اشتراكات منتهية",value:expired,icon:AlertTriangle,kind:"expired"},{name:"حسابات المتاجر",value:stores.length,icon:Users,kind:"accounts"}].map((x)=><article className={"sa-stat-card "+x.kind} key={x.kind}><div className="sa-stat-top"><span>{x.name}</span><i><x.icon size={20}/></i></div><strong>{x.value}</strong><small>{x.kind==="expired"?(x.value?"تحتاج إلى متابعة":"لا توجد اشتراكات منتهية"):"ضمن لوحة إدارة المنصة"}</small></article>)}
+      {[{name:"إجمالي المتاجر",value:stores.length,icon:Store,kind:"total"},{name:"متاجر نشطة",value:active,icon:CheckCircle2,kind:"active"},{name:"اشتراكات منتهية",value:expired,icon:AlertTriangle,kind:"expired"},{name:"متاجر تجريبية",value:stores.filter(s=>s.status==="trial"||s.subscription?.status==="trial").length,icon:Users,kind:"accounts"}].map((x)=><article className={"sa-stat-card "+x.kind} key={x.kind}><div className="sa-stat-top"><span>{x.name}</span><i><x.icon size={20}/></i></div><strong>{x.value}</strong><small>{x.kind==="expired"?(x.value?"تحتاج إلى متابعة":"لا توجد اشتراكات منتهية"):"ضمن لوحة إدارة المنصة"}</small></article>)}
      </div>
      <div className="sa-overview-panels">
       <section className="sa-latest-panel"><div className="sa-panel-heading"><div><span>آخر التحديثات</span><h2>أحدث المتاجر</h2></div><button className="sa-text-action" onClick={()=>navigateTab("stores")}>عرض كل المتاجر <ArrowLeft size={15}/></button></div>
@@ -1815,6 +1817,115 @@ export default function SuperAdminPage(){
   border-radius:10px!important;background:#24221d!important;color:#f4dcae!important;
  }
 }
+
+/* SOWWAN SUPER ADMIN — clean, isolated layout system */
+.superadmin-shell{--sa-black:#11110f;--sa-black-2:#1b1a17;--sa-gold:#c6a15b;--sa-paper:#f7f6f2;--sa-ink:#1b1a17;--sa-muted:#77736b;display:flex!important;min-height:100dvh!important;background:var(--sa-paper)!important;color:var(--sa-ink)!important;font-family:Arial,Tahoma,sans-serif!important}
+.superadmin-shell>.superadmin-desktop-sidebar{display:flex!important;position:sticky!important;top:0!important;align-self:flex-start!important;width:264px!important;min-width:264px!important;height:100dvh!important;min-height:100dvh!important;padding:23px 16px!important;overflow-y:auto!important;background:linear-gradient(180deg,#171715,#0d0d0c)!important;color:#fff!important;border:0!important;border-left:1px solid #2b2923!important;box-shadow:8px 0 28px #0000000b!important;transform:none!important;filter:none!important;opacity:1!important;visibility:visible!important}
+.superadmin-desktop-sidebar .superadmin-sidebar-brand{padding:4px 6px 22px!important;border-bottom:1px solid #343128!important}
+.superadmin-desktop-sidebar .superadmin-sidebar-brand-icon{background:linear-gradient(145deg,#f0dfb9,#c6a15b)!important;color:#171510!important}
+.superadmin-desktop-sidebar .superadmin-sidebar-brand-copy b{color:#fff!important}
+.superadmin-desktop-sidebar .superadmin-sidebar-brand-copy div{color:#c6a15b!important}
+.superadmin-desktop-sidebar>div:nth-child(2){color:#c6a15b!important;margin:23px 10px 9px!important}
+.superadmin-desktop-sidebar nav{display:grid!important;gap:6px!important;padding:0!important;overflow:visible!important}
+.superadmin-desktop-sidebar nav button{width:100%!important;min-height:46px!important;display:flex!important;align-items:center!important;gap:11px!important;padding:11px 13px!important;border:1px solid transparent!important;border-radius:11px!important;background:transparent!important;color:#c9c5bb!important;text-align:right!important;font-size:12px!important;font-weight:650!important;cursor:pointer!important;transition:background .18s ease,color .18s ease!important}
+.superadmin-desktop-sidebar nav button:hover{background:#24221d!important;color:#fff!important}
+.superadmin-desktop-sidebar nav button[style*="#267448"]{background:linear-gradient(110deg,#e8d5a9,#c6a15b)!important;color:#171510!important;border-color:#c6a15b!important;box-shadow:0 7px 18px #c6a15b22!important}
+.superadmin-desktop-sidebar nav button[style*="#267448"] span{background:#171510!important}
+.superadmin-desktop-sidebar>div[style*="#1b5a3b"]{background:#201e19!important;border:1px solid #383329!important;color:#c8c1b3!important}
+.superadmin-desktop-sidebar>button{min-height:45px!important;background:transparent!important;border:1px solid #383329!important;color:#eee!important;border-radius:11px!important}
+.superadmin-content{flex:1 1 auto!important;min-width:0!important;width:calc(100% - 264px)!important;max-width:none!important;overflow-x:clip!important;padding:30px clamp(20px,3vw,42px) 54px!important;background:linear-gradient(180deg,#f8f7f3 0%,#f5f4ef 100%)!important}
+.superadmin-content>header{min-height:72px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;margin:0 0 28px!important;padding:0 0 19px!important;border-bottom:1px solid #e6e1d7!important;animation:none!important}
+.superadmin-content>header h1{font-size:26px!important;line-height:1.35!important;color:#191814!important;font-weight:850!important}
+.superadmin-content>header>div:first-child>div:first-child{color:#a17b3e!important;font-size:10px!important;letter-spacing:1.2px!important;font-weight:800!important}
+.superadmin-content>header>div:first-child>div:last-child{color:#77736b!important;font-size:12px!important}
+.superadmin-refresh,.superadmin-menu-trigger{width:42px!important;height:42px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border:1px solid #e3ded3!important;border-radius:11px!important;background:#fff!important;color:#5b513f!important}
+.superadmin-menu-trigger{display:none!important}
+.superadmin-content .sa-overview-intro{margin:0 0 19px!important;padding:0!important}
+.superadmin-content .sa-overview-intro>span,.superadmin-content .sa-panel-heading>div>span{color:#9a763b!important;font-size:10px!important;letter-spacing:1px!important}
+.superadmin-content .sa-overview-intro h2{font-size:24px!important;line-height:1.4!important;margin:0 0 5px!important;color:#191814!important}
+.superadmin-content .sa-overview-intro p{font-size:12px!important;color:#77736b!important;line-height:1.8!important}
+.superadmin-content .sa-stats-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important;width:100%!important;margin:0 0 17px!important;padding:0!important}
+.superadmin-content .sa-stat-card{display:block!important;min-width:0!important;min-height:142px!important;position:relative!important;margin:0!important;padding:18px!important;border:1px solid #e7e2d8!important;border-radius:17px!important;background:#fff!important;color:#191814!important;box-shadow:0 5px 18px #1d180d08!important;overflow:hidden!important}
+.superadmin-content .sa-stat-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;color:#625d53!important;font-size:11px!important;line-height:1.6!important;font-weight:750!important}
+.superadmin-content .sa-stat-top i{display:grid!important;place-items:center!important;width:38px!important;height:38px!important;flex:0 0 38px!important;border-radius:12px!important;background:#f5efdf!important;color:#9a763b!important}
+.superadmin-content .sa-stat-card strong{display:block!important;margin:15px 0 0!important;font-size:34px!important;line-height:1!important;color:#191814!important;font-weight:850!important}
+.superadmin-content .sa-stat-card small{display:block!important;margin:9px 0 0!important;font-size:10px!important;line-height:1.6!important;color:#858075!important;white-space:normal!important}
+.superadmin-content .sa-stat-card:after{content:""!important;position:absolute!important;inset:auto 0 0!important;height:3px!important;background:#c6a15b!important}
+.superadmin-content .sa-overview-panels{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr)!important;gap:15px!important;align-items:stretch!important}
+.superadmin-content .sa-latest-panel,.superadmin-content .sa-subscription-panel{display:block!important;min-width:0!important;min-height:100%!important;margin:0!important;padding:21px!important;border:1px solid #e7e2d8!important;border-radius:18px!important;background:#fff!important;color:#191814!important;box-shadow:0 5px 18px #1d180d08!important;overflow:hidden!important}
+.superadmin-content .sa-panel-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0 0 12px!important}
+.superadmin-content .sa-panel-heading h2{margin:2px 0 0!important;font-size:17px!important;line-height:1.5!important;color:#191814!important}
+.superadmin-content .sa-text-action{min-height:38px!important;display:inline-flex!important;align-items:center!important;gap:7px!important;padding:0 11px!important;border:1px solid #e8dfcc!important;border-radius:10px!important;background:#faf7f0!important;color:#80612f!important;font-size:11px!important;font-weight:800!important;white-space:nowrap!important}
+.superadmin-content .sa-latest-row{display:flex!important;align-items:center!important;gap:11px!important;padding:13px 0!important;border-bottom:1px solid #f0ede7!important}
+.superadmin-content .sa-store-avatar{width:40px!important;height:40px!important;flex:0 0 40px!important;display:grid!important;place-items:center!important;border-radius:12px!important;background:#f5efdf!important;color:#98733a!important}
+.superadmin-content .sa-store-info{flex:1!important;min-width:0!important}
+.superadmin-content .sa-store-info b{display:block!important;font-size:12px!important;color:#211f1a!important;overflow-wrap:anywhere}
+.superadmin-content .sa-store-info small{display:block!important;font-size:10px!important;color:#898477!important;margin-top:4px!important}
+.superadmin-content .sa-store-status{flex:0 0 auto!important;border-radius:99px!important;padding:6px 9px!important;background:#f4f0e6!important;color:#76603b!important;font-size:10px!important;font-weight:800!important}
+.superadmin-content .sa-subscription-panel{background:linear-gradient(145deg,#1b1a17,#11110f)!important;border-color:#343128!important;color:#fff!important}
+.superadmin-content .sa-subscription-panel *{color:inherit}
+.superadmin-content .sa-subscription-panel .sa-subscription-icon{width:46px!important;height:46px!important;display:grid!important;place-items:center!important;margin-bottom:15px!important;border-radius:14px!important;background:#c6a15b!important;color:#171510!important}
+.superadmin-content .sa-subscription-panel .sa-subscription-kicker{font-size:10px!important;font-weight:850!important;color:#e4c98f!important}
+.superadmin-content .sa-subscription-panel h2{font-size:20px!important;line-height:1.55!important;margin:8px 0!important;color:#fff!important}
+.superadmin-content .sa-subscription-panel p{font-size:11px!important;line-height:1.9!important;color:#d0c9ba!important;margin:0 0 18px!important}
+.superadmin-content .sa-subscription-panel button{min-height:43px!important;padding:0 14px!important;border:0!important;border-radius:11px!important;background:#c6a15b!important;color:#171510!important;font-size:11px!important;font-weight:850!important}
+.superadmin-content .sa-empty-state{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:9px!important;min-height:170px!important;color:#7a7468!important;text-align:center!important}
+.superadmin-content .sa-empty-state b{font-size:13px!important;color:#25231e!important}
+.superadmin-content .sa-empty-state span{font-size:11px!important}
+.superadmin-content .sa-empty-state button{min-height:40px!important;padding:0 14px!important;border:0!important;border-radius:10px!important;background:#c6a15b!important;color:#171510!important;font-size:11px!important;font-weight:850!important}
+.superadmin-content section:not(.sa-latest-panel):not(.sa-subscription-panel){min-width:0!important;max-width:100%!important}
+.superadmin-content input,.superadmin-content select,.superadmin-content textarea{color:#1b1a17!important}
+.superadmin-content input::placeholder{color:#969083!important}
+.superadmin-content button{touch-action:manipulation!important}
+.superadmin-content table{max-width:100%!important}
+.superadmin-app-nav{display:none!important}
+body>.sa-drawer-overlay{display:block!important;position:fixed!important;inset:0!important;z-index:2147483000!important;width:100vw!important;height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:rgba(0,0,0,.62)!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;filter:none!important;-webkit-filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body>aside.superadmin-sidebar.sa-mobile-drawer{display:flex!important;position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;z-index:2147483001!important;width:min(86vw,340px)!important;max-width:calc(100vw - 18px)!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:22px 15px calc(20px + env(safe-area-inset-bottom))!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;transform:translate3d(0,0,0)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;filter:none!important;-webkit-filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#11110f!important;color:#fff!important;border:0!important;border-left:1px solid #403a2c!important;box-shadow:-20px 0 55px rgba(0,0,0,.36)!important;isolation:isolate!important}
+body>aside.superadmin-sidebar.sa-mobile-drawer *{pointer-events:auto!important;filter:none!important;opacity:1!important;visibility:visible!important}
+body>aside.superadmin-sidebar.sa-mobile-drawer nav{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;padding:17px 0!important;overflow:visible!important}
+body>aside.superadmin-sidebar.sa-mobile-drawer nav button{display:flex!important;width:100%!important;min-height:49px!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;padding:12px 14px!important;border:1px solid #343128!important;border-radius:12px!important;background:#1c1b18!important;color:#eee9de!important;font-size:13px!important;font-weight:700!important;text-align:right!important;white-space:normal!important;cursor:pointer!important;touch-action:manipulation!important}
+body>aside.superadmin-sidebar.sa-mobile-drawer nav button[style*="#267448"]{background:linear-gradient(110deg,#e8d5a9,#c6a15b)!important;color:#171510!important;border-color:#c6a15b!important}
+body>aside.superadmin-sidebar.sa-mobile-drawer nav button span{display:block!important}
+body>aside.superadmin-sidebar.sa-mobile-drawer .superadmin-sidebar-close{display:grid!important;place-items:center!important;position:absolute!important;left:0!important;top:0!important;width:38px!important;height:38px!important;padding:0!important;margin:0!important;border:1px solid #514a3d!important;border-radius:10px!important;background:#24221d!important;color:#f4dcae!important}
+@media(min-width:761px){.superadmin-menu-trigger{display:none!important}.superadmin-shell>.superadmin-desktop-sidebar{display:flex!important}}
+@media(max-width:760px){
+ .superadmin-shell{display:block!important;min-height:100dvh!important;padding:0 0 calc(84px + env(safe-area-inset-bottom))!important;overflow:visible!important}
+ .superadmin-shell>.superadmin-desktop-sidebar{display:none!important}
+ .superadmin-content{display:block!important;width:100%!important;max-width:100%!important;padding:18px 14px 28px!important;overflow:visible!important}
+ .superadmin-content>header{min-height:62px!important;align-items:center!important;gap:10px!important;margin:0 0 23px!important;padding:0 0 15px!important;flex-wrap:nowrap!important}
+ .superadmin-content>header>div:first-child{min-width:0!important;flex:1!important}
+ .superadmin-content>header h1{font-size:20px!important;line-height:1.4!important}
+ .superadmin-content>header>div:first-child>div:first-child{font-size:8px!important;letter-spacing:.6px!important}
+ .superadmin-content>header>div:first-child>div:last-child{font-size:10px!important}
+ .superadmin-content>header>div:last-child{display:flex!important;flex:0 0 auto!important;gap:7px!important}
+ .superadmin-content>header>div:last-child>span{display:none!important}
+ .superadmin-menu-trigger{display:inline-flex!important;min-width:42px!important}
+ .superadmin-content .sa-overview-intro{margin-bottom:15px!important}
+ .superadmin-content .sa-overview-intro h2{font-size:21px!important}
+ .superadmin-content .sa-overview-intro p{font-size:11px!important}
+ .superadmin-content .sa-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin-bottom:13px!important}
+ .superadmin-content .sa-stat-card{min-height:126px!important;padding:13px!important;border-radius:15px!important}
+ .superadmin-content .sa-stat-top{align-items:flex-start!important;font-size:10px!important;gap:6px!important}
+ .superadmin-content .sa-stat-top i{width:33px!important;height:33px!important;flex-basis:33px!important;border-radius:10px!important}
+ .superadmin-content .sa-stat-card strong{font-size:29px!important;margin-top:13px!important}
+ .superadmin-content .sa-stat-card small{font-size:9px!important;margin-top:7px!important}
+ .superadmin-content .sa-overview-panels{grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
+ .superadmin-content .sa-latest-panel,.superadmin-content .sa-subscription-panel{min-height:0!important;padding:16px!important;border-radius:16px!important}
+ .superadmin-content .sa-panel-heading{align-items:flex-start!important}
+ .superadmin-content .sa-panel-heading h2{font-size:15px!important}
+ .superadmin-content .sa-text-action{min-height:34px!important;padding:0 8px!important;font-size:9px!important}
+ .superadmin-content .sa-subscription-panel h2{font-size:18px!important}
+ .superadmin-content .sa-subscription-panel p{font-size:10px!important}
+ .superadmin-app-nav{display:flex!important;position:fixed!important;right:10px!important;left:10px!important;bottom:max(8px,env(safe-area-inset-bottom))!important;z-index:500!important;min-height:65px!important;align-items:center!important;justify-content:space-around!important;gap:3px!important;padding:6px!important;border:1px solid #e6dfd0!important;border-radius:17px!important;background:rgba(255,255,255,.98)!important;box-shadow:0 9px 32px rgba(20,17,10,.15)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .superadmin-app-nav button{display:flex!important;flex:1 1 0!important;min-width:0!important;min-height:51px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:5px 2px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#777064!important;font-size:9px!important;font-weight:800!important;white-space:nowrap!important}
+ .superadmin-app-nav button.active{background:#f4eddf!important;color:#8c682e!important}
+ .superadmin-app-nav button.app-nav-create{flex:0 0 49px!important;width:49px!important;height:49px!important;min-height:49px!important;border-radius:15px!important;background:linear-gradient(145deg,#ead8ae,#c6a15b)!important;color:#171510!important;box-shadow:0 5px 14px #9a77372b!important}
+ .superadmin-app-nav button.app-nav-create svg{width:23px!important;height:23px!important}
+ .superadmin-app-nav button svg{width:18px!important;height:18px!important}
+}
+@media(max-width:360px){.superadmin-content{padding-inline:11px!important}.superadmin-content .sa-stats-grid{gap:8px!important}.superadmin-content .sa-stat-card{padding:11px!important}.superadmin-content .sa-stat-top{font-size:9px!important}.superadmin-content .sa-stat-card strong{font-size:26px!important}.superadmin-app-nav{right:7px!important;left:7px!important}}
+@media(prefers-reduced-motion:reduce){body>.sa-mobile-drawer,.superadmin-app-nav,.superadmin-content .sa-stat-card{transition:none!important;animation:none!important}}
+
 
 
 `}</style>
