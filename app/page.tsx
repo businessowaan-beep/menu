@@ -1600,6 +1600,158 @@ export default function SuperAdminPage(){
 }
 
 
+/* SOWWAN CREATE / EDIT STORE DIALOG — unified black, white and gold system */
+.superadmin-content section.superadmin-editor-panel{
+ position:fixed!important;z-index:500!important;inset:24px!important;
+ width:min(940px,calc(100vw - 48px))!important;max-width:940px!important;
+ max-height:calc(100dvh - 48px)!important;height:auto!important;
+ margin:auto!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ padding:clamp(22px,3vw,34px)!important;
+ border:1px solid #c6a15b!important;border-radius:24px!important;
+ background:linear-gradient(180deg,#fff 0%,#fcfbf8 100%)!important;
+ color:#171612!important;
+ box-shadow:0 0 0 100vmax rgba(8,8,7,.76),0 28px 90px rgba(0,0,0,.32)!important;
+ scrollbar-width:thin;scrollbar-color:#c6a15b #f1eee8;
+}
+.superadmin-content section.superadmin-editor-panel>div:first-child{
+ position:sticky!important;top:calc(-1 * clamp(22px,3vw,34px))!important;z-index:5!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:18px!important;margin:calc(-1 * clamp(22px,3vw,34px)) calc(-1 * clamp(22px,3vw,34px)) 24px!important;
+ padding:22px clamp(22px,3vw,34px) 18px!important;
+ background:rgba(255,255,255,.97)!important;
+ border-bottom:1px solid #eee8dc!important;
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+.superadmin-content section.superadmin-editor-panel>div:first-child h2{
+ color:#171612!important;font-size:clamp(20px,2.2vw,25px)!important;
+ font-weight:850!important;letter-spacing:-.35px!important;line-height:1.35!important;
+}
+.superadmin-content section.superadmin-editor-panel>div:first-child p{
+ color:#77736b!important;font-size:12px!important;line-height:1.8!important;max-width:620px!important;
+}
+.superadmin-content section.superadmin-editor-panel>div:first-child button{
+ flex:0 0 auto!important;min-height:40px!important;padding:0 13px!important;
+ border:1px solid #e5ddcf!important;border-radius:11px!important;
+ background:#faf8f3!important;color:#72572e!important;font-size:12px!important;font-weight:800!important;
+}
+.superadmin-content section.superadmin-editor-panel h3{
+ display:flex!important;align-items:center!important;gap:10px!important;
+ margin:25px 0 15px!important;padding:0 0 11px!important;
+ border-bottom:1px solid #eae5da!important;
+ color:#28251e!important;font-size:15px!important;font-weight:850!important;
+}
+.superadmin-content section.superadmin-editor-panel h3:before{
+ content:"";width:4px;height:19px;flex:0 0 4px;border-radius:5px;background:#c6a15b;
+}
+.superadmin-content section.superadmin-editor-panel label{
+ display:block!important;min-width:0!important;color:#363229!important;
+}
+.superadmin-content section.superadmin-editor-panel label>span{
+ display:block!important;margin:0 0 8px!important;
+ color:#4b463b!important;font-size:12px!important;font-weight:800!important;
+ line-height:1.5!important;
+}
+.superadmin-content section.superadmin-editor-panel input:not([type="checkbox"]),
+.superadmin-content section.superadmin-editor-panel select{
+ display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ min-height:49px!important;height:49px!important;padding:0 14px!important;
+ border:1px solid #ded9ce!important;border-radius:12px!important;
+ background:#fff!important;color:#191813!important;
+ font-family:inherit!important;font-size:14px!important;font-weight:600!important;
+ line-height:1.4!important;box-shadow:0 2px 6px rgba(30,25,15,.035)!important;
+ outline:none!important;box-sizing:border-box!important;
+}
+.superadmin-content section.superadmin-editor-panel input::placeholder{
+ color:#a09a8e!important;opacity:1!important;font-weight:400!important;
+}
+.superadmin-content section.superadmin-editor-panel select{
+ appearance:auto!important;-webkit-appearance:menulist!important;
+ color-scheme:light!important;padding-inline-end:12px!important;
+}
+.superadmin-content section.superadmin-editor-panel input:focus,
+.superadmin-content section.superadmin-editor-panel select:focus{
+ border-color:#b18b4b!important;box-shadow:0 0 0 3px rgba(198,161,91,.17)!important;
+}
+.superadmin-content section.superadmin-editor-panel input:disabled{
+ background:#f2f0eb!important;color:#77736b!important;opacity:1!important;
+}
+.superadmin-content section.superadmin-editor-panel small{
+ display:block!important;margin-top:7px!important;color:#817a6e!important;font-size:11px!important;
+}
+.superadmin-content section.superadmin-editor-panel>div[style*="grid-template-columns"]{
+ align-items:start!important;column-gap:16px!important;row-gap:17px!important;
+}
+.superadmin-content section.superadmin-editor-panel>div[style*="background:#f6f8fb"],
+.superadmin-content section.superadmin-editor-panel>div[style*="background: #f6f8fb"]{
+ border:1px solid #e8e1d4!important;background:#f8f6f1!important;
+ color:#5c5548!important;border-radius:12px!important;line-height:1.8!important;
+}
+.superadmin-content section.superadmin-editor-panel>div:last-child{
+ display:flex!important;align-items:center!important;gap:11px!important;flex-wrap:wrap!important;
+ margin-top:28px!important;padding-top:18px!important;
+ border-top:1px solid #eee8dc!important;
+}
+.superadmin-content section.superadmin-editor-panel>div:last-child button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+ min-height:49px!important;padding:0 22px!important;border:1px solid #c6a15b!important;
+ border-radius:12px!important;background:linear-gradient(135deg,#e8d5a9,#c6a15b)!important;
+ color:#171510!important;font-size:13px!important;font-weight:900!important;
+ box-shadow:0 7px 18px rgba(130,96,38,.16)!important;cursor:pointer!important;
+}
+.superadmin-content section.superadmin-editor-panel>div:last-child button:hover{
+ background:linear-gradient(135deg,#f0dfb9,#d2ae69)!important;
+ transform:translateY(-1px)!important;
+}
+.superadmin-content section.superadmin-editor-panel>div:last-child button:disabled{
+ opacity:.58!important;cursor:wait!important;transform:none!important;
+}
+.superadmin-content section.superadmin-editor-panel>div:last-child button+button{
+ border:1px solid #ded9ce!important;background:#fff!important;color:#4e493f!important;
+ box-shadow:none!important;
+}
+@media(max-width:760px){
+ .superadmin-content section.superadmin-editor-panel{
+  position:fixed!important;inset:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))!important;
+  width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;
+  padding:18px 16px calc(16px + env(safe-area-inset-bottom))!important;
+  border-radius:20px!important;overflow-y:auto!important;
+ }
+ .superadmin-content section.superadmin-editor-panel>div:first-child{
+  top:-18px!important;margin:-18px -16px 20px!important;
+  padding:17px 16px 14px!important;gap:10px!important;
+ }
+ .superadmin-content section.superadmin-editor-panel>div:first-child h2{font-size:19px!important}
+ .superadmin-content section.superadmin-editor-panel>div:first-child p{font-size:11px!important;line-height:1.7!important}
+ .superadmin-content section.superadmin-editor-panel>div:first-child button{
+  min-height:37px!important;padding:0 9px!important;font-size:11px!important;
+ }
+ .superadmin-content section.superadmin-editor-panel h3{
+  margin:21px 0 12px!important;font-size:14px!important;
+ }
+ .superadmin-content section.superadmin-editor-panel>div[style*="grid-template-columns"]{
+  grid-template-columns:minmax(0,1fr)!important;gap:13px!important;
+ }
+ .superadmin-content section.superadmin-editor-panel label>span{font-size:12px!important}
+ .superadmin-content section.superadmin-editor-panel input:not([type="checkbox"]),
+ .superadmin-content section.superadmin-editor-panel select{
+  min-height:48px!important;height:48px!important;font-size:16px!important;
+ }
+ .superadmin-content section.superadmin-editor-panel>div:last-child{
+  position:sticky!important;bottom:-16px!important;z-index:6!important;
+  margin:22px -16px -16px!important;padding:13px 16px calc(10px + env(safe-area-inset-bottom))!important;
+  background:rgba(255,255,255,.97)!important;
+  border-top:1px solid #eae4d8!important;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+ }
+ .superadmin-content section.superadmin-editor-panel>div:last-child button{
+  flex:1 1 100%!important;width:100%!important;min-height:49px!important;
+ }
+}
+@media(min-width:761px) and (max-height:760px){
+ .superadmin-content section.superadmin-editor-panel{inset:14px!important;max-height:calc(100dvh - 28px)!important}
+}
+
+
 
 `}</style>
  </main>;
