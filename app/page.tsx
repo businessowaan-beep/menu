@@ -12,6 +12,7 @@ export default function SuperAdminPage(){
  async function load(){const [r,cr]=await Promise.all([fetch("/api/platform/stores",{cache:"no-store"}),fetch("/api/platform/console",{cache:"no-store"})]);if(r.status===401){A(false);return}if(r.ok){const d=await r.json();S(d.stores||[]);SS(d.settings||settings);A(true)}if(cr.ok)CD(await cr.json())}
  async function loadActivity(){const r=await fetch("/api/platform/activity",{cache:"no-store"});if(r.ok)ACT((await r.json()).items||[])}
  useEffect(()=>{fetch("/api/platform/auth").then(r=>r.json()).then(async d=>{if(d.authenticated){await load();await loadActivity()}C(false)}).catch(()=>C(false))},[]);
+ useEffect(()=>{if(!mobileMenuOpen)return;const oldOverflow=document.body.style.overflow;document.body.style.overflow="hidden";const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")MM(false)};window.addEventListener("keydown",onKey);return()=>{document.body.style.overflow=oldOverflow;window.removeEventListener("keydown",onKey)}},[mobileMenuOpen]);
  useEffect(()=>{const allowed=["overview","stores","subscriptions","plans","domains","themes","reports","users","support","announcements","activity","settings","editor"];const syncFromUrl=()=>{const requestedTab=new URLSearchParams(window.location.search).get("tab");T(allowed.includes(requestedTab||"")?requestedTab!:"overview");MM(false)};syncFromUrl();window.addEventListener("popstate",syncFromUrl);return()=>window.removeEventListener("popstate",syncFromUrl)},[]);
  function navigateTab(id:string,context?:{store?:string;source?:string}){T(id);MM(false);const u=new URL(window.location.href);u.searchParams.set("tab",id);u.searchParams.delete("store");u.searchParams.delete("source");if(context?.store)u.searchParams.set("store",context.store);if(context?.source)u.searchParams.set("source",context.source);window.history.replaceState({}, "",u.toString())}
  useEffect(()=>{if(tab!=="editor"||!stores.length)return;const params=new URLSearchParams(window.location.search);const storeSlug=params.get("store");const sourceSlug=params.get("source");if(storeSlug){const st=stores.find(x=>x.slug===storeSlug);if(st){ED(st.slug);CS("");F({name:st.name,nameAr:st.nameAr||st.name,nameEn:st.nameEn||"",slug:st.slug,industry:st.industry||"general",adminEmail:st.adminEmail||"",phone:st.phone||"",city:st.city||"",logoUrl:st.logoUrl||"",planId:st.planId||"",username:st.adminUsername,password:"",months:"",customMonths:"1"})}}else if(sourceSlug){const st=stores.find(x=>x.slug===sourceSlug);if(st){ED("");CS(st.slug);F({...emptyForm,name:st.name+" - نسخة",nameAr:(st.nameAr||st.name)+" - نسخة",nameEn:st.nameEn||"",slug:st.slug+"-copy",industry:st.industry||"general",planId:st.planId||"",months:"1",customMonths:"1"})}}},[tab,stores]);
@@ -28,9 +29,9 @@ export default function SuperAdminPage(){
  const active=stores.filter(s=>s.status==="active").length,expired=stores.filter(s=>s.subscription?.endsAt&&new Date(s.subscription.endsAt)<new Date()).length;
  const nav=[{id:"overview",name:"الرئيسية",icon:LayoutDashboard},{id:"stores",name:"العملاء والمتاجر",icon:Store},{id:"subscriptions",name:"الاشتراكات",icon:Wallet},{id:"plans",name:"الباقات والميزات",icon:Package},{id:"domains",name:"الدومينات و QR",icon:Globe},{id:"themes",name:"القوالب والتصميم",icon:Palette},{id:"reports",name:"التقارير والإحصائيات",icon:BarChart3},{id:"users",name:"المستخدمون والصلاحيات",icon:Users},{id:"support",name:"الدعم الفني",icon:Ticket},{id:"announcements",name:"الإعلانات",icon:Megaphone},{id:"activity",name:"سجل النشاط",icon:Activity},{id:"settings",name:"إعدادات المنصة",icon:Settings}];
   const renderSidebar=(extraClass="")=><aside className={"superadmin-sidebar "+extraClass} style={{width:250,background:"#10100e",color:"#fff",padding:"24px 16px",display:"flex",flexDirection:"column",flexShrink:0,minHeight:"100vh",position:"sticky",top:0,alignSelf:"flex-start"}}>
-   <div className="superadmin-sidebar-brand" style={{display:"flex",alignItems:"center",gap:11,padding:"4px 8px 28px",borderBottom:"1px solid #26344a"}}><div className="superadmin-sidebar-brand-icon" style={{width:40,height:40,borderRadius:13,background:"#F4D35E",color:"#124B32",display:"grid",placeItems:"center"}}><Store size={21}/></div><div className="superadmin-sidebar-brand-copy"><b style={{fontSize:15}}>SOWWAN MENU STORE</b><div style={{fontSize:11,color:"#8fa0b8",marginTop:4}}>SUPER ADMIN</div></div><button type="button" className="superadmin-sidebar-close" aria-label="إغلاق القائمة" onClick={()=>MM(false)}><X size={19}/></button></div>
+   <div className="superadmin-sidebar-brand" style={{display:"flex",alignItems:"center",gap:11,padding:"4px 8px 28px",borderBottom:"1px solid #26344a"}}><div className="superadmin-sidebar-brand-icon" style={{width:40,height:40,borderRadius:13,background:"#d4b36a",color:"#171510",display:"grid",placeItems:"center"}}><Store size={21}/></div><div className="superadmin-sidebar-brand-copy"><b style={{fontSize:15}}>SOWWAN MENU STORE</b><div style={{fontSize:11,color:"#8fa0b8",marginTop:4}}>SUPER ADMIN</div></div><button type="button" className="superadmin-sidebar-close" aria-label="إغلاق القائمة" onClick={()=>MM(false)}><X size={19}/></button></div>
    <div style={{fontSize:10,color:"#71829b",fontWeight:800,margin:"26px 10px 10px",letterSpacing:1}}>القائمة الرئيسية</div>
-   <nav style={{display:"grid",gap:6}}>{nav.map(item=><button key={item.id} onClick={()=>navigateTab(item.id)} style={{display:"flex",alignItems:"center",gap:12,padding:"13px 14px",border:0,borderRadius:12,textAlign:"right",background:tab===item.id?"#267448":"transparent",color:tab===item.id?"#fff":"#aab7ca",fontWeight:tab===item.id?800:600,cursor:"pointer"}}><item.icon size={18}/>{item.name}{tab===item.id&&<span style={{marginRight:"auto",width:6,height:6,borderRadius:8,background:"#F4D35E"}}/>}</button>)}</nav>
+   <nav style={{display:"grid",gap:6}}>{nav.map(item=><button key={item.id} onClick={()=>navigateTab(item.id)} style={{display:"flex",alignItems:"center",gap:12,padding:"13px 14px",border:0,borderRadius:12,textAlign:"right",background:tab===item.id?"#d4b36a":"transparent",color:tab===item.id?"#171510":"#e5e1d8",fontWeight:tab===item.id?800:600,cursor:"pointer"}}><item.icon size={18}/>{item.name}{tab===item.id&&<span style={{marginRight:"auto",width:6,height:6,borderRadius:8,background:"#F4D35E"}}/>}</button>)}</nav>
    <div style={{marginTop:"auto",padding:14,borderRadius:14,background:"#1b5a3b",fontSize:12,color:"#aab7ca"}}><div style={{display:"flex",alignItems:"center",gap:8,color:"#fff",fontWeight:700}}><ShieldCheck size={16} color="#F4D35E"/> حساب مدير المنصة</div><p style={{lineHeight:1.7,margin:"8px 0 0"}}>تحكم كامل بالمتاجر والاشتراكات.</p></div>
    <button onClick={()=>{MM(false);logout()}} style={{display:"flex",alignItems:"center",gap:10,padding:13,marginTop:14,border:"1px solid #35435a",borderRadius:12,background:"transparent",color:"#d8e0eb",cursor:"pointer"}}><LogOut size={17}/> تسجيل الخروج</button>
   </aside>;
@@ -1927,6 +1928,87 @@ body>aside.superadmin-sidebar.sa-mobile-drawer .superadmin-sidebar-close{display
 @media(prefers-reduced-motion:reduce){body>.sa-mobile-drawer,.superadmin-app-nav,.superadmin-content .sa-stat-card{transition:none!important;animation:none!important}}
 
 
+
+
+/* Mobile-only Super Admin refresh: login, dashboard and navigation */
+@media(max-width:760px){
+ .superadmin-login-v2{min-height:100svh!important;height:auto!important;overflow-y:auto!important;display:block!important;padding:calc(22px + env(safe-area-inset-top)) 18px calc(26px + env(safe-area-inset-bottom))!important;background:#f5f3ee!important;color:#171613!important}
+ .superadmin-login-v2 .login-v2-glow{display:none!important}
+ .superadmin-login-v2 .login-v2-layout{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;width:100%!important;max-width:460px!important;min-height:0!important;margin:0 auto!important}
+ .superadmin-login-v2 .login-v2-brand{align-self:center!important;justify-content:center!important;gap:12px!important;margin:8px 0 38px!important}
+ .superadmin-login-v2 .login-v2-logo{width:46px!important;height:46px!important;border-radius:14px!important;background:#171613!important;color:#d4b36a!important;box-shadow:none!important}
+ .superadmin-login-v2 .login-v2-brand b{font-size:15px!important;color:#171613!important;letter-spacing:.5px!important}
+ .superadmin-login-v2 .login-v2-brand span{font-size:8px!important;letter-spacing:1.5px!important;color:#88764f!important}
+ .superadmin-login-v2 .login-v2-copy,.superadmin-login-v2 .login-v2-foot{display:none!important}
+ .superadmin-login-v2 .login-v2-card{display:block!important;width:100%!important;box-sizing:border-box!important;align-self:stretch!important;padding:27px 22px 24px!important;border-radius:23px!important;border:1px solid #e5dfd2!important;background:#fff!important;color:#171613!important;box-shadow:0 14px 38px rgba(30,25,15,.08)!important}
+ .superadmin-login-v2 .login-v2-card-icon{width:48px!important;height:48px!important;border-radius:14px!important;background:#f4eddd!important;color:#9a7738!important}
+ .superadmin-login-v2 .login-v2-overline{margin-top:19px!important;color:#9a7738!important;letter-spacing:1.7px!important}
+ .superadmin-login-v2 .login-v2-card h2{font-size:28px!important;line-height:1.35!important;margin:8px 0 6px!important;color:#171613!important}
+ .superadmin-login-v2 .login-v2-subtitle{font-size:13px!important;color:#77736a!important;line-height:1.8!important;margin:0 0 22px!important}
+ .superadmin-login-v2 .login-v2-label{font-size:13px!important;color:#333027!important;margin:17px 0 8px!important}
+ .superadmin-login-v2 .login-v2-input-wrap{height:56px!important;box-sizing:border-box!important;padding:0 14px!important;gap:10px!important;border:1px solid #dedbd3!important;border-radius:13px!important;background:#faf9f6!important;color:#88764f!important}
+ .superadmin-login-v2 .login-v2-input-wrap:focus-within{border-color:#b99a5b!important;box-shadow:0 0 0 3px #d4b36a24!important}
+ .superadmin-login-v2 .login-v2-input-wrap input{font-size:16px!important;color:#171613!important}
+ .superadmin-login-v2 .login-v2-input-wrap input::placeholder{color:#a6a196!important}
+ .superadmin-login-v2 .login-v2-submit{height:56px!important;margin-top:23px!important;border-radius:13px!important;background:#171613!important;color:#e6c985!important;box-shadow:none!important;font-size:15px!important}
+ .superadmin-login-v2 .login-v2-secure{margin-top:20px!important;color:#8b867a!important;font-size:11px!important}
+ .superadmin-shell{background:#f5f3ee!important;padding-top:env(safe-area-inset-top)!important}
+ .superadmin-content{padding:17px 14px 30px!important}
+ .superadmin-content>header{position:sticky!important;top:0!important;z-index:70!important;margin:0 -14px 20px!important;padding:10px 14px 13px!important;background:#f5f3ee!important;border-bottom:1px solid #e8e3d8!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .superadmin-content>header h1{font-size:20px!important;color:#191814!important}
+ .superadmin-content>header>div:first-child>div:first-child{color:#96783e!important}
+ .superadmin-menu-trigger{display:inline-flex!important;width:44px!important;height:44px!important;flex:0 0 44px!important;align-items:center!important;justify-content:center!important;border:1px solid #ded6c6!important;border-radius:13px!important;background:#171613!important;color:#e6c985!important}
+ .superadmin-refresh{width:44px!important;height:44px!important;border:1px solid #ded6c6!important;border-radius:13px!important;background:#fff!important;color:#4c4639!important}
+ .sa-overview-intro{margin:0 0 16px!important;padding:0!important}
+ .sa-overview-intro>span{font-size:11px!important;color:#9a7738!important;font-weight:800!important}
+ .sa-overview-intro h2{font-size:22px!important;line-height:1.4!important;color:#191814!important;margin:5px 0!important}
+ .sa-overview-intro p{font-size:12px!important;line-height:1.8!important;color:#77736a!important;margin:0!important}
+ .superadmin-content .sa-stats-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:17px 0 18px!important}
+ .superadmin-content .sa-stat-card{min-width:0!important;min-height:132px!important;box-sizing:border-box!important;padding:14px 13px!important;border:1px solid #e7e1d6!important;border-radius:17px!important;background:#fff!important;box-shadow:0 5px 18px rgba(35,29,18,.035)!important}
+ .superadmin-content .sa-stat-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;font-size:11px!important;line-height:1.5!important;color:#716b5f!important}
+ .superadmin-content .sa-stat-top i{width:31px!important;height:31px!important;flex:0 0 31px!important;display:grid!important;place-items:center!important;border-radius:10px!important;background:#f5efdf!important;color:#98763b!important}
+ .superadmin-content .sa-stat-top i svg{width:16px!important;height:16px!important}
+ .superadmin-content .sa-stat-card strong{display:block!important;font-size:29px!important;line-height:1.2!important;color:#191814!important;margin:11px 0 5px!important}
+ .superadmin-content .sa-stat-card small{display:block!important;font-size:10px!important;line-height:1.6!important;color:#8c867a!important}
+ .superadmin-content .sa-overview-panels{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:13px!important;margin-top:14px!important}
+ .superadmin-content .sa-latest-panel,.superadmin-content .sa-subscription-panel{min-width:0!important;box-sizing:border-box!important;padding:16px!important;border:1px solid #e7e1d6!important;border-radius:18px!important;background:#fff!important;box-shadow:0 5px 18px rgba(35,29,18,.035)!important}
+ .superadmin-content .sa-panel-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex-wrap:wrap!important}
+ .superadmin-content .sa-panel-heading h2{font-size:16px!important;color:#191814!important}
+ .superadmin-content .sa-panel-heading>div>span,.superadmin-content .sa-subscription-kicker{font-size:10px!important;color:#9a7738!important}
+ .superadmin-content .sa-latest-row{min-width:0!important;gap:9px!important;padding:12px 0!important}
+ .superadmin-content .sa-store-info{min-width:0!important;flex:1!important}
+ .superadmin-content .sa-store-info b{display:block!important;overflow-wrap:anywhere!important;font-size:12px!important}
+ .superadmin-content .sa-store-info small{font-size:10px!important}
+ .superadmin-content .sa-store-status{flex:0 0 auto!important;font-size:10px!important}
+ .superadmin-content .sa-subscription-panel{background:#191814!important;color:#fff!important;border-color:#343026!important}
+ .superadmin-content .sa-subscription-panel h2{font-size:18px!important;line-height:1.5!important;color:#f5e7c5!important}
+ .superadmin-content .sa-subscription-panel p{font-size:12px!important;line-height:1.8!important;color:#c7c0b2!important}
+ .superadmin-content .sa-subscription-panel button{min-height:44px!important;border-radius:11px!important;background:#d4b36a!important;color:#171510!important}
+ .superadmin-mobile-dock,.superadmin-app-nav{display:flex!important;position:fixed!important;z-index:1000!important;right:10px!important;left:10px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;min-height:66px!important;padding:6px!important;gap:3px!important;border:1px solid #e4ddcf!important;border-radius:19px!important;background:#171613!important;box-shadow:0 8px 28px rgba(0,0,0,.16)!important}
+ .superadmin-app-nav button{min-width:0!important;min-height:52px!important;gap:4px!important;border-radius:12px!important;background:transparent!important;color:#c5beaf!important;font-size:9px!important}
+ .superadmin-app-nav button.active{background:#2b2923!important;color:#e6c985!important}
+ .superadmin-app-nav button.app-nav-create{flex:0 0 48px!important;min-width:48px!important;max-width:48px!important;border-radius:14px!important;background:#d4b36a!important;color:#171510!important}
+ .superadmin-app-nav button.app-nav-more{color:#e6c985!important}
+ .superadmin-content input,.superadmin-content select,.superadmin-content textarea{max-width:100%!important;box-sizing:border-box!important;font-size:16px!important}
+ .superadmin-content table{display:block!important;width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}
+ .superadmin-content article{max-width:100%!important;box-sizing:border-box!important}
+}
+@media(max-width:390px){
+ .superadmin-login-v2{padding-inline:13px!important}
+ .superadmin-login-v2 .login-v2-brand{margin-bottom:28px!important}
+ .superadmin-login-v2 .login-v2-card{padding:23px 17px!important}
+ .superadmin-content .sa-stat-card{min-height:124px!important;padding:12px 10px!important}
+ .superadmin-content .sa-stat-top{font-size:10px!important}
+ .superadmin-content .sa-stat-card strong{font-size:26px!important}
+}
+@media(prefers-reduced-motion:no-preference) and (max-width:760px){
+ .superadmin-mobile-dock{animation:sa-dock-in .35s ease both}
+ .superadmin-content .sa-stat-card{animation:sa-card-in .35s ease both}
+ body>aside.superadmin-sidebar.sa-mobile-drawer{animation:sa-drawer-in .22s ease both}
+ @keyframes sa-dock-in{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+ @keyframes sa-card-in{from{transform:translateY(7px);opacity:.65}to{transform:translateY(0);opacity:1}}
+ @keyframes sa-drawer-in{from{transform:translate3d(24px,0,0)}to{transform:translate3d(0,0,0)}}
+}
 
 `}</style>
  </main>
