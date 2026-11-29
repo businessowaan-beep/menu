@@ -1,0 +1,199 @@
+/* SOWWAN MENU STORE — unified premium glass system for Super Admin.
+   Scoped to the platform console; customer storefront styles remain untouched. */
+.superadmin-login-v2,.superadmin-shell{
+  --sa-bg:#080d14;--sa-panel:rgba(20,29,41,.88);--sa-panel-solid:#141e2b;
+  --sa-panel-raised:#1b2938;--sa-stroke:rgba(210,190,151,.19);
+  --sa-gold:#d8bd83;--sa-gold-bright:#f0d9a7;--sa-text:#f5f2eb;
+  --sa-muted:#aab5c2;--sa-dim:#8492a2;--sa-green:#a8d6bd;
+  color:var(--sa-text)!important;font-family:Inter,Arial,Tahoma,sans-serif!important;
+}
+.superadmin-shell{min-height:100dvh!important;background:radial-gradient(ellipse at 78% 0%,rgba(200,170,112,.11),transparent 34rem),radial-gradient(ellipse at 0% 85%,rgba(57,100,132,.12),transparent 32rem),var(--sa-bg)!important}
+.superadmin-shell .superadmin-sidebar{
+  background:linear-gradient(180deg,rgba(19,29,42,.98),rgba(10,17,26,.99))!important;
+  border-left:1px solid var(--sa-stroke)!important;box-shadow:8px 0 34px rgba(0,0,0,.2)!important;
+  color:var(--sa-text)!important;backdrop-filter:blur(22px)!important;
+}
+.superadmin-sidebar-brand{border-color:var(--sa-stroke)!important}
+.superadmin-sidebar-brand-icon{background:linear-gradient(145deg,#f0d9a7,#ae8950)!important;color:#171b20!important;box-shadow:0 8px 22px #d8bd8328!important}
+.superadmin-sidebar nav button{
+  min-height:46px!important;border:1px solid transparent!important;border-radius:12px!important;
+  color:#bdc7d2!important;background:transparent!important;font-size:12px!important;
+  transition:background .2s,border-color .2s,color .2s,transform .2s!important;
+}
+.superadmin-sidebar nav button:hover{background:rgba(255,255,255,.055)!important;border-color:var(--sa-stroke)!important;color:#fff!important;transform:translateX(-2px)}
+.superadmin-sidebar nav button.is-active,.superadmin-sidebar nav button[style*="background"]{
+  background:linear-gradient(100deg,rgba(216,189,131,.2),rgba(216,189,131,.07))!important;
+  border-color:rgba(216,189,131,.28)!important;color:var(--sa-gold-bright)!important;
+  box-shadow:inset -3px 0 var(--sa-gold)!important;
+}
+.superadmin-sidebar nav button svg{flex:0 0 auto}
+.superadmin-sidebar>div:nth-last-child(2){background:rgba(255,255,255,.045)!important;border:1px solid var(--sa-stroke)!important;color:var(--sa-muted)!important}
+.superadmin-sidebar>button:last-child{background:rgba(191,92,86,.09)!important;border:1px solid rgba(220,130,120,.2)!important;color:#f0c3bd!important}
+.superadmin-content{
+  background:transparent!important;color:var(--sa-text)!important;
+  padding:clamp(18px,3vw,38px)!important;min-width:0!important;
+}
+.superadmin-content>header{border-bottom:1px solid var(--sa-stroke)!important;padding-bottom:20px!important;margin-bottom:25px!important}
+.superadmin-content>header h1{color:#f8f5ee!important;font-size:clamp(22px,2.4vw,30px)!important;font-weight:800!important;letter-spacing:-.45px!important}
+.superadmin-content>header>div:first-child>div:first-child{color:var(--sa-gold)!important;letter-spacing:1.6px!important}
+.superadmin-content>header>div:first-child>div:last-child,.superadmin-content>header span{color:var(--sa-muted)!important}
+.superadmin-content .sa-overview-intro h2,.superadmin-content h2,.superadmin-content h3{color:#f3eee3!important}
+.superadmin-content p,.superadmin-content small,.superadmin-content label{color:var(--sa-muted)!important}
+.superadmin-content section[style],.superadmin-content article[style],
+.superadmin-content .plans-editor,.superadmin-content .plan-card,
+.superadmin-content [class*="panel"],.superadmin-content [class*="card"],
+.superadmin-content .sa-overview-intro,.superadmin-content .sa-stats-grid>div{
+  background:linear-gradient(145deg,rgba(25,37,52,.92),rgba(17,26,38,.94))!important;
+  color:var(--sa-text)!important;border:1px solid var(--sa-stroke)!important;
+  border-radius:18px!important;box-shadow:0 12px 34px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035)!important;
+  backdrop-filter:blur(18px)!important;
+}
+.superadmin-content input,.superadmin-content select,.superadmin-content textarea{
+  min-height:44px!important;max-width:100%!important;box-sizing:border-box!important;
+  border:1px solid rgba(173,190,207,.2)!important;border-radius:11px!important;
+  background:rgba(7,14,22,.72)!important;color:#f6f2e9!important;
+  outline:none!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.15)!important;
+  font:inherit!important;font-size:13px!important;transition:border-color .18s,box-shadow .18s!important;
+}
+.superadmin-content textarea{min-height:100px!important}
+.superadmin-content input::placeholder,.superadmin-content textarea::placeholder{color:#8795a4!important;opacity:1!important}
+.superadmin-content input:focus,.superadmin-content select:focus,.superadmin-content textarea:focus{
+  border-color:var(--sa-gold)!important;box-shadow:0 0 0 3px rgba(216,189,131,.13)!important;
+}
+.superadmin-content button{
+  min-height:40px;transition:background .18s,border-color .18s,box-shadow .18s,transform .18s!important;
+  font-weight:700!important;
+}
+.superadmin-content button:active{transform:translateY(1px)}
+.superadmin-content button:disabled{opacity:.58!important;cursor:wait!important}
+.superadmin-content button[style*="background: rgb(18, 75, 50)"],
+.superadmin-content button[style*="background: rgb(38, 116, 72)"],
+.superadmin-content button[style*="background:#124B32"],
+.superadmin-content button[style*="background:#267448"],
+.superadmin-content button[style*="background: rgb(244, 211, 94)"]{
+  background:linear-gradient(115deg,#ead4a1,#bd985c)!important;color:#171b20!important;
+  border:1px solid #e9d7ad!important;box-shadow:0 7px 20px rgba(200,170,112,.15)!important;
+}
+.superadmin-content button[style*="background: rgb(255, 255, 255)"],
+.superadmin-content button[style*="background: white"],
+.superadmin-content button[style*="background: transparent"]{
+  background:rgba(255,255,255,.055)!important;color:#e7dfcf!important;border:1px solid var(--sa-stroke)!important;
+}
+.superadmin-content button:hover{filter:brightness(1.09)}
+.superadmin-content a{color:var(--sa-gold-bright)!important}
+.superadmin-content table{width:100%!important;border-collapse:separate!important;border-spacing:0!important;border:1px solid var(--sa-stroke)!important;border-radius:14px!important;overflow:hidden!important;background:#121c28!important}
+.superadmin-content table th{background:#202d3b!important;color:var(--sa-gold-bright)!important;border-color:var(--sa-stroke)!important;font-size:11px!important}
+.superadmin-content table td{background:rgba(19,29,42,.92)!important;color:#e8e4dc!important;border-color:rgba(173,190,207,.12)!important;font-size:12px!important}
+.superadmin-content table tbody tr:hover td{background:#1b2a39!important}
+.superadmin-content [style*="background: rgb(239, 250, 243)"]{background:#172a24!important;color:#c0e5cd!important;border-color:#315a45!important}
+.superadmin-content [style*="background: rgb(255, 241, 241)"]{background:#301e22!important;color:#f0c5c1!important;border-color:#603b41!important}
+.superadmin-menu-trigger,.superadmin-refresh,.superadmin-collapse-trigger{
+  display:grid!important;place-items:center!important;width:42px!important;height:42px!important;
+  padding:0!important;border:1px solid var(--sa-stroke)!important;border-radius:12px!important;
+  background:rgba(255,255,255,.055)!important;color:var(--sa-gold-bright)!important;
+}
+.superadmin-login-v2{
+  min-height:100svh!important;box-sizing:border-box!important;padding:clamp(18px,4vw,56px)!important;
+  display:grid!important;place-items:center!important;overflow:hidden!important;
+  background:radial-gradient(ellipse at 12% 14%,rgba(216,189,131,.16),transparent 32rem),radial-gradient(ellipse at 88% 84%,rgba(63,112,150,.17),transparent 32rem),#080d14!important;
+  color:var(--sa-text)!important;
+}
+.superadmin-login-v2:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.025),transparent 45%,rgba(255,255,255,.018))}
+.login-v2-layout{position:relative!important;width:min(1120px,100%)!important;min-height:min(720px,calc(100svh - 60px))!important;grid-template-columns:minmax(0,1fr) minmax(340px,440px)!important;column-gap:clamp(28px,7vw,96px)!important;align-items:center!important}
+.login-v2-brand b{color:#faf7ef!important}.login-v2-brand span{color:var(--sa-gold)!important;letter-spacing:1.6px!important}
+.login-v2-logo,.login-v2-card-icon{background:linear-gradient(145deg,#ead7aa,#b8945b)!important;color:#171b20!important;box-shadow:0 9px 28px rgba(216,189,131,.17)!important}
+.login-v2-copy h1{color:#f8f5ee!important;font-size:clamp(38px,5vw,62px)!important;line-height:1.22!important}
+.login-v2-copy h1 em{color:var(--sa-gold)!important}.login-v2-copy>p{color:#b7c1cc!important;line-height:2!important}
+.login-v2-points{color:#e2e7eb!important}.login-v2-points svg{color:var(--sa-gold)!important}
+.login-v2-kicker{background:rgba(255,255,255,.055)!important;border:1px solid var(--sa-stroke)!important;color:var(--sa-gold-bright)!important;backdrop-filter:blur(12px)!important}
+.login-v2-card{
+  box-sizing:border-box!important;width:100%!important;padding:clamp(25px,3vw,38px)!important;
+  background:linear-gradient(145deg,rgba(28,41,56,.91),rgba(15,24,35,.94))!important;
+  border:1px solid rgba(216,189,131,.24)!important;border-radius:24px!important;
+  box-shadow:0 30px 90px rgba(0,0,0,.46),inset 0 1px rgba(255,255,255,.07)!important;
+  backdrop-filter:blur(24px)!important;
+}
+.login-v2-card h2{color:#faf7ef!important}.login-v2-subtitle{color:#aeb9c5!important}
+.login-v2-overline{color:var(--sa-gold)!important}.login-v2-label{color:#e5dfd3!important}
+.login-v2-input-wrap{min-height:50px!important;box-sizing:border-box!important;background:rgba(5,12,20,.7)!important;border:1px solid rgba(173,190,207,.22)!important;color:var(--sa-gold)!important}
+.login-v2-input-wrap:focus-within{border-color:var(--sa-gold)!important;box-shadow:0 0 0 3px rgba(216,189,131,.13)!important}
+.login-v2-input-wrap input{color:#f7f3eb!important;background:transparent!important}
+.login-v2-input-wrap input::placeholder{color:#8391a0!important}
+.login-v2-input-wrap button{color:var(--sa-gold)!important}
+.login-v2-submit{min-height:51px!important;background:linear-gradient(115deg,#ead7aa,#bd985c)!important;color:#171b20!important;border:1px solid #ead7aa!important;box-shadow:0 10px 26px rgba(216,189,131,.16)!important}
+.login-v2-secure{color:#8f9cab!important}.login-v2-error{background:#301e22!important;color:#f2c4bf!important}
+.login-v2-foot{color:#7f8d9b!important}
+.superadmin-drawer-overlay,.sa-drawer-overlay{background:rgba(2,7,13,.76)!important;backdrop-filter:blur(6px)!important}
+.sa-mobile-drawer{
+  position:fixed!important;z-index:10020!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;
+  width:min(86vw,340px)!important;height:100svh!important;min-height:100svh!important;max-height:100svh!important;
+  overflow-y:auto!important;transform:translateX(0)!important;border-left:1px solid var(--sa-stroke)!important;
+  box-shadow:-24px 0 65px rgba(0,0,0,.48)!important;
+}
+.sa-drawer-overlay{position:fixed!important;inset:0!important;z-index:10010!important;width:100%!important;height:100%!important;border:0!important}
+.superadmin-sidebar-close{display:none!important}
+.sa-mobile-drawer .superadmin-sidebar-close{display:grid!important;place-items:center!important;width:36px!important;height:36px!important;border:1px solid var(--sa-stroke)!important;border-radius:10px!important;background:rgba(255,255,255,.06)!important;color:#f4e7c9!important}
+@media(max-width:900px){
+ .superadmin-shell .superadmin-sidebar{width:250px!important;min-width:250px!important;flex-basis:250px!important}
+ .superadmin-content{padding:20px 16px calc(30px + env(safe-area-inset-bottom))!important}
+ .superadmin-content .sa-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+ .superadmin-shell{display:block!important;position:relative!important;min-height:100svh!important;padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+ .superadmin-shell .superadmin-desktop-sidebar{display:none!important}
+ .superadmin-content{width:100%!important;max-width:100vw!important;box-sizing:border-box!important;padding:14px 12px calc(86px + env(safe-area-inset-bottom))!important}
+ .superadmin-content>header{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:9px!important;padding-bottom:15px!important;margin-bottom:17px!important}
+ .superadmin-content>header h1{font-size:20px!important;line-height:1.35!important}
+ .superadmin-content>header>div:first-child{min-width:0!important}
+ .superadmin-content>header>div:last-child{flex:0 0 auto!important;gap:6px!important}
+ .superadmin-content>header>div:last-child span{display:none!important}
+ .superadmin-content .sa-stats-grid,.superadmin-content .sa-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .superadmin-content section[style],.superadmin-content article[style],.superadmin-content [class*="panel"],.superadmin-content [class*="card"]{min-width:0!important;max-width:100%!important;border-radius:14px!important}
+ .superadmin-content table{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;white-space:nowrap!important;-webkit-overflow-scrolling:touch!important}
+ .superadmin-content input,.superadmin-content select,.superadmin-content textarea{font-size:16px!important}
+ .superadmin-login-v2{display:block!important;min-height:100svh!important;padding:22px 16px max(24px,env(safe-area-inset-bottom))!important}
+ .login-v2-layout{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:20px!important;width:100%!important;min-height:0!important}
+ .login-v2-brand{align-self:flex-start!important}
+ .login-v2-copy{padding:0!important}
+ .login-v2-copy h1{font-size:clamp(34px,9vw,44px)!important;margin:12px 0 8px!important}
+ .login-v2-copy>p{font-size:13px!important;line-height:1.85!important;margin-bottom:0!important}
+ .login-v2-points,.login-v2-foot{display:none!important}
+ .login-v2-card{width:100%!important;padding:23px 19px!important;border-radius:19px!important}
+ .login-v2-card h2{font-size:24px!important}
+ /* Full-width bottom dock: flush to viewport edge, never floating or translated. */
+ body>nav.superadmin-mobile-dock.superadmin-app-nav,body>nav.superadmin-app-nav{
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch!important;
+  position:fixed!important;z-index:10000!important;left:0!important;right:0!important;
+  inset-inline:0!important;bottom:0!important;top:auto!important;transform:none!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;
+  box-sizing:border-box!important;gap:3px!important;padding:7px 8px calc(7px + env(safe-area-inset-bottom))!important;
+  min-height:66px!important;border:1px solid rgba(216,189,131,.22)!important;border-bottom:0!important;
+  border-radius:17px 17px 0 0!important;background:rgba(13,21,31,.97)!important;
+  box-shadow:0 -12px 34px rgba(0,0,0,.34)!important;backdrop-filter:blur(22px) saturate(145%)!important;
+  direction:rtl!important;
+ }
+ body>nav.superadmin-mobile-dock.superadmin-app-nav button,body>nav.superadmin-app-nav button{
+  display:flex!important;min-width:0!important;min-height:49px!important;width:100%!important;max-width:none!important;
+  flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:3px!important;padding:4px 2px!important;margin:0!important;border:1px solid transparent!important;
+  border-radius:11px!important;background:transparent!important;color:#aeb9c5!important;
+  font-size:10px!important;line-height:1.15!important;white-space:nowrap!important;
+ }
+ body>nav.superadmin-mobile-dock.superadmin-app-nav button.active,body>nav.superadmin-app-nav button.active{
+  background:rgba(216,189,131,.13)!important;border-color:rgba(216,189,131,.18)!important;color:#f0d9a7!important;
+ }
+ body>nav.superadmin-mobile-dock.superadmin-app-nav button svg,body>nav.superadmin-app-nav button svg{width:19px!important;height:19px!important;flex:0 0 19px!important}
+ body>nav.superadmin-mobile-dock.superadmin-app-nav .app-nav-create,body>nav.superadmin-app-nav .app-nav-create{
+  width:48px!important;max-width:48px!important;min-height:46px!important;height:46px!important;align-self:center!important;
+  justify-self:center!important;border-radius:14px!important;background:linear-gradient(145deg,#ead7aa,#bd985c)!important;
+  color:#151a20!important;box-shadow:0 5px 18px rgba(216,189,131,.22)!important;
+ }
+}
+@media(max-width:380px){
+ .superadmin-content{padding-right:10px!important;padding-left:10px!important}
+ .superadmin-content .sa-stats-grid{gap:8px!important}
+ .login-v2-card{padding:20px 16px!important}
+ body>nav.superadmin-mobile-dock.superadmin-app-nav,body>nav.superadmin-app-nav{gap:1px!important;padding-left:5px!important;padding-right:5px!important}
+ body>nav.superadmin-mobile-dock.superadmin-app-nav button,body>nav.superadmin-app-nav button{font-size:9px!important}
+}
+@media(prefers-reduced-motion:reduce){.superadmin-shell *,.superadmin-login-v2 *{transition:none!important;animation:none!important}}
