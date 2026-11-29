@@ -2383,6 +2383,46 @@ body>aside.superadmin-sidebar.sa-mobile-drawer .superadmin-sidebar-close{display
 body>aside.superadmin-sidebar.sa-mobile-drawer nav button.is-active{
  background:rgba(66,198,217,.19)!important;border-color:rgba(66,198,217,.28)!important;color:#e9fcff!important;
 }
+
+/* Login surface: match the dashboard's deep-blue glass language */
+.superadmin-login-v2{
+ background:
+  radial-gradient(ellipse at 12% 12%,rgba(22,138,155,.42),transparent 34%),
+  radial-gradient(ellipse at 88% 88%,rgba(66,198,217,.2),transparent 32%),
+  radial-gradient(ellipse at 50% 48%,rgba(13,48,73,.82),transparent 68%),
+  linear-gradient(135deg,#071523 0%,#102f49 55%,#081b2b 100%)!important;
+ color:#f2fbfd!important;
+}
+.superadmin-login-v2 .login-v2-glow-one{border-color:rgba(66,198,217,.28)!important;box-shadow:0 0 0 35px rgba(66,198,217,.06),0 0 0 75px rgba(66,198,217,.035)!important}
+.superadmin-login-v2 .login-v2-glow-two{border-color:rgba(210,242,248,.14)!important;box-shadow:0 0 0 45px rgba(210,242,248,.045),0 0 0 90px rgba(210,242,248,.025)!important}
+.superadmin-login-v2 .login-v2-logo{background:linear-gradient(145deg,#e7d19c,#c6a15b)!important;color:#102c42!important;box-shadow:0 8px 25px rgba(0,0,0,.2)!important}
+.superadmin-login-v2 .login-v2-brand span{color:#9cc8d2!important}
+.superadmin-login-v2 .login-v2-kicker{border-color:rgba(117,208,221,.25)!important;background:rgba(66,198,217,.08)!important;color:#8ce1eb!important}
+.superadmin-login-v2 .login-v2-copy h1 em{color:#65d1df!important}
+.superadmin-login-v2 .login-v2-copy p{color:#b3ccd5!important}
+.superadmin-login-v2 .login-v2-points{color:#d8eaf0!important}
+.superadmin-login-v2 .login-v2-points svg{color:#65d1df!important}
+.superadmin-login-v2 .login-v2-foot{color:#83aebd!important}
+@media(min-width:761px){
+ .superadmin-login-v2 .login-v2-card{
+  background:linear-gradient(150deg,rgba(14,43,65,.82),rgba(7,27,44,.76))!important;
+  color:#f1fbfd!important;border:1px solid rgba(166,224,235,.24)!important;
+  box-shadow:0 35px 100px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.11)!important;
+  backdrop-filter:blur(25px) saturate(145%)!important;-webkit-backdrop-filter:blur(25px) saturate(145%)!important;
+ }
+ .superadmin-login-v2 .login-v2-card-icon{background:rgba(66,198,217,.14)!important;color:#75dce7!important;border:1px solid rgba(66,198,217,.2)!important}
+ .superadmin-login-v2 .login-v2-overline{color:#70d2df!important}
+ .superadmin-login-v2 .login-v2-card h2{color:#f3fbfd!important}
+ .superadmin-login-v2 .login-v2-subtitle{color:#a9c8d2!important}
+ .superadmin-login-v2 .login-v2-label{color:#d6e9ee!important}
+ .superadmin-login-v2 .login-v2-input-wrap{background:rgba(4,20,34,.56)!important;border-color:rgba(165,215,227,.2)!important;color:#73cbd8!important}
+ .superadmin-login-v2 .login-v2-input-wrap:focus-within{border-color:#42c6d9!important;box-shadow:0 0 0 3px rgba(66,198,217,.15)!important}
+ .superadmin-login-v2 .login-v2-input-wrap input{color:#f1fbfd!important}
+ .superadmin-login-v2 .login-v2-input-wrap input::placeholder{color:#86a6b2!important}
+ .superadmin-login-v2 .login-v2-input-wrap button{color:#9dc4ce!important}
+ .superadmin-login-v2 .login-v2-submit{background:linear-gradient(115deg,#42c6d9,#168a9b)!important;color:#08283b!important;box-shadow:0 9px 22px rgba(22,138,155,.22)!important}
+ .superadmin-login-v2 .login-v2-secure{color:#91b2bd!important}
+}
 `}</style>
  </main>
  {mobileMenuOpen&&typeof document!=="undefined"&&createPortal(<><button className="sa-drawer-overlay" aria-label="إغلاق القائمة" onClick={()=>MM(false)}/>{renderSidebar("sa-mobile-drawer")}</>,document.body)}
