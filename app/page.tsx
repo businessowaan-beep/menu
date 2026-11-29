@@ -2423,6 +2423,30 @@ body>aside.superadmin-sidebar.sa-mobile-drawer nav button.is-active{
  .superadmin-login-v2 .login-v2-submit{background:linear-gradient(115deg,#42c6d9,#168a9b)!important;color:#08283b!important;box-shadow:0 9px 22px rgba(22,138,155,.22)!important}
  .superadmin-login-v2 .login-v2-secure{color:#91b2bd!important}
 }
+
+/* Final mobile navigation anchoring: one physical left edge + explicit viewport width.
+   Avoid fixed-position auto margins and mixed logical/physical insets in RTL Safari. */
+@media(max-width:760px){
+ body>nav.superadmin-mobile-dock.superadmin-app-nav,
+ body>nav.superadmin-app-nav{
+  display:flex!important;
+  position:fixed!important;
+  z-index:10000!important;
+  box-sizing:border-box!important;
+  left:12px!important;
+  right:auto!important;
+  inset-inline-start:auto!important;
+  inset-inline-end:auto!important;
+  width:calc(100vw - 24px)!important;
+  width:calc(100dvw - 24px)!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  transform:none!important;
+  bottom:calc(8px + env(safe-area-inset-bottom))!important;
+  direction:rtl!important;
+ }
+}
 `}</style>
  </main>
  {mobileMenuOpen&&typeof document!=="undefined"&&createPortal(<><button className="sa-drawer-overlay" aria-label="إغلاق القائمة" onClick={()=>MM(false)}/>{renderSidebar("sa-mobile-drawer")}</>,document.body)}
