@@ -444,3 +444,250 @@
  body>nav.superadmin-mobile-dock.superadmin-app-nav button,body>nav.superadmin-app-nav button{font-size:9px!important}
 }
 @media(prefers-reduced-motion:reduce){.superadmin-shell *{animation:none!important;transition:none!important}}
+
+
+/* =========================================================
+   SOWWAN SUPER ADMIN — MODERN MIXED (approved redesign)
+   Strictly scoped to Super Admin; store-admin/customer UI untouched.
+   Clean surfaces, strong contrast, navy navigation + light workspace.
+   ========================================================= */
+.superadmin-shell{
+  --sa-bg:#f2f6fb;--sa-bg-2:#eaf0f7;--sa-surface:#ffffff;--sa-surface-2:#f8fafd;
+  --sa-surface-3:#edf4fb;--sa-border:#dce5ef;--sa-text:#172b43;--sa-muted:#52657a;
+  --sa-subtle:#718399;--sa-cyan:#168fbd;--sa-cyan-2:#087da9;--sa-gold:#d5ad59;
+  --sa-green:#16845e;--sa-red:#c34d58;
+  background:var(--sa-bg)!important;color:var(--sa-text)!important;
+  background-image:none!important; font-family:'Alexandria',Inter,Arial,Tahoma,sans-serif!important;
+}
+.superadmin-shell .superadmin-desktop-sidebar,
+.superadmin-shell .superadmin-sidebar{
+  background:#132b45!important;color:#f5f8fc!important;
+  border-left:1px solid #29435e!important;box-shadow:4px 0 18px rgba(15,35,58,.10)!important;
+  backdrop-filter:none!important;
+}
+.superadmin-shell .superadmin-sidebar-brand{border-bottom:1px solid #304963!important}
+.superadmin-shell .superadmin-sidebar-brand-icon{background:#e4f5fb!important;color:#126c91!important;box-shadow:none!important}
+.superadmin-shell .superadmin-sidebar-brand-copy b{color:#fff!important}
+.superadmin-shell .superadmin-sidebar-brand-copy div{color:#75d5e9!important}
+.superadmin-shell .superadmin-sidebar>div:nth-child(2){color:#b6c8da!important}
+.superadmin-shell .superadmin-sidebar nav button{
+  color:#d5e1ed!important;background:transparent!important;border:1px solid transparent!important;
+  border-radius:10px!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+.superadmin-shell .superadmin-sidebar nav button:hover{
+  background:#1d3a58!important;color:#fff!important;border-color:#31516f!important;transform:none!important;
+}
+.superadmin-shell .superadmin-sidebar nav button.is-active,
+.superadmin-shell .superadmin-sidebar nav button[style*="background"]{
+  background:#e5f5fb!important;color:#075d83!important;border-color:#b9e4f1!important;
+  box-shadow:inset -3px 0 #1596c2!important;
+}
+.superadmin-shell .superadmin-sidebar>div:nth-last-child(2){background:#1a3855!important;border:1px solid #34516c!important;color:#d4e0ec!important}
+.superadmin-shell .superadmin-sidebar>button:last-child{background:#3b2630!important;color:#ffd9dc!important;border:1px solid #68404b!important}
+.superadmin-shell .superadmin-content{
+  background:transparent!important;color:var(--sa-text)!important;
+  padding:clamp(18px,2.7vw,36px)!important;min-width:0!important;
+}
+.superadmin-shell .superadmin-content>header{
+  background:transparent!important;border-bottom:1px solid var(--sa-border)!important;
+  padding:0 0 19px!important;margin:0 0 23px!important;box-shadow:none!important;
+}
+.superadmin-shell .superadmin-content>header h1{color:#152b43!important;font-weight:800!important;letter-spacing:-.4px!important}
+.superadmin-shell .superadmin-content>header>div:first-child>div:first-child{color:#1686b0!important;letter-spacing:1px!important}
+.superadmin-shell .superadmin-content>header>div:first-child>div:last-child,
+.superadmin-shell .superadmin-content>header span{color:#60748a!important}
+.superadmin-shell .superadmin-content h1,
+.superadmin-shell .superadmin-content h2,
+.superadmin-shell .superadmin-content h3,
+.superadmin-shell .superadmin-content h4{color:#172f49!important}
+.superadmin-shell .superadmin-content p,
+.superadmin-shell .superadmin-content small,
+.superadmin-shell .superadmin-content label,
+.superadmin-shell .superadmin-content .sa-empty-state{color:#52677d!important}
+.superadmin-shell .superadmin-content section[style],
+.superadmin-shell .superadmin-content article[style],
+.superadmin-shell .superadmin-content [class*="panel"],
+.superadmin-shell .superadmin-content [class*="card"],
+.superadmin-shell .superadmin-content .plans-workspace,
+.superadmin-shell .superadmin-content .plans-editor,
+.superadmin-shell .superadmin-content .plan-card,
+.superadmin-shell .superadmin-content .sa-overview-intro,
+.superadmin-shell .superadmin-content .sa-stats-grid>div{
+  background:#fff!important;color:#243b53!important;border:1px solid #dfe7f0!important;
+  border-radius:15px!important;box-shadow:0 3px 12px rgba(22,47,73,.045)!important;
+  backdrop-filter:none!important;
+}
+.superadmin-shell .superadmin-content .sa-overview-intro h2,
+.superadmin-shell .superadmin-content .plans-heading h2,
+.superadmin-shell .superadmin-content .plans-editor-title b,
+.superadmin-shell .superadmin-content .plan-card h3,
+.superadmin-shell .superadmin-content .superadmin-editor-panel h2{color:#172f49!important}
+.superadmin-shell .superadmin-content .sa-overview-intro p,
+.superadmin-shell .superadmin-content .plans-heading p,
+.superadmin-shell .superadmin-content .plans-editor-title small,
+.superadmin-shell .superadmin-content .superadmin-editor-panel p{color:#60748a!important}
+.superadmin-shell .superadmin-content .sa-stat-card{background:#fff!important;border:1px solid #dfe7f0!important;box-shadow:0 3px 12px rgba(22,47,73,.045)!important}
+.superadmin-shell .superadmin-content .sa-stat-card strong{color:#142e49!important}
+.superadmin-shell .superadmin-content .sa-stat-top{color:#52677d!important}
+.superadmin-shell .superadmin-content .sa-stat-top i{background:#e8f5fb!important;color:#087da9!important}
+.superadmin-shell .superadmin-content .sa-latest-panel,
+.superadmin-shell .superadmin-content .sa-subscription-panel{
+  background:#fff!important;color:#243b53!important;border:1px solid #dfe7f0!important;
+  box-shadow:0 3px 12px rgba(22,47,73,.045)!important;backdrop-filter:none!important;
+}
+.superadmin-shell .superadmin-content .sa-panel-heading h2,
+.superadmin-shell .superadmin-content .sa-subscription-panel h2{color:#172f49!important}
+.superadmin-shell .superadmin-content .sa-panel-heading span,
+.superadmin-shell .superadmin-content .sa-subscription-kicker{color:#1686b0!important}
+.superadmin-shell .superadmin-content .sa-latest-row{border-bottom-color:#e8eef4!important}
+.superadmin-shell .superadmin-content .sa-store-info b{color:#203951!important}
+.superadmin-shell .superadmin-content .sa-store-info small{color:#64788d!important}
+.superadmin-shell .superadmin-content .sa-store-avatar{background:#e6f4fa!important;color:#087da9!important}
+.superadmin-shell .superadmin-content .sa-store-status.is-active{background:#e8f7f0!important;color:#14734f!important;border:1px solid #c6ead9!important}
+.superadmin-shell .superadmin-content .sa-store-status.is-paused{background:#fff0f0!important;color:#a83b47!important}
+.superadmin-shell .superadmin-content input,
+.superadmin-shell .superadmin-content select,
+.superadmin-shell .superadmin-content textarea{
+  min-height:43px!important;max-width:100%!important;box-sizing:border-box!important;
+  border:1px solid #cbd8e5!important;border-radius:9px!important;background:#fff!important;
+  color:#1d344c!important;box-shadow:none!important;outline:none!important;font:inherit!important;font-size:13px!important;
+}
+.superadmin-shell .superadmin-content input::placeholder,
+.superadmin-shell .superadmin-content textarea::placeholder{color:#8192a4!important;opacity:1!important}
+.superadmin-shell .superadmin-content input:focus,
+.superadmin-shell .superadmin-content select:focus,
+.superadmin-shell .superadmin-content textarea:focus{
+  border-color:#168fbd!important;box-shadow:0 0 0 3px rgba(22,143,189,.12)!important;
+}
+.superadmin-shell .superadmin-content select option{background:#fff!important;color:#1d344c!important}
+.superadmin-shell .superadmin-content button{
+  border-radius:9px!important;box-shadow:none!important;backdrop-filter:none!important;
+  font-weight:700!important;transition:background .16s,border-color .16s,color .16s,transform .16s!important;
+}
+.superadmin-shell .superadmin-content button:hover{filter:none!important}
+.superadmin-shell .superadmin-content button:active{transform:translateY(1px)!important}
+.superadmin-shell .superadmin-content button[style*="background: rgb(18, 75, 50)"],
+.superadmin-shell .superadmin-content button[style*="#124B32"],
+.superadmin-shell .superadmin-content button[style*="#124b32"],
+.superadmin-shell .superadmin-content button[style*="background: rgb(38, 116, 72)"]{
+  background:#087fae!important;color:#fff!important;border:1px solid #087fae!important;
+  box-shadow:0 3px 8px rgba(8,127,174,.15)!important;
+}
+.superadmin-shell .superadmin-content button[style*="background: rgb(255, 255, 255)"],
+.superadmin-shell .superadmin-content button[style*="background: white"],
+.superadmin-shell .superadmin-content button[style*="background: transparent"]{
+  background:#f7fafd!important;color:#304a64!important;border:1px solid #d8e2ec!important;
+}
+.superadmin-shell .superadmin-content a{color:#087da9!important}
+.superadmin-shell .superadmin-content table{
+  width:100%!important;border-collapse:separate!important;border-spacing:0!important;
+  border:1px solid #dce5ef!important;border-radius:12px!important;overflow:hidden!important;background:#fff!important;
+}
+.superadmin-shell .superadmin-content table th{
+  background:#edf4fa!important;color:#29445f!important;border-color:#dce5ef!important;
+  font-size:11px!important;font-weight:800!important;
+}
+.superadmin-shell .superadmin-content table td{
+  background:#fff!important;color:#30465d!important;border-color:#e7edf3!important;font-size:12px!important;
+}
+.superadmin-shell .superadmin-content table tbody tr:hover td{background:#f5f9fc!important}
+.superadmin-shell .superadmin-content .plans-kicker{color:#1686b0!important}
+.superadmin-shell .superadmin-content .plans-fields label,
+.superadmin-shell .superadmin-content .superadmin-editor-panel label{color:#40566d!important}
+.superadmin-shell .superadmin-content .superadmin-editor-panel{background:#fff!important;border:1px solid #dfe7f0!important}
+.superadmin-shell .superadmin-content .superadmin-editor-panel input,
+.superadmin-shell .superadmin-content .superadmin-editor-panel select{background:#fff!important;color:#1d344c!important}
+.superadmin-shell .superadmin-content .sa-empty-state b{color:#203951!important}
+.superadmin-shell .superadmin-content .sa-empty-state span{color:#64788d!important}
+.superadmin-shell .superadmin-menu-trigger,
+.superadmin-shell .superadmin-refresh,
+.superadmin-shell .superadmin-collapse-trigger{
+  background:#e8f4fa!important;color:#126f96!important;border:1px solid #c9e5f0!important;
+  box-shadow:none!important;backdrop-filter:none!important;
+}
+.superadmin-shell .superadmin-menu-trigger:hover,
+.superadmin-shell .superadmin-collapse-trigger:hover{background:#d9eef7!important}
+.superadmin-shell .superadmin-drawer-overlay,
+.superadmin-shell .sa-drawer-overlay{background:rgba(13,29,47,.55)!important;backdrop-filter:none!important}
+.superadmin-shell .sa-mobile-drawer{
+  background:#132b45!important;border-left:1px solid #29435e!important;box-shadow:-12px 0 30px rgba(15,35,58,.2)!important;
+}
+.superadmin-shell .sa-mobile-drawer .superadmin-sidebar-close{background:#1d3a58!important;color:#fff!important;border:1px solid #42617d!important}
+.superadmin-login-v2{
+  --sa-text:#172b43!important;--sa-muted:#52657a!important;
+  background:#102943!important;background-image:linear-gradient(125deg,#102943 0%,#173d5b 56%,#eaf2f8 56%,#f5f8fb 100%)!important;
+  color:#fff!important;backdrop-filter:none!important;
+}
+.superadmin-login-v2:before{display:none!important}
+.superadmin-login-v2 .login-v2-copy h1{color:#fff!important}
+.superadmin-login-v2 .login-v2-copy h1 em{color:#72d8e9!important}
+.superadmin-login-v2 .login-v2-copy>p{color:#d5e2ed!important}
+.superadmin-login-v2 .login-v2-brand b{color:#fff!important}
+.superadmin-login-v2 .login-v2-brand span{color:#8cdeec!important}
+.superadmin-login-v2 .login-v2-kicker{background:#1b3d5a!important;border:1px solid #3d5c78!important;color:#d8f3fa!important;backdrop-filter:none!important}
+.superadmin-login-v2 .login-v2-card{
+  background:#fff!important;color:#1d344c!important;border:1px solid #d9e3ed!important;
+  border-radius:17px!important;box-shadow:0 16px 38px rgba(13,36,59,.16)!important;backdrop-filter:none!important;
+}
+.superadmin-login-v2 .login-v2-card h2{color:#172f49!important}
+.superadmin-login-v2 .login-v2-subtitle,
+.superadmin-login-v2 .login-v2-secure{color:#65798e!important}
+.superadmin-login-v2 .login-v2-overline{color:#1686b0!important}
+.superadmin-login-v2 .login-v2-label{color:#40566d!important}
+.superadmin-login-v2 .login-v2-input-wrap{background:#f7fafd!important;border:1px solid #cbd8e5!important;color:#087da9!important}
+.superadmin-login-v2 .login-v2-input-wrap input{color:#1d344c!important;background:transparent!important}
+.superadmin-login-v2 .login-v2-input-wrap input::placeholder{color:#8192a4!important}
+.superadmin-login-v2 .login-v2-input-wrap button{color:#087da9!important}
+.superadmin-login-v2 .login-v2-submit{background:#087fae!important;color:#fff!important;border:1px solid #087fae!important;box-shadow:none!important}
+.superadmin-login-v2 .login-v2-error{background:#fff0f0!important;color:#a83b47!important}
+.superadmin-login-v2 .login-v2-foot{color:#72859a!important}
+@media(max-width:900px){
+ .superadmin-shell .superadmin-content{padding:18px 15px calc(28px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:760px){
+ .superadmin-shell{display:block!important;background:#f2f6fb!important;padding:0 0 calc(76px + env(safe-area-inset-bottom))!important}
+ .superadmin-shell .superadmin-content{width:100%!important;max-width:100%!important;padding:12px 12px calc(92px + env(safe-area-inset-bottom))!important}
+ .superadmin-shell .superadmin-content>header{background:#fff!important;border:1px solid #dfe7f0!important;border-radius:13px!important;padding:12px!important;margin-bottom:14px!important;box-shadow:0 2px 8px rgba(22,47,73,.04)!important}
+ .superadmin-shell .superadmin-content>header h1{font-size:19px!important;color:#172f49!important}
+ .superadmin-shell .superadmin-content .sa-overview-intro{padding:16px!important}
+ .superadmin-shell .superadmin-content .sa-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .superadmin-shell .superadmin-content .sa-stat-card{min-height:112px!important;padding:12px!important}
+ .superadmin-shell .superadmin-content .sa-stat-card strong{font-size:25px!important}
+ .superadmin-shell .superadmin-content .sa-overview-panels{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ .superadmin-shell .superadmin-content table{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;white-space:nowrap!important;-webkit-overflow-scrolling:touch!important}
+ .superadmin-shell .superadmin-sidebar{background:#132b45!important}
+ .superadmin-shell .superadmin-sidebar nav button.is-active{background:#e5f5fb!important;color:#075d83!important}
+ body>nav.superadmin-mobile-dock.superadmin-app-nav,
+ body>nav.superadmin-app-nav{
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch!important;
+  position:fixed!important;z-index:10000!important;left:0!important;right:0!important;inset-inline:0!important;
+  bottom:0!important;top:auto!important;transform:none!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;margin:0!important;box-sizing:border-box!important;gap:3px!important;
+  padding:7px 8px calc(7px + env(safe-area-inset-bottom))!important;min-height:66px!important;
+  border:1px solid #2b4863!important;border-bottom:0!important;border-radius:15px 15px 0 0!important;
+  background:#132b45!important;box-shadow:0 -5px 16px rgba(15,35,58,.14)!important;backdrop-filter:none!important;direction:rtl!important;
+ }
+ body>nav.superadmin-mobile-dock.superadmin-app-nav button,
+ body>nav.superadmin-app-nav button{
+  display:flex!important;min-width:0!important;min-height:48px!important;width:100%!important;max-width:none!important;
+  flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:3px!important;padding:4px 2px!important;margin:0!important;border:1px solid transparent!important;
+  border-radius:10px!important;background:transparent!important;color:#d1deea!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;
+ }
+ body>nav.superadmin-mobile-dock.superadmin-app-nav button.active,
+ body>nav.superadmin-app-nav button.active{background:#e5f5fb!important;border-color:#b9e4f1!important;color:#075d83!important}
+ body>nav.superadmin-mobile-dock.superadmin-app-nav button.app-nav-create,
+ body>nav.superadmin-app-nav button.app-nav-create{background:#28a7cf!important;color:#fff!important}
+ .superadmin-login-v2{display:block!important;min-height:100svh!important;padding:22px 16px max(24px,env(safe-area-inset-bottom))!important;background:#102943!important}
+ .superadmin-login-v2 .login-v2-layout{gap:20px!important}
+ .superadmin-login-v2 .login-v2-card{background:#fff!important}
+}
+@media(max-width:380px){
+ .superadmin-shell .superadmin-content{padding-right:10px!important;padding-left:10px!important}
+ .superadmin-shell .superadmin-content .sa-stats-grid{gap:7px!important}
+ body>nav.superadmin-mobile-dock.superadmin-app-nav button,
+ body>nav.superadmin-app-nav button{font-size:9px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .superadmin-shell *,.superadmin-login-v2 *{animation:none!important;transition:none!important}
+}
