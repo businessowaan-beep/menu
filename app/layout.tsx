@@ -12,10 +12,7 @@ export const viewport = {
 };
 
 export const metadata: Metadata = {
-  title: {
-    default: "SOWWAN MENU STORE",
-    template: "%s | SOWWAN MENU STORE",
-  },
+  title: "SOWWAN MENU STORE",
   description: "منصة SOWWAN MENU STORE لإدارة المتاجر والمنيو الإلكتروني",
   applicationName: "SOWWAN MENU STORE",
 };
