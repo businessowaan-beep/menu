@@ -4069,6 +4069,62 @@ body>aside.superadmin-sidebar.sa-mobile-drawer nav button.is-active{background:l
  .superadmin-shell:after{animation:none!important}
  .superadmin-shell *,.superadmin-login-v2 *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+/* FINAL FIX: mobile drawer must sit above its scrim and receive pointer events.
+   The drawer is portaled to document.body, so shell-scoped selectors do not reach it. */
+@media(max-width:760px){
+ .sa-mobile-drawer.superadmin-sidebar{
+  display:flex!important;position:fixed!important;inset:0 0 0 auto!important;
+  width:min(86vw,340px)!important;min-width:0!important;max-width:calc(100vw - 28px)!important;
+  height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;
+  box-sizing:border-box!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+  z-index:10030!important;pointer-events:auto!important;visibility:visible!important;
+  transform:translate3d(0,0,0)!important;isolation:isolate!important;
+  padding:calc(16px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))!important;
+  background:linear-gradient(165deg,#102b3c 0%,#0a1b2b 58%,#071522 100%)!important;
+  border-left:1px solid rgba(123,220,210,.25)!important;
+  box-shadow:-22px 0 60px rgba(0,0,0,.38)!important;
+ }
+ .sa-drawer-overlay{
+  display:block!important;position:fixed!important;inset:0!important;
+  z-index:10020!important;pointer-events:auto!important;touch-action:manipulation!important;
+  background:rgba(2,10,17,.72)!important;backdrop-filter:blur(3px)!important;
+ }
+ .sa-mobile-drawer .superadmin-sidebar-close{display:grid!important;position:relative!important;z-index:2!important}
+ .sa-mobile-drawer nav{display:grid!important;gap:7px!important;overflow:visible!important}
+ .sa-mobile-drawer nav button{width:100%!important;min-height:48px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;pointer-events:auto!important;touch-action:manipulation!important}
+ .superadmin-shell .superadmin-desktop-sidebar{display:none!important}
+ .superadmin-shell.menu-open .superadmin-menu-trigger{position:relative!important;z-index:10031!important}
+ .superadmin-shell .superadmin-content{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow-x:clip!important;padding:calc(12px + env(safe-area-inset-top)) 12px calc(82px + env(safe-area-inset-bottom))!important}
+ .superadmin-shell .superadmin-content>header{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:10px!important;align-items:center!important;min-height:0!important;padding:14px!important;margin:0 0 16px!important;border-radius:17px!important}
+ .superadmin-shell .superadmin-content>header h1{font-size:clamp(18px,5vw,22px)!important;line-height:1.35!important;margin:5px 0 2px!important}
+ .superadmin-shell .superadmin-content>header>div:first-child{min-width:0!important}
+ .superadmin-shell .superadmin-content>header>div:first-child>div:last-child{font-size:11px!important;line-height:1.6!important}
+ .superadmin-shell .superadmin-content>header>div:last-child{display:flex!important;gap:6px!important;align-items:center!important}
+ .superadmin-shell .superadmin-content>header>div:last-child>span{display:none!important}
+ .superadmin-shell .superadmin-content .sa-overview-intro{padding:17px!important;border-radius:16px!important;margin-bottom:14px!important}
+ .superadmin-shell .superadmin-content .sa-overview-intro h2{font-size:20px!important;margin:6px 0!important}
+ .superadmin-shell .superadmin-content .sa-overview-intro p{font-size:12px!important;line-height:1.7!important}
+ .superadmin-shell .superadmin-content .sa-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:12px 0 16px!important}
+ .superadmin-shell .superadmin-content .sa-stat-card{min-width:0!important;min-height:116px!important;padding:13px!important;border-radius:15px!important}
+ .superadmin-shell .superadmin-content .sa-stat-card strong{font-size:clamp(23px,7vw,29px)!important}
+ .superadmin-shell .superadmin-content .sa-stat-top{gap:7px!important;font-size:10px!important}
+ .superadmin-shell .superadmin-content .sa-stat-top i{width:34px!important;height:34px!important;flex:0 0 34px!important}
+ .superadmin-shell .superadmin-content .sa-overview-panels{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ .superadmin-shell .superadmin-content section,.superadmin-shell .superadmin-content article{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ .superadmin-shell .superadmin-content input,.superadmin-shell .superadmin-content select,.superadmin-shell .superadmin-content textarea{width:100%;max-width:100%;min-width:0!important;min-height:46px!important;font-size:16px!important;box-sizing:border-box!important}
+ .superadmin-shell .superadmin-content table{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;white-space:nowrap!important;-webkit-overflow-scrolling:touch!important}
+ body>nav.superadmin-mobile-dock.superadmin-app-nav{z-index:10000!important;min-height:64px!important;padding:6px 7px calc(6px + env(safe-area-inset-bottom))!important;border-radius:16px 16px 0 0!important}
+ body>nav.superadmin-mobile-dock.superadmin-app-nav button{min-width:0!important;min-height:48px!important;font-size:10px!important;touch-action:manipulation!important}
+}
+@media(max-width:390px){
+ .superadmin-shell .superadmin-content{padding-inline:9px!important}
+ .superadmin-shell .superadmin-content>header{padding:11px!important}
+ .superadmin-shell .superadmin-content>header h1{font-size:18px!important}
+ .superadmin-shell .superadmin-content .sa-stats-grid{gap:7px!important}
+ .superadmin-shell .superadmin-content .sa-stat-card{padding:10px!important;min-height:108px!important}
+ .superadmin-shell .superadmin-content .sa-stat-card strong{font-size:24px!important}
+}
+
 
 `}</style>
  </main>
