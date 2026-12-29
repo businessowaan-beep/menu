@@ -1047,3 +1047,75 @@ html,body{max-width:100%;overflow-x:hidden}
     -webkit-overflow-scrolling: touch;
   }
 }
+
+
+/* Storefront interaction polish: cart feedback, iOS form zoom prevention, centered footer */
+.app-page.mobile-store .add-button.just-added {
+  animation: store-cart-added .68s cubic-bezier(.2,.8,.2,1);
+  background: var(--store-primary, #a67c45) !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--store-primary, #a67c45) 18%, transparent);
+}
+@keyframes store-cart-added {
+  0% { transform: scale(1); }
+  32% { transform: scale(1.16); }
+  62% { transform: scale(.94); }
+  100% { transform: scale(1); }
+}
+.app-page.mobile-store .menu-footer-brand {
+  width: 100% !important;
+  max-width: 100% !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-inline: auto !important;
+  text-align: center !important;
+  direction: rtl !important;
+}
+.app-page.mobile-store .menu-footer-copy {
+  width: auto !important;
+  max-width: 100% !important;
+  flex: 0 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-inline: auto !important;
+  text-align: center !important;
+}
+.app-page.mobile-store .menu-footer-copy > strong,
+.app-page.mobile-store .menu-footer-copy > span {
+  display: block !important;
+  width: 100% !important;
+  text-align: center !important;
+  margin-inline: auto !important;
+}
+.app-page.mobile-store .menu-social {
+  width: 100% !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+.app-page.mobile-store .menu-social > span {
+  display: block !important;
+  width: 100% !important;
+  text-align: center !important;
+}
+.app-page.mobile-store .menu-social-icons {
+  width: 100% !important;
+  justify-content: center !important;
+}
+@media (max-width: 760px) {
+  .app-page.mobile-store .checkout-fields input,
+  .app-page.mobile-store .checkout-fields select,
+  .app-page.mobile-store .checkout-fields textarea,
+  .app-page.mobile-store .cart-sheet input,
+  .app-page.mobile-store .cart-sheet select,
+  .app-page.mobile-store .cart-sheet textarea {
+    font-size: 16px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-page.mobile-store .add-button.just-added { animation: none !important; }
+}
