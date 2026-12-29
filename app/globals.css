@@ -1010,3 +1010,40 @@ html,body{max-width:100%;overflow-x:hidden}
   .app-page.mobile-store .menu-footer-brand{width:fit-content!important;max-width:100%!important;margin-inline:auto!important}
   .app-page.mobile-store .menu-footer-copy{width:auto!important;flex:0 1 auto!important}
 }
+
+
+/* Mobile storefront scroll stability: avoid nested overflow/sticky scroll containers on iOS */
+@media (max-width: 760px) {
+  html, body {
+    max-width: 100%;
+    overflow-x: clip !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  body {
+    position: static !important;
+    touch-action: pan-y;
+  }
+  .app-page.mobile-store {
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible !important;
+    overscroll-behavior-y: auto;
+    touch-action: pan-y;
+  }
+  .app-page.mobile-store .menu-wrap {
+    overflow: visible !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+    contain: none !important;
+  }
+  .app-page.mobile-store .app-header,
+  .app-page.mobile-store .mobile-sticky-categories {
+    position: relative !important;
+    top: auto !important;
+  }
+  .app-page.mobile-store .category-rail {
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
