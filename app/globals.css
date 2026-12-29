@@ -631,3 +631,17 @@ html,body{max-width:100%;overflow-x:hidden}
 .mobile-store .store-info-panel{display:grid;gap:14px;position:fixed;z-index:10;bottom:calc(60px + env(safe-area-inset-bottom));right:12px;left:12px;background:var(--store-card-bg);color:var(--store-text);padding:22px;border-radius:20px;box-shadow:0 12px 35px #0003}.store-info-panel a{color:inherit}
 .mobile-store .cart-overlay,.mobile-store .product-detail-overlay{z-index:20}
 }
+
+
+/* Mobile storefront: intentionally outrank legacy app-page rules. */
+@media(max-width:760px){
+ .app-page.mobile-store{background:var(--store-page-bg);padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+ .app-page.mobile-store .welcome-row{padding:8px 14px 5px;margin:0}
+ .app-page.mobile-store .welcome-row h2{font-size:16px;line-height:1.25;margin:0 0 2px}
+ .app-page.mobile-store .welcome-row p{font-size:10px;line-height:1.3;margin:0}
+ .app-page.mobile-store .cover{height:var(--mobile-banner-height);margin:0 12px 10px;border-radius:18px;overflow:hidden}
+ .app-page.mobile-store .search-box{margin-top:8px}
+ .app-page.mobile-store .food-grid{grid-template-columns:repeat(var(--mobile-columns),minmax(0,1fr))}
+ .app-page.mobile-store .food-photo{height:auto;aspect-ratio:1/1}
+ .app-page.mobile-store .store-bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-content:space-around;background:var(--store-card-bg);padding:12px 8px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--store-primary)}
+}
