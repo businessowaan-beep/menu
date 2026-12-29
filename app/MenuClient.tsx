@@ -1,6 +1,6 @@
 "use client";
 import { useEffect,useMemo,useState } from "react";
-import { Search,Plus,Minus,ShoppingBag,Phone,Clock,Utensils,ChevronLeft,X,CheckCircle2,ArrowRight,Trash2,Facebook,Instagram,Youtube,Music2,Camera,Globe } from "lucide-react";
+import { Search,Plus,Minus,ShoppingBag,Phone,Utensils,ChevronLeft,X,CheckCircle2,ArrowRight,Trash2,Facebook,Instagram,Youtube,Music2,Camera,Globe } from "lucide-react";
 type Product={_id:string;name:string;description?:string;price:number;category:string;imageUrl?:string;imagePosition?:string;imageFit?:string};
 type CartItem={product:Product;qty:number};
 const socialIconMap:Record<string,any>={facebook:Facebook,instagram:Instagram,youtube:Youtube,tiktok:Music2,snapchat:Camera};
