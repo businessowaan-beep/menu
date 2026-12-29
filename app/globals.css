@@ -1119,3 +1119,9 @@ html,body{max-width:100%;overflow-x:hidden}
 @media (prefers-reduced-motion: reduce) {
   .app-page.mobile-store .add-button.just-added { animation: none !important; }
 }
+
+
+/* Per-store bottom navigation background, controlled from Store Admin settings */
+.app-page.mobile-store .store-bottom-nav {
+  background: var(--store-bottom-nav-bg, var(--store-header-bg, #171613)) !important;
+}
