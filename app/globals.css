@@ -571,3 +571,25 @@ html,body{max-width:100%;overflow-x:hidden}
 .admin-dashboard-page .admin-stats .card span{font-size:9px}
 .admin-dashboard-page .admin-stats .card h1{font-size:20px}
 }
+
+/* Mobile order cards retain the same table controls and desktop layout. */
+@media(max-width:760px){
+.admin-dashboard-page .admin-table:has(.admin-status-select){display:block;min-width:0;width:100%}
+.admin-dashboard-page .admin-table:has(.admin-status-select) thead{display:none}
+.admin-dashboard-page .admin-table:has(.admin-status-select) tbody{display:grid;gap:12px;width:100%}
+.admin-dashboard-page .admin-table:has(.admin-status-select) tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border:1px solid #e9e1d3;border-radius:14px;background:#fff;min-width:0}
+.admin-dashboard-page .admin-table:has(.admin-status-select) td{display:block;min-width:0;border:0;padding:4px!important;white-space:normal;overflow-wrap:anywhere}
+.admin-dashboard-page .admin-table:has(.admin-status-select) td:before{display:block;font-size:10px;color:#776b58;margin-bottom:4px;font-weight:700}
+.admin-dashboard-page .admin-table:has(.admin-status-select) td:nth-child(1):before{content:"رقم الطلب"}
+.admin-dashboard-page .admin-table:has(.admin-status-select) td:nth-child(2):before{content:"العميل"}
+.admin-dashboard-page .admin-table:has(.admin-status-select) td:nth-child(3){grid-column:1/-1}
+.admin-dashboard-page .admin-table:has(.admin-status-select) td:nth-child(3):before{content:"تفاصيل الطلب"}
+.admin-dashboard-page .admin-table:has(.admin-status-select) td:nth-child(4):before{content:"التاريخ"}
+.admin-dashboard-page .admin-table:has(.admin-status-select) td:nth-child(5):before{content:"الإجمالي"}
+.admin-dashboard-page .admin-table:has(.admin-status-select) td:nth-child(6){grid-column:1/-1}
+.admin-dashboard-page .admin-table:has(.admin-status-select) td:nth-child(6):before{content:"الحالة"}
+.admin-dashboard-page .admin-table:has(.admin-status-select) td:nth-child(7):before{content:"الطباعة"}
+.admin-dashboard-page .admin-table:has(.admin-status-select) td:nth-child(8):before{content:"إجراء"}
+.admin-dashboard-page .admin-table:has(.admin-status-select) select{width:100%;min-height:44px}
+.admin-dashboard-page .admin-table:has(.admin-status-select) button{min-height:40px}
+}
