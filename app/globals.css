@@ -892,3 +892,34 @@ html,body{max-width:100%;overflow-x:hidden}
 .app-page.mobile-store .menu-footer{padding:20px 0!important}
 }
 @media(prefers-reduced-motion:reduce){.app-page.mobile-store .food-card,.app-page.mobile-store .signature-hero-cta{transition:none!important}}
+
+
+/* Modern Food Commerce refinements: four-stop navigation and a structured social footer */
+.app-page.mobile-store .store-bottom-nav.nav-has-location{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.app-page.mobile-store .store-bottom-nav>a,.app-page.mobile-store .store-bottom-nav>button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none}
+.app-page.mobile-store .store-bottom-nav>a:nth-child(3){color:var(--store-header-text,#fff)}
+.app-page.mobile-store .menu-footer{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:16px;padding:22px!important;margin:30px 0 16px!important;border:1px solid var(--sig-line);border-radius:22px;background:var(--store-card-bg,#fff);box-shadow:0 8px 28px rgba(53,30,26,.045)}
+.app-page.mobile-store .menu-footer>img{width:56px;height:56px;object-fit:contain;border-radius:15px;background:#fff;padding:3px}
+.app-page.mobile-store .menu-footer-copy{min-width:0;width:100%}
+.app-page.mobile-store .menu-footer-copy>strong{display:block;font-size:17px;font-weight:950;color:var(--store-text);margin-bottom:4px}
+.app-page.mobile-store .menu-footer-copy>span{display:block;font-size:12px;line-height:1.8;color:var(--store-text);opacity:.68}
+.app-page.mobile-store .menu-footer>a{display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 15px;border:1px solid var(--sig-line);border-radius:12px;background:var(--store-page-bg,#f7f5f0);color:var(--store-primary);font-size:12px;font-weight:850;text-decoration:none}
+.app-page.mobile-store .menu-social{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:0;border:0;background:transparent}
+.app-page.mobile-store .menu-social>span{font-size:11px;font-weight:850;color:var(--store-text);opacity:.8}
+.app-page.mobile-store .menu-social-icons{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.app-page.mobile-store .menu-social-icons a{width:54px;height:56px;flex:0 0 54px;border:1px solid var(--sig-line);border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:var(--store-page-bg,#f7f5f0);color:var(--store-text);box-shadow:none;text-decoration:none}
+.app-page.mobile-store .menu-social-icons a small{font-size:8px;line-height:1;font-weight:850;color:inherit}
+.app-page.mobile-store .menu-social .store-website-link{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border:1px solid var(--sig-line);border-radius:11px;background:var(--store-page-bg,#f7f5f0);color:var(--store-primary);font-size:11px;font-weight:850;text-decoration:none}
+@media(max-width:640px){
+ .app-page.mobile-store .store-bottom-nav.nav-has-location{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .app-page.mobile-store .store-bottom-nav>a,.app-page.mobile-store .store-bottom-nav>button{font-size:9px!important;min-height:47px!important}
+ .app-page.mobile-store .menu-footer{grid-template-columns:42px minmax(0,1fr);gap:11px;padding:15px!important;margin:22px 0 12px!important;border-radius:18px}
+ .app-page.mobile-store .menu-footer>img{width:42px;height:42px;border-radius:12px}
+ .app-page.mobile-store .menu-footer-copy>strong{font-size:14px}
+ .app-page.mobile-store .menu-footer-copy>span{font-size:11px}
+ .app-page.mobile-store .menu-footer>a{grid-column:1/-1;width:100%;min-height:40px}
+ .app-page.mobile-store .menu-social{grid-column:1/-1;justify-content:flex-start;gap:10px}
+ .app-page.mobile-store .menu-social-icons{gap:7px}
+ .app-page.mobile-store .menu-social-icons a{width:49px;height:52px;flex-basis:49px;border-radius:12px}
+ .app-page.mobile-store .menu-social .store-website-link{min-height:36px}
+}
