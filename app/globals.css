@@ -976,3 +976,37 @@ html,body{max-width:100%;overflow-x:hidden}
  .app-page.mobile-store .menu-social-icons{justify-content:center!important}
  .app-page.mobile-store .category-chip.category-chip-all{min-width:0!important;width:auto!important;min-height:36px!important;height:36px!important;padding:0 14px!important;flex-basis:auto!important}
 }
+
+
+/* Final footer brand centering: center the logo + store copy as one RTL group */
+.app-page.mobile-store .menu-footer-brand{
+  width:fit-content!important;
+  max-width:100%!important;
+  align-self:center!important;
+  margin-inline:auto!important;
+  flex-direction:row!important;
+  direction:rtl!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+}
+.app-page.mobile-store .menu-footer-copy{
+  flex:0 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  direction:rtl!important;
+  margin-inline:auto!important;
+}
+.app-page.mobile-store .menu-footer-copy>strong,
+.app-page.mobile-store .menu-footer-copy>span{
+  width:100%!important;
+  text-align:center!important;
+  direction:rtl!important;
+}
+@media(max-width:640px){
+  .app-page.mobile-store .menu-footer-brand{width:fit-content!important;max-width:100%!important;margin-inline:auto!important}
+  .app-page.mobile-store .menu-footer-copy{width:auto!important;flex:0 1 auto!important}
+}
