@@ -593,3 +593,13 @@ html,body{max-width:100%;overflow-x:hidden}
 .admin-dashboard-page .admin-table:has(.admin-status-select) select{width:100%;min-height:44px}
 .admin-dashboard-page .admin-table:has(.admin-status-select) button{min-height:40px}
 }
+
+/* Compact storefront intro above the banner; keep all admin and product styles unchanged. */
+.app-page .welcome-row{padding:16px 30px 10px}
+.app-page .welcome-row h2{font-size:19px;line-height:1.25;margin:0 0 3px}
+.app-page .welcome-row p{font-size:11px;line-height:1.4;margin:0}
+@media(max-width:760px){
+ .app-page .welcome-row{padding:12px 17px 8px}
+ .app-page .welcome-row h2{font-size:17px;line-height:1.25}
+ .app-page .welcome-row p{font-size:10px;line-height:1.35}
+}
