@@ -1125,3 +1125,53 @@ html,body{max-width:100%;overflow-x:hidden}
 .app-page.mobile-store .store-bottom-nav {
   background: var(--store-bottom-nav-bg, var(--store-header-bg, #171613)) !important;
 }
+
+
+/* Final footer lockup: keep the store logo and name together as one centered group */
+.app-page.mobile-store .menu-footer-brand{
+  display:inline-flex!important;
+  width:max-content!important;
+  max-width:100%!important;
+  flex:0 1 auto!important;
+  align-self:center!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:10px!important;
+  margin:0 auto!important;
+  direction:rtl!important;
+  text-align:center!important;
+}
+.app-page.mobile-store .menu-footer-brand>img{
+  display:block!important;
+  flex:0 0 46px!important;
+  width:46px!important;
+  height:46px!important;
+  margin:0!important;
+}
+.app-page.mobile-store .menu-footer-copy{
+  display:flex!important;
+  flex:0 1 auto!important;
+  width:auto!important;
+  max-width:calc(100% - 56px)!important;
+  min-width:0!important;
+  margin:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+}
+.app-page.mobile-store .success-whatsapp-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  width:100%;
+  min-height:48px;
+  margin:8px 0 4px;
+  padding:12px 18px;
+  border:0;
+  border-radius:13px;
+  background:#168b53;
+  color:#fff!important;
+  font-weight:900;
+  text-decoration:none!important;
+}
