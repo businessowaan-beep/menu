@@ -689,3 +689,58 @@ html,body{max-width:100%;overflow-x:hidden}
 .app-page.mobile-store .cart-overlay,.app-page.mobile-store .product-detail-overlay{z-index:60}
 .app-page.mobile-store #store-search,.app-page.mobile-store #store-categories{scroll-margin-top:112px}
 }
+
+/* Storefront V3: explicit mobile layout, scoped to the storefront only. */
+@media (max-width:760px){
+.app-page.mobile-store{background:var(--store-page-bg,#f7f5f0)!important;color:var(--store-text,#29251d);padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+.app-page.mobile-store .app-header{position:sticky;top:0;z-index:20;height:auto;min-height:56px;background:var(--store-header-bg)!important;color:var(--store-header-text);box-shadow:0 3px 14px #0002}
+.app-page.mobile-store .app-header-inner{width:100%;min-height:56px;padding:5px 14px;display:flex;align-items:center;gap:10px;box-sizing:border-box}
+.app-page.mobile-store .brand-lockup{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.app-page.mobile-store .brand-logo{width:42px;height:42px;border-radius:11px;object-fit:contain}
+.app-page.mobile-store .brand-lockup strong{font-size:15px;line-height:1.2}
+.app-page.mobile-store .brand-lockup span{font-size:10px;opacity:.8}
+.app-page.mobile-store .call-button,.app-page.mobile-store .store-map-header{width:38px;height:38px;min-width:38px;display:grid;place-items:center;margin:0;border:1px solid currentColor;border-radius:50%;color:inherit;background:transparent}
+.app-page.mobile-store .call-button span{display:none}
+.app-page.mobile-store .menu-wrap{width:100%;max-width:600px;margin:0 auto;padding:0}
+.app-page.mobile-store .welcome-row{display:flex;padding:7px 14px 5px!important;margin:0;min-height:0}
+.app-page.mobile-store .welcome-row h2{font-size:14px!important;line-height:1.2;margin:0 0 2px;color:var(--store-text)}
+.app-page.mobile-store .welcome-row p{font-size:10px!important;line-height:1.25;margin:0;opacity:.72}
+.app-page.mobile-store .cover{height:var(--mobile-banner-height,230px)!important;min-height:0;margin:0 12px 12px!important;border-radius:20px!important;position:relative;overflow:hidden;box-shadow:0 6px 18px #0002}
+.app-page.mobile-store .cover-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--banner-mobile-position,50% 50%)!important}
+.app-page.mobile-store .cover-shade,.app-page.mobile-store .cover-content{display:none!important}
+.app-page.mobile-store .search-box{display:flex;align-items:center;gap:9px;height:46px;min-height:46px;margin:0 12px 12px!important;padding:0 13px;border:1px solid color-mix(in srgb,var(--store-primary) 35%,transparent);border-radius:14px;background:var(--store-card-bg);color:var(--store-text);box-sizing:border-box}
+.app-page.mobile-store .search-box input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:inherit;font-size:13px}
+.app-page.mobile-store .category-browser{padding:6px 12px 8px!important;background:var(--store-page-bg);box-sizing:border-box}
+.app-page.mobile-store .mobile-sticky-categories{position:sticky;top:56px;z-index:15}
+.app-page.mobile-store .category-browser-heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:13px;color:var(--store-text)}
+.app-page.mobile-store .category-browser-heading span{font-size:10px;opacity:.65}
+.app-page.mobile-store .category-rail{display:flex;gap:7px;overflow-x:auto;padding:0 0 3px!important;scrollbar-width:none}
+.app-page.mobile-store .category-chip{flex:0 0 auto;padding:8px 14px;border-radius:12px;background:var(--category-bg);color:var(--category-text);border:1px solid color-mix(in srgb,var(--store-primary) 25%,transparent);font-size:12px;white-space:nowrap}
+.app-page.mobile-store .category-chip.selected{background:var(--category-active-bg);color:var(--category-active-text);border-color:var(--category-active-bg)}
+.app-page.mobile-store .section-heading{display:flex;justify-content:space-between;align-items:end;padding:9px 14px!important;color:var(--store-text)}
+.app-page.mobile-store .section-heading h2{font-size:17px;margin:2px 0 0;line-height:1.2}
+.app-page.mobile-store .section-heading .eyebrow{font-size:9px;color:var(--store-primary)}
+.app-page.mobile-store .result-count{font-size:11px;opacity:.65}
+.app-page.mobile-store .food-grid{display:grid!important;grid-template-columns:repeat(var(--mobile-columns,2),minmax(0,1fr))!important;gap:10px;padding:0 12px 20px!important}
+.app-page.mobile-store .food-card{display:flex;flex-direction:column;min-width:0;background:var(--store-card-bg);border:1px solid color-mix(in srgb,var(--store-primary) 15%,transparent);border-radius:17px;overflow:hidden;box-shadow:0 3px 12px #00000010}
+.app-page.mobile-store .food-photo{position:relative;width:100%;height:auto!important;aspect-ratio:1/1;overflow:hidden;background:var(--store-page-bg)}
+.app-page.mobile-store .food-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.app-page.mobile-store .food-tag{top:7px;right:7px;padding:4px 7px;font-size:8px}
+.app-page.mobile-store .food-info{display:flex;flex:1;flex-direction:column;padding:9px!important;min-height:0}
+.app-page.mobile-store .food-info h3{font-size:13px;line-height:1.3;margin:0 0 4px;color:var(--store-text)}
+.app-page.mobile-store .food-info p{font-size:10px;line-height:1.4;margin:0;min-height:0;color:var(--store-text);opacity:.68;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.app-page.mobile-store .food-bottom{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:auto;padding-top:9px}
+.app-page.mobile-store .food-price{display:flex;align-items:baseline;gap:3px;color:var(--store-primary);white-space:nowrap}
+.app-page.mobile-store .food-price strong{font-size:15px}.app-page.mobile-store .food-price small{font-size:8px}
+.app-page.mobile-store .add-button{display:flex;align-items:center;justify-content:center;gap:3px;min-height:32px;padding:4px 7px;border-radius:9px;background:var(--store-button-bg);color:var(--store-button-text);font-size:10px;white-space:nowrap}
+.app-page.mobile-store .add-button span{display:inline!important}
+.app-page.mobile-store .store-bottom-nav{position:fixed!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;z-index:40!important;transform:none!important;margin:0!important;padding:5px 8px calc(5px + env(safe-area-inset-bottom))!important;box-sizing:border-box;background:var(--store-header-bg)!important;color:var(--store-header-text)!important;border-top:1px solid var(--store-primary);box-shadow:0 -5px 20px #0003}
+.app-page.mobile-store .store-bottom-nav>a,.app-page.mobile-store .store-bottom-nav>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:49px;border:0;background:transparent;color:inherit;font-size:10px;text-decoration:none;padding:3px}
+.app-page.mobile-store .store-bottom-nav>a:first-child{color:var(--store-accent)}
+.app-page.mobile-store .nav-cart-icon{position:relative;display:flex}
+.app-page.mobile-store .nav-cart-icon i{position:absolute;top:-7px;right:-9px;background:var(--store-accent);color:var(--store-header-bg);border-radius:50%;min-width:16px;height:16px;line-height:16px;font-size:10px;font-style:normal}
+.app-page.mobile-store .mobile-cart-dock{display:none!important}
+.app-page.mobile-store .store-info-panel{position:fixed;bottom:calc(70px + env(safe-area-inset-bottom));left:12px;right:12px;z-index:41;display:grid;gap:12px;padding:20px;border-radius:18px;background:var(--store-card-bg);color:var(--store-text);box-shadow:0 10px 30px #0004}
+.app-page.mobile-store .cart-overlay,.app-page.mobile-store .product-detail-overlay{z-index:60}
+.app-page.mobile-store #store-search,.app-page.mobile-store #store-categories{scroll-margin-top:65px}
+}
