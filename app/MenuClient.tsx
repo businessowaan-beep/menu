@@ -717,8 +717,8 @@ export default function Home({
   return (
     <div
       data-reference-store="shared"
-      data-storefront-version={modern ? "signature-v3" : "classic"}
-      className={"app-page storefront-v2 " + (modern ? "mobile-store" : "")}
+      data-storefront-version="reference-v4"
+      className="app-page storefront-v2 mobile-store reference-v4"
       style={
         {
           "--nav-active": navActive,
@@ -760,7 +760,7 @@ export default function Home({
         } as React.CSSProperties
       }
     >
-      <header id="store-top" className="app-header">
+      <header id="store-top" className="app-header reference-header">
         <div className="app-header-inner">
           <div className="brand-lockup">
             {logoUrl && (
@@ -911,11 +911,11 @@ export default function Home({
             عرض الكل <ArrowLeft size={18} />
           </button>
         </div>
-        <section className={"food-grid layout-"+(initialData.productLayout || "grid")}>
+        <section className={"food-grid reference-grid layout-"+(initialData.productLayout || "grid")}>
           {visible.length ? (
             visible.map((p) => (
               <article
-                className="food-card"
+                className="food-card reference-card"
                 key={p._id}
                 role="button"
                 tabIndex={0}
@@ -1261,7 +1261,7 @@ export default function Home({
           onClick={() => setSelectedProduct(null)}
         >
           <section
-            className="product-detail-sheet"
+            className="product-detail-sheet reference-detail"
             role="dialog"
             aria-modal="true"
             aria-label={"تفاصيل " + selectedProduct.name}
@@ -1369,7 +1369,7 @@ export default function Home({
       )}
       {cartOpen && (
         <div className="cart-overlay" onClick={() => setCartOpen(false)}>
-          <section className={"cart-sheet " + (cart.length ? "" : "cart-empty-state")} onClick={(e) => e.stopPropagation()}>
+          <section className={"cart-sheet reference-cart " + (cart.length ? "" : "cart-empty-state")} onClick={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
             <div className="sheet-title">
               <div>

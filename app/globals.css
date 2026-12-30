@@ -1292,3 +1292,36 @@ html,body{max-width:100%;overflow-x:hidden}
 .app-page.mobile-store .cart-sheet input,.app-page.mobile-store .cart-sheet textarea{font-size:16px!important;background:color-mix(in srgb,var(--store-card-bg) 92%,var(--store-text) 8%)!important;color:var(--store-text)!important;border-radius:14px!important}
 .app-page.mobile-store .cart-sheet .cart-total{background:color-mix(in srgb,var(--store-primary) 12%,var(--store-card-bg))!important;color:var(--store-primary)!important;border-radius:14px}
 }
+
+/* Reference v4: explicit shared-renderer contract; no tenant color literals. */
+@media (max-width: 760px) {
+.reference-v4 .reference-header {position:sticky!important;top:0;z-index:30;background:var(--store-header-bg)!important;color:var(--store-header-text)!important}
+.reference-v4 .reference-header .app-header-inner {display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px!important}
+.reference-v4 .reference-header button {color:var(--store-header-text)!important}
+.reference-v4 .reference-grid {display:grid!important;grid-template-columns:repeat(var(--mobile-columns,2),minmax(0,1fr))!important;gap:12px!important;padding:0 14px 30px!important}
+.reference-v4 .reference-card {display:flex!important;flex-direction:column!important;min-width:0!important;border-radius:18px!important;overflow:hidden!important;background:var(--store-card-bg)!important;border:1px solid color-mix(in srgb,var(--store-text) 12%,transparent)!important}
+.reference-v4 .reference-card .food-photo {width:100%!important;height:auto!important;aspect-ratio:1.12!important;border-radius:0!important}
+.reference-v4 .reference-card .food-photo img {width:100%!important;height:100%!important}
+.reference-v4 .reference-card .food-info {display:flex!important;flex-direction:column!important;align-items:stretch!important;text-align:center!important;flex:1!important;padding:10px!important;min-height:0!important}
+.reference-v4 .reference-card .food-info h3 {font-size:13px!important;font-weight:800!important;color:var(--store-text)!important}
+.reference-v4 .reference-card .food-info p {display:none!important}
+.reference-v4 .reference-card .food-bottom {display:flex!important;flex-direction:column!important;gap:8px!important;margin-top:auto!important;width:100%!important}
+.reference-v4 .reference-card .food-price {justify-content:center!important;color:var(--store-primary)!important}
+.reference-v4 .reference-card .add-button {display:flex!important;width:100%!important;min-height:36px!important;justify-content:center!important;border-radius:12px!important;background:var(--store-button-bg)!important;color:var(--store-button-text)!important}
+.reference-v4 .reference-card .add-button span {display:inline!important}
+.reference-v4 .reference-card .food-tag {display:none!important}
+.reference-v4 .search-box {border-radius:18px!important}
+.reference-v4 .category-rail .category-chip {border-radius:18px!important;background:var(--category-bg)!important;color:var(--category-text)!important}
+.reference-v4 .category-rail .category-chip.selected {background:var(--category-active-bg)!important;color:var(--category-active-text)!important}
+.reference-v4 .reference-detail,.reference-v4 .reference-cart {width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;background:var(--store-card-bg)!important;color:var(--store-text)!important}
+.reference-v4 .reference-detail .product-detail-photo {height:clamp(260px,42dvh,390px)!important;border-radius:0!important}
+.reference-v4 .reference-detail .product-detail-photo img {width:100%!important;height:100%!important}
+.reference-v4 .reference-detail .product-detail-content {padding:20px!important;background:var(--store-card-bg)!important;color:var(--store-text)!important}
+.reference-v4 .reference-detail .product-detail-close {position:absolute!important;top:16px!important;left:16px!important;z-index:5!important;background:var(--store-card-bg)!important;color:var(--store-primary)!important;border-radius:50%!important}
+.reference-v4 .reference-detail .add-button {background:var(--store-button-bg)!important;color:var(--store-button-text)!important;border-radius:16px!important}
+.reference-v4 .reference-cart .sheet-title {background:var(--store-header-bg)!important;color:var(--store-header-text)!important;padding:18px!important}
+.reference-v4 .reference-cart .sheet-title h2,.reference-v4 .reference-cart .sheet-title button {color:var(--store-header-text)!important}
+.reference-v4 .reference-cart .cart-line {display:grid!important;grid-template-columns:72px minmax(0,1fr) auto!important;gap:10px!important;align-items:center!important}
+.reference-v4 .reference-cart .cart-line-photo {width:72px!important;height:72px!important;border-radius:14px!important;overflow:hidden!important}
+.reference-v4 .reference-cart .checkout-button {background:var(--store-button-bg)!important;color:var(--store-button-text)!important;border-radius:16px!important}
+}
