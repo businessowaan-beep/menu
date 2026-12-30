@@ -123,16 +123,16 @@ test("isolated stores on production build", async (t) => {
       {
         ...alphaSettings,
         bannerIntervalSeconds: 5,
-        bannerDesktopUrl: "/desktop.webp",
-        bannerDesktopSlides: ["/desktop-2.webp"],
-        bannerMobileUrl: "/mobile.webp",
-        bannerMobileSlides: ["/mobile-2.webp"],
+        bannerDesktopUrl: "https://example.com/desktop.webp",
+        bannerDesktopSlides: ["https://example.com/desktop-2.webp"],
+        bannerMobileUrl: "https://example.com/mobile.webp",
+        bannerMobileSlides: ["https://example.com/mobile-2.webp"],
       },
       "PATCH",
     );
     const alphaMenu = await call("menu?slug=alpha");
-    assert.deepEqual(alphaMenu.bannerDesktopSlides, ["/desktop-2.webp"]);
-    assert.deepEqual(alphaMenu.bannerMobileSlides, ["/mobile-2.webp"]);
+    assert.deepEqual(alphaMenu.bannerDesktopSlides, ["https://example.com/desktop-2.webp"]);
+    assert.deepEqual(alphaMenu.bannerMobileSlides, ["https://example.com/mobile-2.webp"]);
     assert.equal((await b.admin("settings")).bannerMobileUrl || "", "");
   });
   await t.test("unique slugs, immutable QR", async () => {
