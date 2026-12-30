@@ -1536,3 +1536,203 @@
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 }
+
+
+/* Storefront reference implementation: warm bakery palette, compact header,
+   balanced cards and centered cart/detail surfaces. Scoped to the public menu only. */
+.app-page.storefront-v2 {
+  --ref-cream: #fff7ef;
+  --ref-surface: #fffdfb;
+  --ref-ink: var(--store-text, #302420);
+  --ref-brand: var(--store-primary, #870e23);
+  background: var(--ref-cream) !important;
+  color: var(--ref-ink) !important;
+}
+.app-page.storefront-v2 .app-header {
+  background: var(--store-header-bg, #fff2e8) !important;
+  color: var(--store-header-text, #800e20) !important;
+  box-shadow: 0 2px 14px rgba(64, 25, 20, .06) !important;
+}
+.app-page.storefront-v2 .app-header-inner {
+  width: min(1240px, calc(100% - 32px)) !important;
+  min-height: 68px !important;
+  gap: 14px !important;
+}
+.app-page.storefront-v2 .brand-lockup {
+  flex: 1 1 auto !important;
+  justify-content: center !important;
+  gap: 9px !important;
+}
+.app-page.storefront-v2 .brand-lockup strong {
+  color: var(--store-header-text) !important;
+  font-size: clamp(16px, 2vw, 20px) !important;
+  font-weight: 900 !important;
+}
+.app-page.storefront-v2 .brand-lockup span {
+  color: var(--store-header-text) !important;
+  opacity: .72 !important;
+  font-size: 10px !important;
+}
+.app-page.storefront-v2 .header-bag,
+.app-page.storefront-v2 .store-menu-trigger {
+  position: relative !important;
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  height: 42px !important;
+  border: 1px solid color-mix(in srgb, var(--store-header-text) 14%, transparent) !important;
+  border-radius: 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--store-card-bg, #fffdfb) !important;
+  color: var(--store-header-text) !important;
+  box-shadow: 0 3px 10px rgba(64,25,20,.05) !important;
+}
+.app-page.storefront-v2 .store-menu-trigger { flex-direction: column !important; gap: 4px !important; }
+.app-page.storefront-v2 .store-menu-trigger span {
+  display: block !important; width: 17px !important; height: 2px !important;
+  border-radius: 3px !important; background: currentColor !important;
+}
+.app-page.storefront-v2 .menu-wrap {
+  width: min(1240px, calc(100% - 32px)) !important;
+  max-width: 1240px !important;
+  margin-inline: auto !important;
+}
+.app-page.storefront-v2 .signature-hero {
+  border-radius: 22px !important;
+  overflow: hidden !important;
+  box-shadow: 0 10px 28px rgba(71, 27, 22, .10) !important;
+}
+.app-page.storefront-v2 .signature-hero-cta {
+  background: var(--store-button-bg) !important;
+  color: var(--store-button-text) !important;
+  border-radius: 13px !important;
+  border: 0 !important;
+  font-weight: 850 !important;
+}
+.app-page.storefront-v2 .search-box {
+  background: var(--store-card-bg, #fffdfb) !important;
+  border: 1px solid color-mix(in srgb, var(--store-primary) 12%, transparent) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 5px 18px rgba(71,27,22,.045) !important;
+}
+.app-page.storefront-v2 .category-chip {
+  border-radius: 14px !important;
+}
+.app-page.storefront-v2 .category-chip.selected {
+  background: var(--category-active-bg) !important;
+  color: var(--category-active-text) !important;
+}
+.app-page.storefront-v2 .food-card {
+  background: var(--store-card-bg, #fffdfb) !important;
+  border: 1px solid color-mix(in srgb, var(--store-primary) 10%, transparent) !important;
+  border-radius: 18px !important;
+  overflow: hidden !important;
+  box-shadow: 0 5px 18px rgba(71,27,22,.055) !important;
+}
+.app-page.storefront-v2 .food-card .food-photo {
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 0 !important;
+}
+.app-page.storefront-v2 .food-info h3 { color: var(--store-text) !important; font-weight: 850 !important; }
+.app-page.storefront-v2 .food-info p { color: color-mix(in srgb, var(--store-text) 68%, transparent) !important; }
+.app-page.storefront-v2 .food-price,
+.app-page.storefront-v2 .food-price strong { color: var(--store-primary) !important; }
+.app-page.storefront-v2 .food-bottom .add-button {
+  background: var(--store-button-bg) !important;
+  color: var(--store-button-text) !important;
+  border-radius: 12px !important;
+}
+.app-page.storefront-v2 .store-bottom-nav.menu-tabs {
+  position: fixed !important;
+  left: 50% !important; right: auto !important; bottom: 0 !important; top: auto !important;
+  transform: translateX(-50%) !important;
+  width: 100% !important; max-width: 760px !important;
+  min-height: 70px !important; height: auto !important;
+  display: grid !important; grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+  direction: rtl !important; gap: 0 !important;
+  padding: 7px 12px calc(7px + env(safe-area-inset-bottom)) !important;
+  background: var(--store-bottom-nav-bg, #fffdfb) !important;
+  border: 1px solid color-mix(in srgb, var(--store-primary) 12%, transparent) !important;
+  border-bottom: 0 !important; border-radius: 20px 20px 0 0 !important;
+  box-shadow: 0 -8px 28px rgba(55,24,18,.10) !important;
+  z-index: 1000 !important; box-sizing: border-box !important;
+}
+.app-page.storefront-v2 .store-bottom-nav.menu-tabs > :is(a,button) {
+  position: relative !important; min-width: 0 !important; width: 100% !important;
+  min-height: 52px !important; display: flex !important; flex-direction: column !important;
+  align-items: center !important; justify-content: center !important; gap: 4px !important;
+  padding: 3px 0 !important; transform: none !important; border: 0 !important;
+  background: transparent !important; color: var(--nav-text) !important;
+  font-size: 11px !important; font-weight: 800 !important;
+}
+.app-page.storefront-v2 .store-bottom-nav.menu-tabs > :first-child { color: var(--store-primary) !important; }
+.app-page.storefront-v2 .store-bottom-nav.menu-tabs svg { width: 21px !important; height: 21px !important; }
+.app-page.storefront-v2 .cart-dock.mobile-cart-dock { display: none !important; }
+.app-page.storefront-v2 .product-detail-overlay,
+.app-page.storefront-v2 .cart-overlay {
+  position: fixed !important; inset: 0 !important; z-index: 1200 !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  padding: 22px !important; background: rgba(31,18,17,.56) !important;
+  backdrop-filter: blur(3px);
+}
+.app-page.storefront-v2 .product-detail-sheet {
+  width: min(760px,100%) !important; max-width: 760px !important;
+  max-height: min(90dvh,900px) !important; overflow-y: auto !important;
+  margin: auto !important; border-radius: 24px !important;
+  background: var(--store-page-bg, #fff1e6) !important;
+  box-shadow: 0 24px 70px rgba(0,0,0,.22) !important;
+}
+.app-page.storefront-v2 .product-detail-photo {
+  height: clamp(230px,38dvh,360px) !important;
+  border-radius: 24px 24px 0 0 !important;
+}
+.app-page.storefront-v2 .product-detail-content {
+  background: var(--store-card-bg, #fffdfb) !important;
+  border-radius: 20px 20px 0 0 !important;
+}
+.app-page.storefront-v2 .product-detail-content h2 { color: var(--store-text) !important; font-weight: 900 !important; }
+.app-page.storefront-v2 .cart-sheet {
+  width: min(620px,100%) !important; max-width: 620px !important;
+  max-height: min(90dvh,900px) !important; margin: auto !important;
+  overflow: hidden !important; display: flex !important; flex-direction: column !important;
+  border-radius: 24px !important; background: var(--store-page-bg, #fff1e6) !important;
+  color: var(--store-text) !important; box-shadow: 0 24px 70px rgba(0,0,0,.22) !important;
+}
+.app-page.storefront-v2 .cart-lines { min-height: 0 !important; overflow-y: auto !important; flex: 1 1 auto !important; }
+.app-page.storefront-v2 .cart-line {
+  background: var(--store-card-bg, #fffdfb) !important;
+  border: 1px solid color-mix(in srgb, var(--store-primary) 10%, transparent) !important;
+  border-radius: 16px !important; margin: 9px 0 !important; padding: 10px !important;
+}
+.app-page.storefront-v2 .checkout-fields input,
+.app-page.storefront-v2 .checkout-fields select,
+.app-page.storefront-v2 .checkout-fields textarea { font-size: 16px !important; }
+.app-page.storefront-v2 .store-info-panel { z-index: 1300 !important; }
+@media (min-width: 761px) {
+  .app-page.storefront-v2 { padding-bottom: 84px !important; }
+  .app-page.storefront-v2 .store-bottom-nav.menu-tabs { border-radius: 20px 20px 0 0 !important; }
+  .app-page.storefront-v2 .cart-sheet { min-height: 70vh !important; }
+  .app-page.storefront-v2 .cart-lines { max-height: 34vh !important; }
+}
+@media (max-width: 760px) {
+  .app-page.storefront-v2 .app-header-inner { width: calc(100% - 24px) !important; min-height: 62px !important; gap: 8px !important; }
+  .app-page.storefront-v2 .brand-lockup { justify-content: center !important; }
+  .app-page.storefront-v2 .brand-logo { width: 39px !important; height: 39px !important; }
+  .app-page.storefront-v2 .menu-wrap { width: calc(100% - 24px) !important; padding-bottom: 92px !important; }
+  .app-page.storefront-v2 .signature-hero { min-height: 170px !important; max-height: 195px !important; margin-bottom: 12px !important; border-radius: 18px !important; }
+  .app-page.storefront-v2 .signature-hero-content { max-width: 78% !important; padding: 16px !important; }
+  .app-page.storefront-v2 .signature-hero-content h1 { font-size: clamp(22px,6vw,29px) !important; }
+  .app-page.storefront-v2 .food-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 10px !important; }
+  .app-page.storefront-v2 .food-info { padding: 9px !important; }
+  .app-page.storefront-v2 .food-info h3 { font-size: 13px !important; }
+  .app-page.storefront-v2 .store-bottom-nav.menu-tabs { max-width: none !important; border-radius: 18px 18px 0 0 !important; }
+  .app-page.storefront-v2 .product-detail-overlay,
+  .app-page.storefront-v2 .cart-overlay { align-items: flex-end !important; padding: 0 !important; }
+  .app-page.storefront-v2 .product-detail-sheet,
+  .app-page.storefront-v2 .cart-sheet {
+    width: 100% !important; max-width: none !important; max-height: 92dvh !important;
+    border-radius: 24px 24px 0 0 !important;
+  }
+  .app-page.storefront-v2 .cart-lines { max-height: 30dvh !important; }
+}
