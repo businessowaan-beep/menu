@@ -115,6 +115,10 @@ export default function Admin({
       contactPhone: "",
       bannerUrl: "",
       bannerSlides: [] as string[],
+      bannerDesktopUrl: "",
+      bannerDesktopSlides: [] as string[],
+      bannerMobileUrl: "",
+      bannerMobileSlides: [] as string[],
       bannerIntervalSeconds: 5,
       bannerDesktopPosition: "50% 45%",
       bannerMobilePosition: "62% 50%",
@@ -1976,7 +1980,36 @@ export default function Admin({
             </div>
 </div>
 <div className="preference-panel" hidden={preference!=="banner"}>
-            <BannerEditor images={[settings.bannerUrl||"",...(settings.bannerSlides||[])]} change={list=>SS(prev=>({...prev,bannerUrl:list[0]||"",bannerSlides:list.slice(1)}))}/>
+            <div className="banner-device-editors">
+              <section className="banner-device-editor">
+                <h3>صور الديسكتوب</h3>
+                <p className="admin-muted">استخدم صوراً عريضة تناسب شاشات الكمبيوتر واللابتوب.</p>
+                <BannerEditor
+                  title="صور الديسكتوب"
+                  images={[settings.bannerDesktopUrl || settings.bannerUrl || "", ...(settings.bannerDesktopSlides ?? settings.bannerSlides ?? [])]}
+                  change={(list) => SS((prev) => ({
+                    ...prev,
+                    bannerDesktopUrl: list[0] || "",
+                    bannerDesktopSlides: list.slice(1),
+                    bannerUrl: list[0] || "",
+                    bannerSlides: list.slice(1),
+                  }))}
+                />
+              </section>
+              <section className="banner-device-editor">
+                <h3>صور الموبايل</h3>
+                <p className="admin-muted">استخدم صوراً طولية أو مربعة تناسب شاشة الهاتف. عند تركها فارغة سيستخدم المتجر صور الديسكتوب تلقائياً.</p>
+                <BannerEditor
+                  title="صور الموبايل"
+                  images={[settings.bannerMobileUrl || "", ...(settings.bannerMobileSlides || [])]}
+                  change={(list) => SS((prev) => ({
+                    ...prev,
+                    bannerMobileUrl: list[0] || "",
+                    bannerMobileSlides: list.slice(1),
+                  }))}
+                />
+              </section>
+            </div>
             <label className="admin-field-label" style={{ marginTop: 14 }}>
               مدة الانتقال بين صور البانر (بالثواني)
               <input
@@ -2006,7 +2039,7 @@ export default function Admin({
                     <b>معاينة الكمبيوتر</b>
                     <div className="banner-crop-preview desktop">
                       <img
-                        src={settings.bannerUrl}
+                        src={settings.bannerDesktopUrl || settings.bannerUrl}
                         alt="معاينة بانر الكمبيوتر"
                         style={{
                           objectPosition:
@@ -2068,7 +2101,7 @@ export default function Admin({
                     <b>معاينة الموبايل</b>
                     <div className="banner-crop-preview mobile">
                       <img
-                        src={settings.bannerUrl}
+                        src={settings.bannerDesktopUrl || settings.bannerUrl}
                         alt="معاينة بانر الموبايل"
                         style={{
                           objectPosition:
