@@ -154,3 +154,16 @@
 .app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .product-information {margin-top:24px!important}
 .app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .product-information section {padding-block:18px!important}
 }
+
+/* Compact outside product cards; isolate cart scrolling */
+@media(max-width:760px){
+.app-page.storefront-v2.mobile-store.reference-v4 .food-card.reference-card .food-bottom {display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;direction:rtl!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .food-card.reference-card .food-price {justify-content:flex-start!important;flex:1 1 auto!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .food-card.reference-card .add-button {flex:0 0 44px!important;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;font-size:inherit!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .food-card.reference-card .add-button span {display:none!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .food-card.reference-card .add-button svg {width:22px!important;height:22px!important}
+html:has(.app-page.storefront-v2.mobile-store.reference-v4 .cart-overlay),body:has(.app-page.storefront-v2.mobile-store.reference-v4 .cart-overlay) {overflow:hidden!important;overscroll-behavior:none!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .cart-overlay {overscroll-behavior:contain!important;touch-action:pan-y!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .cart-sheet.reference-cart {display:block!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;padding-bottom:24px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-scroll-content {overflow:visible!important;min-height:auto!important;touch-action:pan-y!important}
+}
