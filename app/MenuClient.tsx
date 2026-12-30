@@ -431,15 +431,35 @@ export default function Home({
         window.prompt("انسخ رابط المنتج", url);
     }
   }
-  const normalizeSearch = (v: string) => v.toLowerCase().normalize("NFD").replace(/[\u064b-\u065f\u0670]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
+  const normalizeSearch = (v: string) => v.toLowerCase().normalize("NFD").replace(/[\\u064b-\\u065f\\u0670]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[^\\p{L}\\p{N}\\s]/gu," ").replace(/\\s+/g," ").trim();
+  const tokenDistance = (a: string, b: string) => {
+    if (a === b) return 0;
+    if (Math.abs(a.length-b.length)>2) return 3;
+    let prev = Array.from({length:b.length+1},(_,i)=>i);
+    for(let i=1;i<=a.length;i++){
+      const next=[i];
+      for(let j=1;j<=b.length;j++) next[j]=Math.min(next[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      prev=next;
+    }
+    return prev[b.length];
+  };
   const visible = useMemo(
     () => {
       const terms = normalizeSearch(search).split(" ").filter(Boolean);
       return products.map(p => {
         const name = normalizeSearch(p.name);
-        const hay = normalizeSearch([p.name, p.category, (p as any).description || ""].join(" "));
-        const score = terms.reduce((sum,t) => sum + (name.includes(t) ? 3 : hay.includes(t) ? 1 : 0),0);
-        return {p,score,match:terms.every(t=>hay.includes(t))};
+        const hay = normalizeSearch([p.name, p.category, p.description || ""].join(" "));
+        const tokens = hay.split(" ");
+        let score = 0;
+        const match = terms.every(t => {
+          if(name.includes(t)){score+=5;return true;}
+          if(hay.includes(t)){score+=2;return true;}
+          if(t.length<3) return false;
+          const closest = tokens.reduce((best,word)=>Math.min(best,tokenDistance(t,word)),3);
+          if(closest<=1){score+=1;return true;}
+          return false;
+        });
+        return {p,score,match};
       }).filter(x=>(cat==="الكل" || x.p.category===cat) && x.match).sort((a,b)=>b.score-a.score).map(x=>x.p);
     },
     [products, cat, search],
@@ -685,7 +705,7 @@ export default function Home({
     <div
       data-reference-store="shared"
       data-storefront-version={modern ? "signature-v3" : "classic"}
-      className={"app-page " + (modern ? "mobile-store" : "")}
+      className={"app-page storefront-v2 " + (modern ? "mobile-store" : "")}
       style={
         {
           "--nav-active": navActive,
@@ -808,6 +828,11 @@ export default function Home({
             </button>
           )}
         </div>
+        {search.trim() && (
+          <div className="store-search-feedback" role="status" aria-live="polite">
+            {visible.length ? <>وجدنا <strong>{visible.length}</strong> نتيجة لبحثك</> : "ما لقينا نتيجة مطابقة تماماً — جرّب كلمة أقصر أو مختلفة"}
+          </div>
+        )}
         <div
           className={
             "category-browser " +
