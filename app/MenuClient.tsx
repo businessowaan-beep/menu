@@ -1,39 +1,1227 @@
 "use client";
-import { useEffect,useMemo,useState } from "react";
-import { Search,Plus,Minus,ShoppingBag,Phone,Clock,Utensils,ChevronLeft,X,CheckCircle2,ArrowRight,Trash2,Facebook,Instagram,Youtube,Music2,Camera,Globe } from "lucide-react";
-import {Options} from "./Options";import {Extras,available,priced} from "@/lib/options";
-type Product=Extras&{_id:string;name:string;description?:string;price:number;category:string;imageUrl?:string;imagePosition?:string;imageFit?:string};
-type CartItem={key:string;selection:number[][];choices:string[];note:string;product:Product;qty:number};
-const socialIconMap:Record<string,any>={facebook:Facebook,instagram:Instagram,youtube:Youtube,tiktok:Music2,snapchat:Camera};
-const socialLabelMap:Record<string,string>={facebook:"Facebook",instagram:"Instagram",youtube:"YouTube",tiktok:"TikTok",snapchat:"Snapchat"};
-type MenuInitialData={promotions?:boolean;products:Product[];categories:string[];whatsappPhone:string;contactPhone:string;bannerUrl:string;bannerDesktopPosition:string;bannerMobilePosition:string;restaurantName:string;logoUrl:string;headerBackground:string;headerText:string;primaryColor:string;accentColor:string;pageBackground:string;cardBackground:string;textColor:string;buttonBackground:string;buttonText:string;bannerTextColor:string;bannerAccentColor:string;bannerShadow:number;categoryBackground:string;categoryText:string;categoryActiveBackground:string;categoryActiveText:string;categoryTagBackground:string;categoryTagText:string;description:string;email:string;address:string;website:string;footerText:string;socialLinks:Record<string,string>;socialMessage:string;deliveryEnabled:boolean;pickupEnabled:boolean;dineInEnabled:boolean;orderingPaused:boolean;cashEnabled:boolean;cliqEnabled:boolean;cliqName:string;cliqAlias:string;cliqBank:string;cliqInstructions:string;storeAddress:string};
-export default function Home({initialData,tenantSlug="royal"}:{initialData:MenuInitialData;tenantSlug?:string}){
- const logoUrl=initialData.logoUrl||(tenantSlug==="royal"?"https://res.cloudinary.com/dyhbzxjvi/image/upload/v1795618682/Glossy_Royal_Arabic_Restaurant_Emblem_gojnwn.webp":"");
- const [products,setProducts]=useState<Product[]>(initialData.products),[cats,setCats]=useState(["الكل",...initialData.categories]),[cat,setCat]=useState("الكل"),[search,setSearch]=useState(""),[coupon,Coupon]=useState(""),[cart,setCart]=useState<CartItem[]>([]),[cartOpen,setCartOpen]=useState(false),[name,setName]=useState(""),[phone,setPhone]=useState(""),[notes,setNotes]=useState(""),[fulfillmentType,setFulfillmentType]=useState<"delivery"|"pickup"|"dinein">(typeof window!=="undefined"&&new URLSearchParams(window.location.search).get("table")&&initialData.dineInEnabled?"dinein":initialData.deliveryEnabled?"delivery":initialData.pickupEnabled?"pickup":"dinein"),[deliveryAddress,setDeliveryAddress]=useState(""),[tableNumber,setTableNumber]=useState(typeof window!=="undefined"?(new URLSearchParams(window.location.search).get("table")||""):""),[paymentMethod,setPaymentMethod]=useState<"cash"|"cliq">(initialData.cashEnabled?"cash":"cliq"),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[contact,setContact]=useState(initialData.contactPhone),[whatsappPhone,setWhatsappPhone]=useState(initialData.whatsappPhone),[bannerUrl,setBannerUrl]=useState(initialData.bannerUrl),[socialLinks,setSocialLinks]=useState(initialData.socialLinks),[socialMessage,setSocialMessage]=useState(initialData.socialMessage),[restaurantName,setRestaurantName]=useState(initialData.restaurantName),[orderNo,setOrderNo]=useState(""),[requestId,setRequestId]=useState(""),[selectedProduct,setSelectedProduct]=useState<Product|null>(null),[pushSubscription,setPushSubscription]=useState<PushSubscriptionJSON|null>(null),[pushMessage,setPushMessage]=useState(""),[pushBusy,setPushBusy]=useState(false);
- 
- useEffect(()=>{const requested=new URLSearchParams(window.location.search).get("category");if(requested&&initialData.categories.includes(requested))setCat(requested)},[initialData.categories]);
- async function enableOrderNotifications(){setPushBusy(true);setPushMessage("");try{if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))throw new Error("هذا المتصفح لا يدعم إشعارات الويب على هذا الجهاز.");const publicKey=process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;if(!publicKey)throw new Error("إشعارات المتصفح لم تُجهّز بعد على الخادم.");const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("لم يتم السماح بالإشعارات. يمكنك تغيير الإذن من إعدادات المتصفح.");const registration=await navigator.serviceWorker.register("/sw.js");const ready=await navigator.serviceWorker.ready;let subscription=await ready.pushManager.getSubscription();if(!subscription){const padding="=".repeat((4-publicKey.length%4)%4);const raw=atob((publicKey+padding).replace(/-/g,"+").replace(/_/g,"/"));const key=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)key[i]=raw.charCodeAt(i);subscription=await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});}setPushSubscription(subscription.toJSON());setPushMessage("تم تفعيل إشعارات الطلبات على هذا الجهاز.");}catch(error){setPushMessage(error instanceof Error?error.message:"تعذر تفعيل الإشعارات على هذا الجهاز.");}finally{setPushBusy(false)}}
+import { useEffect, useMemo, useState } from "react";
+import {
+  Search,
+  Plus,
+  Minus,
+  ShoppingBag,
+  Phone,
+  Utensils,
+  ChevronLeft,
+  X,
+  CheckCircle2,
+  ArrowRight,
+  Trash2,
+  Facebook,
+  Instagram,
+  Youtube,
+  Music2,
+  Camera,
+  Globe,
+  Home as HomeIcon,
+  Grid2X2,
+  Info,
+  MapPin,
+} from "lucide-react";
+import { Options } from "./Options";
+import { Extras, available, priced } from "@/lib/options";
+type Product = Extras & {
+  _id: string;
+  name: string;
+  description?: string;
+  price: number;
+  category: string;
+  imageUrl?: string;
+  imagePosition?: string;
+  imageFit?: string;
+};
+type CartItem = {
+  key: string;
+  selection: number[][];
+  choices: string[];
+  note: string;
+  product: Product;
+  qty: number;
+};
+const socialIconMap: Record<string, any> = {
+  facebook: Facebook,
+  instagram: Instagram,
+  youtube: Youtube,
+  tiktok: Music2,
+  snapchat: Camera,
+};
+const socialLabelMap: Record<string, string> = {
+  facebook: "Facebook",
+  instagram: "Instagram",
+  youtube: "YouTube",
+  tiktok: "TikTok",
+  snapchat: "Snapchat",
+};
+type MenuInitialData = {
+  categoryImages?:Record<string,string>;promotions?: boolean;
+  storefrontStyle: string;
+  mapUrl: string;
+  mapLabel: string;
+  showMap: boolean;
+  showIntro: boolean;
+  introTitle: string;
+  introDescription: string;
+  bannerHeight: number;
+  productColumns: number;
+  stickyCategories: boolean;
+  showBottomNav: boolean;
+  bottomNavBackground: string;
+  products: Product[];
+  categories: string[];
+  whatsappPhone: string;
+  contactPhone: string;
+  bannerUrl: string;
+  bannerDesktopPosition: string;
+  bannerMobilePosition: string;
+  restaurantName: string;
+  logoUrl: string;
+  headerBackground: string;
+  headerText: string;
+  primaryColor: string;
+  accentColor: string;
+  pageBackground: string;
+  cardBackground: string;
+  textColor: string;
+  buttonBackground: string;
+  buttonText: string;
+  bannerTextColor: string;
+  bannerAccentColor: string;
+  bannerShadow: number;
+  categoryBackground: string;
+  categoryText: string;
+  categoryActiveBackground: string;
+  categoryActiveText: string;
+  categoryTagBackground: string;
+  categoryTagText: string;
+  description: string;
+  email: string;
+  address: string;
+  website: string;
+  footerText: string;
+  socialLinks: Record<string, string>;
+  socialMessage: string;
+  deliveryEnabled: boolean;
+  pickupEnabled: boolean;
+  dineInEnabled: boolean;
+  orderingPaused: boolean;
+  cashEnabled: boolean;
+  cliqEnabled: boolean;
+  cliqName: string;
+  cliqAlias: string;
+  cliqBank: string;
+  cliqInstructions: string;
+  storeAddress: string;
+};
+export default function Home({
+  initialData,
+  tenantSlug = "royal",
+}: {
+  initialData: MenuInitialData;
+  tenantSlug?: string;
+}) {
+  const logoUrl =
+    initialData.logoUrl ||
+    (tenantSlug === "royal"
+      ? "https://res.cloudinary.com/dyhbzxjvi/image/upload/v1795618682/Glossy_Royal_Arabic_Restaurant_Emblem_gojnwn.webp"
+      : "");
+  const modern = true;
+  const [infoOpen, setInfoOpen] = useState(false);
+  const mapHref = (() => {
+    try {
+      const u = new URL(initialData.mapUrl);
+      return u.protocol === "https:" &&
+        [
+          "google.com",
+          "www.google.com",
+          "maps.google.com",
+          "maps.app.goo.gl",
+          "goo.gl",
+          "www.google.com.jo",
+          "maps.google.com.jo",
+        ].includes(u.hostname)
+        ? u.href
+        : "";
+    } catch {
+      return "";
+    }
+  })();
+  const [addedProductId, setAddedProductId] = useState<string | null>(null);
+  const [products, setProducts] = useState<Product[]>(initialData.products),
+    [cats, setCats] = useState(["الكل", ...initialData.categories]),
+    [cat, setCat] = useState("الكل"),
+    [search, setSearch] = useState(""),
+    [coupon, Coupon] = useState(""),
+    [cart, setCart] = useState<CartItem[]>([]),
+    [cartOpen, setCartOpen] = useState(false),
+    [name, setName] = useState(""),
+    [phone, setPhone] = useState(""),
+    [notes, setNotes] = useState(""),
+    [fulfillmentType, setFulfillmentType] = useState<
+      "delivery" | "pickup" | "dinein"
+    >(
+      typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("table") &&
+        initialData.dineInEnabled
+        ? "dinein"
+        : initialData.deliveryEnabled
+          ? "delivery"
+          : initialData.pickupEnabled
+            ? "pickup"
+            : "dinein",
+    ),
+    [deliveryAddress, setDeliveryAddress] = useState(""),
+    [tableNumber, setTableNumber] = useState(
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("table") || ""
+        : "",
+    ),
+    [paymentMethod, setPaymentMethod] = useState<"cash" | "cliq">(
+      initialData.cashEnabled ? "cash" : "cliq",
+    ),
+    [message, setMessage] = useState(""),
+    [busy, setBusy] = useState(false),
+    [contact, setContact] = useState(initialData.contactPhone),
+    [whatsappPhone, setWhatsappPhone] = useState(initialData.whatsappPhone),
+    [bannerUrl, setBannerUrl] = useState(initialData.bannerUrl),
+    [socialLinks, setSocialLinks] = useState(initialData.socialLinks),
+    [socialMessage, setSocialMessage] = useState(initialData.socialMessage),
+    [restaurantName, setRestaurantName] = useState(initialData.restaurantName),
+    [orderNo, setOrderNo] = useState(""),
+    [whatsappOrderUrl, setWhatsappOrderUrl] = useState(""),
+    [requestId, setRequestId] = useState(""),
+    [selectedProduct, setSelectedProduct] = useState<Product | null>(null),
+    [detailQty, setDetailQty] = useState(1),
+    [pushSubscription, setPushSubscription] =
+      useState<PushSubscriptionJSON | null>(null),
+    [pushMessage, setPushMessage] = useState(""),
+    [pushBusy, setPushBusy] = useState(false);
 
- function chooseCategory(value:string){setCat(value);const u=new URL(window.location.href);if(value==="الكل")u.searchParams.delete("category");else u.searchParams.set("category",value);window.history.replaceState({}, "",u.toString())}
- const visible=useMemo(()=>products.filter(p=>(cat==="الكل"||p.category===cat)&&p.name.toLowerCase().includes(search.toLowerCase())),[products,cat,search]);
- const total=cart.reduce((s,x)=>s+x.qty*x.product.price,0),count=cart.reduce((s,x)=>s+x.qty,0);
- function add(p:Product,selection:number[][]=[],note=""){const line=priced(p,selection);if(!line||!available(p))return;const key=JSON.stringify([p._id,selection,note]);setCart(a=>a.some(x=>x.key===key)?a.map(x=>x.key===key?{...x,qty:Math.min(50,x.qty+1)}:x):[...a,{key,selection,note,choices:line.choices,product:{...p,price:line.price},qty:1}])}
- function change(id:string,n:number){setCart(a=>a.map(x=>x.key===id?{...x,qty:Math.min(50,x.qty+n)}:x).filter(x=>x.qty>0))}
- async function checkout(){if(initialData.orderingPaused){setMessage("المتجر متوقف مؤقتاً عن استقبال الطلبات.");return}if(fulfillmentType==="dinein"&&!tableNumber.trim()){setMessage("يرجى إدخال رقم الطاولة.");return}if(fulfillmentType==="delivery"&&!deliveryAddress.trim()){setMessage("يرجى إدخال عنوان التوصيل بالتفصيل.");return}if(!initialData.cashEnabled&&!initialData.cliqEnabled){setMessage("طرق الدفع غير مفعّلة حالياً. يرجى التواصل مع المتجر.");return}if(busy)return;setBusy(true);setMessage("");try{const requestKey=requestId||crypto.randomUUID();setRequestId(requestKey);const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tenantSlug,coupon,requestId:requestKey,pushSubscription,customerName:name,customerPhone:phone,notes,fulfillmentType,deliveryAddress,tableNumber,paymentMethod,total,items:cart.map(x=>({selection:x.selection,note:x.note,productId:x.product._id,name:x.product.name,price:x.product.price,quantity:x.qty}))})});const d=await r.json();if(!r.ok){if(r.status<500)setRequestId("");throw Error(d.error||"تعذر تسجيل الطلب")}const lines=d.items.map((x:any)=>x.name+" "+(x.choices||[]).join("، ")+" "+(x.note||"")+" × "+x.quantity+" = "+(x.quantity*x.price).toFixed(3)+" د.أ").join("\n");const fulfillmentText=fulfillmentType==="delivery"?"توصيل إلى العنوان: "+deliveryAddress:fulfillmentType==="dinein"?"داخل المطعم - الطاولة "+tableNumber:"استلام من المتجر"+(initialData.storeAddress?" - "+initialData.storeAddress:"");const paymentText=paymentMethod==="cliq"?"CliQ - "+initialData.cliqName+" - "+initialData.cliqAlias+" - "+initialData.cliqBank:"كاش عند الاستلام";const text="طلب "+restaurantName+" رقم "+d.orderNumber+"\nالاسم: "+name+"\nالهاتف: "+phone+"\nطريقة الاستلام: "+fulfillmentText+"\nطريقة الدفع: "+paymentText+"\n"+lines+"\nالإجمالي: "+d.total.toFixed(3)+" د.أ\nملاحظات: "+notes;setOrderNo(d.orderNumber);setRequestId("");setCart([]);setCartOpen(false);if(d.trackingToken){try{if(whatsappPhone)sessionStorage.setItem("wa:"+d.trackingToken,"https://wa.me/"+whatsappPhone.replace(/\D/g,"")+"?text="+encodeURIComponent(text))}catch{}window.location.assign("/order/track/"+d.trackingToken)}}catch(e){setMessage(e instanceof Error?e.message:"حدث خطأ")}finally{setBusy(false)}}
- return <div className="app-page" style={{"--store-header-bg":initialData.headerBackground||"#171613","--store-header-text":initialData.headerText||"#ffffff","--store-primary":initialData.primaryColor||"#a67c45","--store-accent":initialData.accentColor||"#e9bd58","--store-page-bg":initialData.pageBackground||"#f7f5f0","--store-card-bg":initialData.cardBackground||"#ffffff","--store-text":initialData.textColor||"#29251d","--store-button-bg":initialData.buttonBackground||"#171613","--store-button-text":initialData.buttonText||"#f3d48e","--banner-desktop-position":initialData.bannerDesktopPosition||"50% 45%","--banner-mobile-position":initialData.bannerMobilePosition||"62% 50%","--banner-shadow":String(Math.max(0,Math.min(90,Number(initialData.bannerShadow??55)))/100),"--banner-text":initialData.bannerTextColor||"#ffffff","--banner-accent":initialData.bannerAccentColor||"#f0c45f","--category-bg":initialData.categoryBackground||"#ffffff","--category-text":initialData.categoryText||"#716b61","--category-active-bg":initialData.categoryActiveBackground||"#191814","--category-active-text":initialData.categoryActiveText||"#f2d28b","--category-tag-bg":initialData.categoryTagBackground||"#171613","--category-tag-text":initialData.categoryTagText||"#f5d78f"} as React.CSSProperties}>
-  <header className="app-header"><div className="app-header-inner"><div className="brand-lockup">{logoUrl&&<img src={logoUrl} alt={"شعار "+restaurantName} className="brand-logo" onError={e=>{e.currentTarget.style.display="none"}}/>}<div><strong>{restaurantName}</strong><span>المنيو الإلكترونية</span></div></div><a className="call-button" href={"tel:"+contact}><Phone size={17}/><span>اتصل بنا</span></a></div></header>
-  <main className="menu-wrap">
-   <section className="cover"><img src={bannerUrl} alt={restaurantName} className="cover-image" style={{} as React.CSSProperties} onError={e=>{e.currentTarget.style.display="none"}}/><div className="cover-shade"/><div className="cover-content"><span className="cover-kicker">{restaurantName}</span><h1>مرحباً بكم<br/><em>{restaurantName}</em></h1><p>تصفح المنتجات واطلب بسهولة</p><div className="cover-meta"><span><Clock size={14}/> طازج يومياً</span><span><Utensils size={14}/> تحضير بعناية</span></div></div></section>
-   <div className="welcome-row"><div><span className="eyebrow">قائمة {restaurantName}</span><h2>تصفح منتجاتنا</h2><p>اختار المنتجات وأرسل طلبك بسهولة.</p></div><div className="mini-seal">{restaurantName}</div></div>
-   <div className="search-box"><Search size={19}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث عن أكلة بتحبها..."/>{search&&<button onClick={()=>setSearch("")}><X size={16}/></button>}</div>
-   <div className="category-browser"><div className="category-browser-heading"><strong>تصفح حسب التصنيف</strong><span>{Math.max(0,cats.length-1)} تصنيفات</span></div><nav className="category-rail" aria-label="تصنيفات الطعام">{cats.map(c=><button key={c} className={"category-chip "+(cat===c?"selected":"")} onClick={()=>chooseCategory(c)}>{c}</button>)}</nav></div>
-   <div className="section-heading"><div><span className="eyebrow">اختياراتنا</span><h2>{cat==="الكل"?"أشهى الأصناف":cat}</h2></div><span className="result-count">{visible.length} أصناف</span></div>
-   <section className="food-grid">{visible.length?visible.map(p=><article className="food-card" key={p._id} role="button" tabIndex={0} aria-label={"عرض تفاصيل "+p.name} onClick={()=>setSelectedProduct(p)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSelectedProduct(p)}}}><div className="food-photo">{p.imageUrl?<img src={p.imageUrl} alt={p.name} loading="lazy" decoding="async" style={{objectFit:"cover",objectPosition:p.imagePosition||"50% 50%"}}/>:<div className="food-placeholder"><Utensils size={28}/><span>{restaurantName}</span></div>}<span className="food-tag">{p.category}</span></div><div className="food-info"><h3>{p.name}</h3><p>{p.description||("منتج مميز من "+restaurantName+".")}</p><div className="food-bottom"><div className="food-price"><strong>{Number(p.price).toFixed(3)}</strong><small>د.أ</small></div><button className={"add-button "+(cart.some(x=>x.product._id===p._id)?"is-added":"")} onClick={e=>{e.stopPropagation();p.groups?.length||p.allergens?setSelectedProduct(p):add(p)}}><Plus size={17}/><span>{available(p)?"أضف للسلة":"غير متوفر"}</span></button></div></div></article>):<div className="empty-menu"><div className="empty-icon"><Utensils/></div><h3>{search?"ما لقينا هالصنف":"قائمتنا قيد التجهيز"}</h3><p>{search?"جرّب كلمة بحث ثانية أو اختار تصنيف مختلف.":"قريباً ستظهر المنتجات هنا. تابعونا!"}</p></div>}</section>
-   <footer className="menu-footer">{logoUrl&&<img src={logoUrl} alt={restaurantName} onError={e=>{e.currentTarget.style.display="none"}}/>}<div className="menu-footer-copy"><strong>{restaurantName}</strong><span>{initialData.footerText||initialData.description||"أهلاً وسهلاً فيكم دائماً"}</span>{(Object.entries(socialLinks).some(([_,url])=>!!url)||!!initialData.website)&&<div className="menu-social">{Object.entries(socialLinks).some(([_,url])=>!!url)&&<><span>{socialMessage||"تابعونا على صفحاتنا"}</span><div className="menu-social-icons">{Object.entries(socialLinks).filter(([_,url])=>!!url).map(([platform,url])=>{const Icon=socialIconMap[platform];return Icon?<a key={platform} className={"social-link social-"+platform} href={url} target="_blank" rel="noopener noreferrer" aria-label={socialLabelMap[platform]||platform} title={socialLabelMap[platform]||platform}><Icon size={22} strokeWidth={2.3}/></a>:null})}</div></>}{initialData.website&&<a className="store-website-link" href={/^https?:\/\//i.test(initialData.website)?initialData.website:"https://"+initialData.website} target="_blank" rel="noopener noreferrer"><Globe size={16}/> زيارة الموقع الإلكتروني</a>}</div>}</div><a href={"tel:"+contact}>{contact}</a></footer>
-  </main>
-  <button className="cart-dock" onClick={()=>setCartOpen(true)}><span className="cart-dock-icon"><ShoppingBag size={21}/><i>{count}</i></span><span className="cart-dock-copy"><b>{count?"سلتك جاهزة":"ابدأ طلبك"}</b><small>{count?"راجع طلبك وأرسله للمطعم":"أضف الأصناف المفضلة إلى السلة"}</small></span><strong>{total.toFixed(3)} <small>د.أ</small></strong><span className="cart-dock-arrow"><ChevronLeft/></span></button>
-  {selectedProduct&&<div className="product-detail-overlay" onClick={()=>setSelectedProduct(null)}><section className="product-detail-sheet" role="dialog" aria-modal="true" aria-label={"تفاصيل "+selectedProduct.name} onClick={e=>e.stopPropagation()}><button className="product-detail-close" aria-label="إغلاق" onClick={()=>setSelectedProduct(null)}><X size={22}/></button><div className="product-detail-photo">{selectedProduct.imageUrl?<img src={selectedProduct.imageUrl} alt={selectedProduct.name} style={{objectFit:"cover",objectPosition:selectedProduct.imagePosition||"50% 50%"}}/>:<div className="food-placeholder"><Utensils size={34}/><span>{restaurantName}</span></div>}</div><div className="product-detail-content"><span className="product-detail-category">{selectedProduct.category}</span><h2>{selectedProduct.name}</h2><p>{selectedProduct.description||("منتج مميز من "+restaurantName+".")}</p><Options key={selectedProduct._id} p={selectedProduct} add={(s,n)=>{add(selectedProduct,s,n);setSelectedProduct(null)}}/></div></section></div>}
-  {cartOpen&&<div className="cart-overlay" onClick={()=>setCartOpen(false)}><section className="cart-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><div className="sheet-title"><div><span className="eyebrow">طلبك من {restaurantName}</span><h2>سلة المشتريات</h2></div><button className="icon-button" onClick={()=>setCartOpen(false)}><X/></button></div><div className="cart-lines">{cart.map(x=><div className="cart-line" key={x.key}><div className="cart-line-copy"><b>{x.product.name}</b><small>{x.choices.join("، ")} {x.note}</small><span>{(x.product.price*x.qty).toFixed(3)} د.أ</span></div><div className="quantity-control"><button aria-label="تقليل الكمية أو حذف الصنف" onClick={()=>change(x.key,-1)}><Minus size={15}/></button><b>{x.qty}</b><button onClick={()=>change(x.key,1)}><Plus size={15}/></button></div></div>)}</div>{initialData?.promotions&&<input className="field" placeholder="رمز الخصم (اختياري) · يطبّق عند التأكيد" value={coupon} onChange={e=>Coupon(e.target.value)}/>}<div className="cart-total"><span>المجموع</span><strong>{total.toFixed(3)} <small>د.أ</small></strong></div><div className="checkout-fields"><label>الاسم<input value={name} onChange={e=>setName(e.target.value)} placeholder="اكتب اسمك"/></label><label>رقم الهاتف<input value={phone} onChange={e=>setPhone(e.target.value)} placeholder="07XXXXXXXX" inputMode="tel"/></label><div className="checkout-choice-group"><b>طريقة استلام الطلب</b>{[initialData.deliveryEnabled,initialData.pickupEnabled,initialData.dineInEnabled].filter(Boolean).length>1?<select className="field" value={fulfillmentType} onChange={e=>setFulfillmentType(e.target.value as "delivery"|"pickup"|"dinein")}><option value="delivery">توصيل إلى موقعي</option><option value="pickup" disabled={!initialData.pickupEnabled}>استلام من المتجر / المطعم</option><option value="dinein" disabled={!initialData.dineInEnabled}>داخل المطعم (رقم الطاولة)</option></select>:<div className="checkout-choice-static">{initialData.deliveryEnabled?"توصيل إلى موقعي":initialData.pickupEnabled?"استلام من المتجر / المطعم":"داخل المطعم"}</div>}{fulfillmentType==="delivery"?<label>عنوان التوصيل بالتفصيل<input value={deliveryAddress} onChange={e=>setDeliveryAddress(e.target.value)} placeholder="المنطقة، الشارع، اسم البناية، وأي علامة مميزة" required/></label>:fulfillmentType==="dinein"?<label>رقم الطاولة<input value={tableNumber} onChange={e=>setTableNumber(e.target.value)} placeholder="مثلاً 5" required/></label>:<div className="checkout-info-note">الاستلام من موقع المتجر{initialData.storeAddress?" — "+initialData.storeAddress:""}.</div>}</div><div className="checkout-choice-group"><b>طريقة الدفع</b>{initialData.cashEnabled&&initialData.cliqEnabled?<select className="field" value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value as "cash"|"cliq")}><option value="cash">كاش</option><option value="cliq">CliQ</option></select>:<div className="checkout-choice-static">{initialData.cliqEnabled?"الدفع عبر CliQ":"الدفع نقداً (كاش)"}</div>}{paymentMethod==="cliq"&&initialData.cliqEnabled&&<div className="checkout-cliq-card"><b>معلومات الدفع عبر CliQ</b><div>اسم صاحب الحساب: {initialData.cliqName||"—"}</div><div>معرّف CliQ / الرقم: <strong dir="ltr">{initialData.cliqAlias}</strong></div>{initialData.cliqBank&&<div>البنك / المحفظة: {initialData.cliqBank}</div>}{initialData.cliqInstructions&&<p>{initialData.cliqInstructions}</p>}<small>حوّل المبلغ إلى بيانات الحساب أعلاه، ثم أرسل الطلب. سيتم تأكيد الدفع من المتجر.</small></div>}</div><label>ملاحظات إضافية <small>(اختياري)</small><input value={notes} onChange={e=>setNotes(e.target.value)} placeholder="أي تفاصيل بتحب نعرفها؟"/></label></div>{message&&<p className="error-message">{message}</p>}{initialData.orderingPaused&&<p className="error-message">المتجر متوقف مؤقتاً عن استقبال الطلبات حالياً.</p>}<button type="button" className="cat" style={{width:"100%",marginBottom:10}} onClick={enableOrderNotifications} disabled={pushBusy||!!pushSubscription}>{pushBusy?"جارٍ تفعيل الإشعارات...":pushSubscription?"الإشعارات مفعّلة ✓":"🔔 فعّل إشعارات حالة الطلب"}</button>{pushMessage&&<p className="secure-note" role="status">{pushMessage}</p>}<button className="checkout-button" disabled={busy||initialData.orderingPaused||!name.trim()||!phone.trim()} onClick={checkout}>{busy?"جارٍ تجهيز طلبك...":<>{"تأكيد الطلب"} <ArrowRight size={18}/></>}</button><p className="secure-note">{whatsappPhone?"سيتم إنشاء رقم طلب وإرسال تفاصيله إلى المطعم عبر واتساب.":"سيتم تسجيل طلبك وإظهاره للمطعم مباشرة في لوحة الطلبات."}</p></section></div>}
-  {orderNo&&<div className="success-overlay"><section className="success-card"><div className="success-icon"><CheckCircle2 size={34}/></div><span className="eyebrow">تم تسجيل طلبك</span><h2>يسعدنا اختيارك {restaurantName}</h2><p>رقم طلبك</p><strong className="order-number">{orderNo}</strong><p className="success-hint">{"تم إرسال طلبك إلى المتجر بنجاح."}</p><button onClick={()=>setOrderNo("")}>تمام، شكراً</button></section></div>}
- </div>
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get(
+      "category",
+    );
+    if (requested && initialData.categories.includes(requested))
+      setCat(requested);
+  }, [initialData.categories]);
+  async function enableOrderNotifications() {
+    setPushBusy(true);
+    setPushMessage("");
+    try {
+      if (
+        !("serviceWorker" in navigator) ||
+        !("PushManager" in window) ||
+        !("Notification" in window)
+      )
+        throw new Error("هذا المتصفح لا يدعم إشعارات الويب على هذا الجهاز.");
+      const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+      if (!publicKey)
+        throw new Error("إشعارات المتصفح لم تُجهّز بعد على الخادم.");
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted")
+        throw new Error(
+          "لم يتم السماح بالإشعارات. يمكنك تغيير الإذن من إعدادات المتصفح.",
+        );
+      const registration = await navigator.serviceWorker.register("/sw.js");
+      const ready = await navigator.serviceWorker.ready;
+      let subscription = await ready.pushManager.getSubscription();
+      if (!subscription) {
+        const padding = "=".repeat((4 - (publicKey.length % 4)) % 4);
+        const raw = atob(
+          (publicKey + padding).replace(/-/g, "+").replace(/_/g, "/"),
+        );
+        const key = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) key[i] = raw.charCodeAt(i);
+        subscription = await ready.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: key,
+        });
+      }
+      setPushSubscription(subscription.toJSON());
+      setPushMessage("تم تفعيل إشعارات الطلبات على هذا الجهاز.");
+    } catch (error) {
+      setPushMessage(
+        error instanceof Error
+          ? error.message
+          : "تعذر تفعيل الإشعارات على هذا الجهاز.",
+      );
+    } finally {
+      setPushBusy(false);
+    }
+  }
+
+  function chooseCategory(value: string) {
+    setCat(value);
+    const u = new URL(window.location.href);
+    if (value === "الكل") u.searchParams.delete("category");
+    else u.searchParams.set("category", value);
+    window.history.replaceState({}, "", u.toString());
+  }
+  const visible = useMemo(
+    () =>
+      products.filter(
+        (p) =>
+          (cat === "الكل" || p.category === cat) &&
+          p.name.toLowerCase().includes(search.toLowerCase()),
+      ),
+    [products, cat, search],
+  );
+  const total = cart.reduce((s, x) => s + x.qty * x.product.price, 0),
+    count = cart.reduce((s, x) => s + x.qty, 0);
+  function openProduct(p: Product) {
+    setSelectedProduct(p);
+    setDetailQty(1);
+  }
+  function add(p: Product, selection: number[][] = [], note = "") {
+    const line = priced(p, selection);
+    if (!line || !available(p)) return;
+    const key = JSON.stringify([p._id, selection, note]);
+    setCart((a) =>
+      a.some((x) => x.key === key)
+        ? a.map((x) =>
+            x.key === key ? { ...x, qty: Math.min(50, x.qty + 1) } : x,
+          )
+        : [
+            ...a,
+            {
+              key,
+              selection,
+              note,
+              choices: line.choices,
+              product: { ...p, price: line.price },
+              qty: 1,
+            },
+          ],
+    );setAddedProductId(p._id);window.setTimeout(()=>setAddedProductId(null),700
+    );
+  }
+  function change(id: string, n: number) {
+    setCart((a) =>
+      a
+        .map((x) => (x.key === id ? { ...x, qty: Math.min(50, x.qty + n) } : x))
+        .filter((x) => x.qty > 0),
+    );
+  }
+  async function checkout() {
+    if (initialData.orderingPaused) {
+      setMessage("المتجر متوقف مؤقتاً عن استقبال الطلبات.");
+      return;
+    }
+    if (fulfillmentType === "dinein" && !tableNumber.trim()) {
+      setMessage("يرجى إدخال رقم الطاولة.");
+      return;
+    }
+    if (fulfillmentType === "delivery" && !deliveryAddress.trim()) {
+      setMessage("يرجى إدخال عنوان التوصيل بالتفصيل.");
+      return;
+    }
+    if (!initialData.cashEnabled && !initialData.cliqEnabled) {
+      setMessage("طرق الدفع غير مفعّلة حالياً. يرجى التواصل مع المتجر.");
+      return;
+    }
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const requestKey = requestId || crypto.randomUUID();
+      setRequestId(requestKey);
+      const r = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tenantSlug,
+          coupon,
+          requestId: requestKey,
+          pushSubscription,
+          customerName: name,
+          customerPhone: phone,
+          notes,
+          fulfillmentType,
+          deliveryAddress,
+          tableNumber,
+          paymentMethod,
+          total,
+          items: cart.map((x) => ({
+            selection: x.selection,
+            note: x.note,
+            productId: x.product._id,
+            name: x.product.name,
+            price: x.product.price,
+            quantity: x.qty,
+          })),
+        }),
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        if (r.status < 500) setRequestId("");
+        throw Error(d.error || "تعذر تسجيل الطلب");
+      }
+      const lines = d.items
+        .map(
+          (x: any) =>
+            x.name +
+            " " +
+            (x.choices || []).join("، ") +
+            " " +
+            (x.note || "") +
+            " × " +
+            x.quantity +
+            " = " +
+            (x.quantity * x.price).toFixed(3) +
+            " د.أ",
+        )
+        .join("\n");
+      const fulfillmentText =
+        fulfillmentType === "delivery"
+          ? "توصيل إلى العنوان: " + deliveryAddress
+          : fulfillmentType === "dinein"
+            ? "داخل المطعم - الطاولة " + tableNumber
+            : "استلام من المتجر" +
+              (initialData.storeAddress
+                ? " - " + initialData.storeAddress
+                : "");
+      const paymentText =
+        paymentMethod === "cliq"
+          ? "CliQ - " +
+            initialData.cliqName +
+            " - " +
+            initialData.cliqAlias +
+            " - " +
+            initialData.cliqBank
+          : "كاش عند الاستلام";
+      const text =
+        "طلب " +
+        restaurantName +
+        " رقم " +
+        d.orderNumber +
+        "\nالاسم: " +
+        name +
+        "\nالهاتف: " +
+        phone +
+        "\nطريقة الاستلام: " +
+        fulfillmentText +
+        "\nطريقة الدفع: " +
+        paymentText +
+        "\n" +
+        lines +
+        "\nالإجمالي: " +
+        d.total.toFixed(3) +
+        " د.أ\nملاحظات: " +
+        notes;
+      setOrderNo(d.orderNumber);
+      setWhatsappOrderUrl(
+        whatsappPhone
+          ? "https://wa.me/" +
+              whatsappPhone +
+              "?text=" +
+              encodeURIComponent(text)
+          : "",
+      );
+      setRequestId("");
+      setCart([]);
+      setCartOpen(false);
+      if (d.trackingToken) {
+        try {
+          if (whatsappPhone)
+            sessionStorage.setItem(
+              "wa:" + d.trackingToken,
+              "https://wa.me/" +
+                whatsappPhone.replace(/\D/g, "") +
+                "?text=" +
+                encodeURIComponent(text),
+            );
+        } catch {}
+        window.location.assign("/order/track/" + d.trackingToken);
+      }
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "حدث خطأ");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div
+      data-storefront-version={modern ? "signature-v2" : "classic"}
+      className={"app-page " + (modern ? "mobile-store" : "")}
+      style={
+        {
+          "--mobile-banner-height":
+            Math.max(120, Math.min(420, initialData.bannerHeight || 230)) +
+            "px",
+          "--mobile-columns": initialData.productColumns === 1 ? 1 : 2,
+          "--store-header-bg": initialData.headerBackground || "#171613",
+          "--store-header-text": initialData.headerText || "#ffffff",
+          "--store-bottom-nav-bg":
+            initialData.bottomNavBackground ||
+            initialData.headerBackground ||
+            "#171613",
+          "--store-primary": initialData.primaryColor || "#a67c45",
+          "--store-accent": initialData.accentColor || "#e9bd58",
+          "--store-page-bg": initialData.pageBackground || "#f7f5f0",
+          "--store-card-bg": initialData.cardBackground || "#ffffff",
+          "--store-text": initialData.textColor || "#29251d",
+          "--store-button-bg": initialData.buttonBackground || "#171613",
+          "--store-button-text": initialData.buttonText || "#f3d48e",
+          "--banner-desktop-position":
+            initialData.bannerDesktopPosition || "50% 45%",
+          "--banner-mobile-position":
+            initialData.bannerMobilePosition || "62% 50%",
+          "--banner-shadow": String(
+            Math.max(0, Math.min(90, Number(initialData.bannerShadow ?? 55))) /
+              100,
+          ),
+          "--banner-text": initialData.bannerTextColor || "#ffffff",
+          "--banner-accent": initialData.bannerAccentColor || "#f0c45f",
+          "--category-bg": initialData.categoryBackground || "#ffffff",
+          "--category-text": initialData.categoryText || "#716b61",
+          "--category-active-bg":
+            initialData.categoryActiveBackground || "#191814",
+          "--category-active-text": initialData.categoryActiveText || "#f2d28b",
+          "--category-tag-bg": initialData.categoryTagBackground || "#171613",
+          "--category-tag-text": initialData.categoryTagText || "#f5d78f",
+        } as React.CSSProperties
+      }
+    >
+      <header className="app-header">
+        <div className="app-header-inner">
+          <div className="brand-lockup">
+            {logoUrl && (
+              <img
+                src={logoUrl}
+                alt={"شعار " + restaurantName}
+                className="brand-logo"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+            )}
+            <div>
+              <strong>{restaurantName}</strong>
+              <span>المنيو الإلكترونية</span>
+            </div>
+          </div>
+          {mapHref && initialData.showMap && (
+            <a
+              className="store-map-header"
+              href={mapHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="موقع المتجر"
+            >
+              <MapPin size={21} />
+            </a>
+          )}
+          <a className="call-button" href={"tel:" + contact}>
+            <Phone size={17} />
+            <span>اتصل بنا</span>
+          </a>
+        </div>
+      </header>
+      <main className="menu-wrap">
+        <section className="signature-hero" aria-label="واجهة المتجر">
+          {bannerUrl && (
+            <img
+              src={bannerUrl}
+              alt={restaurantName}
+              className="signature-hero-image"
+              style={{
+                objectPosition: initialData.bannerMobilePosition || "50% 50%",
+              }}
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+            />
+          )}
+          <div className="signature-hero-shade" />
+          <div className="signature-hero-content">
+            {initialData.showIntro !== false && (
+              <>
+                <span className="signature-kicker">أهلاً وسهلاً بكم</span>
+                <h1>{initialData.introTitle || restaurantName}</h1>
+                <p>
+                  {initialData.introDescription ||
+                    "نكهات طازجة وتجربة طلب سهلة."}
+                </p>
+              </>
+            )}
+            <a href="#store-search" className="signature-hero-cta">
+              اكتشف القائمة <ArrowRight size={16} />
+            </a>
+          </div>
+          <div className="signature-hero-brand">
+            {logoUrl && <img src={logoUrl} alt="" />}
+            <span>{restaurantName}</span>
+          </div>
+        </section>
+        <div className="search-box" id="store-search">
+          <Search size={19} />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="ابحث عن أكلة بتحبها..."
+          />
+          {search && (
+            <button onClick={() => setSearch("")}>
+              <X size={16} />
+            </button>
+          )}
+        </div>
+        <div
+          className={
+            "category-browser " +
+            (modern && initialData.stickyCategories
+              ? "mobile-sticky-categories"
+              : "")
+          }
+          id="store-categories"
+        >
+          <div className="category-browser-heading">
+            <div>
+              <span className="signature-kicker-dark">تصفّح حسب رغبتك</span>
+              <strong>الأقسام</strong>
+            </div>
+            <span>{Math.max(0, cats.length - 1)} أقسام</span>
+          </div>
+          <nav className="category-rail" aria-label="تصنيفات الطعام">
+            {cats.map((c) => {
+              const categoryImage =
+                c === "الكل"
+                  ? products.find((p) => p.imageUrl)?.imageUrl
+                  : initialData.categoryImages?.[c] || products.find((p) => p.category === c && p.imageUrl)
+                      ?.imageUrl;
+              return (
+                <button
+                  key={c}
+                  className={
+                    "category-chip " +
+                    (c === "الكل" ? "category-chip-all " : "") +
+                    (cat === c ? "selected" : "")
+                  }
+                  onClick={() => chooseCategory(c)}
+                >
+                  {c !== "الكل" && categoryImage && (
+                    <img src={categoryImage} alt="" loading="lazy" />
+                  )}
+                  <span>{c}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">مختارة لكم</span>
+            <h2>{cat === "الكل" ? "الأكثر طلباً" : cat}</h2>
+          </div>
+          <span className="result-count">{visible.length} منتجات</span>
+        </div>
+        <section className="food-grid">
+          {visible.length ? (
+            visible.map((p) => (
+              <article
+                className="food-card"
+                key={p._id}
+                role="button"
+                tabIndex={0}
+                aria-label={"عرض تفاصيل " + p.name}
+                onClick={() => openProduct(p)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openProduct(p);
+                  }
+                }}
+              >
+                <div className="food-photo">
+                  {p.imageUrl ? (
+                    <img
+                      src={p.imageUrl}
+                      alt={p.name}
+                      loading="lazy"
+                      decoding="async"
+                      style={{
+                        objectFit: "cover",
+                        objectPosition: p.imagePosition || "50% 50%",
+                      }}
+                    />
+                  ) : (
+                    <div className="food-placeholder">
+                      <Utensils size={28} />
+                      <span>{restaurantName}</span>
+                    </div>
+                  )}
+                  <span className="food-tag">{p.category}</span>
+                </div>
+                <div className="food-info">
+                  <h3>{p.name}</h3>
+                  <p>
+                    {p.description || "منتج مميز من " + restaurantName + "."}
+                  </p>
+                  <div className="food-bottom">
+                    <div className="food-price">
+                      <strong>{Number(p.price).toFixed(3)}</strong>
+                      <small>د.أ</small>
+                    </div>
+                    <button
+                      className={
+                        "add-button " +
+                        (addedProductId === p._id ? "just-added " : "") +
+                        (cart.some((x) => x.product._id === p._id)
+                          ? "is-added"
+                          : "")
+                      }
+                      disabled={!available(p)} onClick={(e) => {
+                        e.stopPropagation();
+                        p.groups?.length || p.allergens
+                          ? openProduct(p)
+                          : add(p);
+                      }}
+                    >
+                      <Plus size={17} />
+                      <span>{available(p) ? "أضف للسلة" : "غير متوفر"}</span>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))
+          ) : (
+            <div className="empty-menu">
+              <div className="empty-icon">
+                <Utensils />
+              </div>
+              <h3>{search ? "ما لقينا هالصنف" : "قائمتنا قيد التجهيز"}</h3>
+              <p>
+                {search
+                  ? "جرّب كلمة بحث ثانية أو اختار تصنيف مختلف."
+                  : "قريباً ستظهر المنتجات هنا. تابعونا!"}
+              </p>
+            </div>
+          )}
+        </section>
+        {mapHref && initialData.showMap && (
+          <a
+            className="store-map-card"
+            href={mapHref}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className="map-pin">⌖</span>
+            <span>
+              <b>{initialData.mapLabel || "موقع المتجر"}</b>
+              <small>
+                {initialData.address || "افتح الاتجاهات على الخريطة"}
+              </small>
+            </span>
+            <strong>فتح الخريطة ←</strong>
+          </a>
+        )}
+        <footer className="menu-footer" id="store-info">
+          <div className="menu-footer-brand">
+            {logoUrl && (
+              <img
+                src={logoUrl}
+                alt={restaurantName}
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+            )}
+            <div className="menu-footer-copy">
+              <strong>{restaurantName}</strong>
+              <span>
+                {initialData.footerText ||
+                  initialData.description ||
+                  "أهلاً وسهلاً فيكم دائماً"}
+              </span>
+            </div>
+          </div>
+          {(Object.entries(socialLinks).some(([_, url]) => !!url) ||
+            !!initialData.website) && (
+            <div className="menu-social">
+              {Object.entries(socialLinks).some(([_, url]) => !!url) && (
+                <>
+                  <span>{socialMessage || "تابعونا على صفحاتنا"}</span>
+                  <div className="menu-social-icons">
+                    {Object.entries(socialLinks)
+                      .filter(([_, url]) => !!url)
+                      .map(([platform, url]) => {
+                        const Icon = socialIconMap[platform];
+                        return Icon ? (
+                          <a
+                            key={platform}
+                            className={"social-link social-" + platform}
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={socialLabelMap[platform] || platform}
+                            title={socialLabelMap[platform] || platform}
+                          >
+                            <Icon size={21} strokeWidth={2.3} />
+                            <small>
+                              {socialLabelMap[platform] || platform}
+                            </small>
+                          </a>
+                        ) : null;
+                      })}
+                  </div>
+                </>
+              )}
+              {initialData.website && (
+                <a
+                  className="store-website-link"
+                  href={
+                    /^https?:\/\//i.test(initialData.website)
+                      ? initialData.website
+                      : "https://" + initialData.website
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Globe size={16} /> الموقع الإلكتروني
+                </a>
+              )}
+            </div>
+          )}
+          <a className="menu-footer-phone" href={"tel:" + contact}>
+            {contact}
+          </a>
+        </footer>
+      </main>
+      {modern && (
+        <nav
+          className={
+            "store-bottom-nav " +
+            (mapHref && initialData.showMap ? "nav-has-location" : "")
+          }
+          aria-label="التنقل الرئيسي"
+        >
+          <a href="#store-search">
+            <HomeIcon size={22} />
+            <span>الرئيسية</span>
+          </a>
+          <a href="#store-categories">
+            <Grid2X2 size={22} />
+            <span>التصنيفات</span>
+          </a>
+          {mapHref && initialData.showMap && (
+            <a href={mapHref} target="_blank" rel="noopener noreferrer">
+              <MapPin size={22} />
+              <span>الموقع</span>
+            </a>
+          )}
+          <button onClick={() => setCartOpen(true)}>
+            <span className="nav-cart-icon">
+              <ShoppingBag size={22} />
+              {count > 0 && <i>{count}</i>}
+            </span>
+            <span>السلة</span>
+          </button>
+        </nav>
+      )}
+      {infoOpen && (
+        <aside className="store-info-panel">
+          <button onClick={() => setInfoOpen(false)} aria-label="إغلاق">
+            ×
+          </button>
+          <h3>{restaurantName}</h3>
+          {mapHref && initialData.showMap && (
+            <a href={mapHref} target="_blank" rel="noopener noreferrer">
+              ⌖ {initialData.mapLabel || "موقع المتجر"}
+            </a>
+          )}
+          <a href={"tel:" + contact}>اتصل بنا</a>
+          <a href="#store-info" onClick={() => setInfoOpen(false)}>
+            معلومات المتجر
+          </a>
+        </aside>
+      )}
+      <button
+        className={
+          "cart-dock " +
+          (modern && initialData.showBottomNav ? "mobile-cart-dock" : "")
+        }
+        onClick={() => setCartOpen(true)}
+      >
+        <span className="cart-dock-icon">
+          <ShoppingBag size={21} />
+          <i>{count}</i>
+        </span>
+        <span className="cart-dock-copy">
+          <b>{count ? "سلتك جاهزة" : "ابدأ طلبك"}</b>
+          <small>
+            {count
+              ? "راجع طلبك وأرسله للمطعم"
+              : "أضف الأصناف المفضلة إلى السلة"}
+          </small>
+        </span>
+        <strong>
+          {total.toFixed(3)} <small>د.أ</small>
+        </strong>
+        <span className="cart-dock-arrow">
+          <ChevronLeft />
+        </span>
+      </button>
+      {selectedProduct && (
+        <div
+          className="product-detail-overlay"
+          onClick={() => setSelectedProduct(null)}
+        >
+          <section
+            className="product-detail-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label={"تفاصيل " + selectedProduct.name}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className="product-detail-close"
+              aria-label="إغلاق"
+              onClick={() => setSelectedProduct(null)}
+            >
+              <X size={22} />
+            </button>
+            <div className="product-detail-photo">
+              {selectedProduct.imageUrl ? (
+                <img
+                  src={selectedProduct.imageUrl}
+                  alt={selectedProduct.name}
+                  style={{
+                    objectFit: "cover",
+                    objectPosition: selectedProduct.imagePosition || "50% 50%",
+                  }}
+                />
+              ) : (
+                <div className="food-placeholder">
+                  <Utensils size={34} />
+                  <span>{restaurantName}</span>
+                </div>
+              )}
+            </div>
+            <div className="product-detail-content">
+              <span className="product-detail-category">
+                {selectedProduct.category}
+              </span>
+              <h2>{selectedProduct.name}</h2>
+              <p>
+                {selectedProduct.description ||
+                  "منتج مميز من " + restaurantName + "."}
+              </p>
+              <div className="product-detail-bottom">
+                <div className="food-price">
+                  <strong>{Number(selectedProduct.price).toFixed(2)}</strong>
+                  <small>د.أ</small>
+                </div>
+                <div className="product-detail-actions">
+                  <div className="quantity-control">
+                    <button
+                      aria-label="تقليل الكمية"
+                      onClick={() => setDetailQty((q) => Math.max(1, q - 1))}
+                    >
+                      <Minus size={15} />
+                    </button>
+                    <b>{detailQty}</b>
+                    <button
+                      aria-label="زيادة الكمية"
+                      onClick={() => setDetailQty((q) => Math.min(50,q + 1))}
+                    >
+                      <Plus size={15} />
+                    </button>
+                  </div>
+                  </div></div>              <Options
+                key={selectedProduct._id}
+                p={selectedProduct}
+                add={(s, n) => {
+                  for(let i=0;i<detailQty;i++)add(selectedProduct,s,n);
+                  setSelectedProduct(null);
+                }}
+              />
+{mapHref&&initialData.showMap&&<a className="detail-map" href={mapHref} target="_blank" rel="noopener noreferrer"><MapPin size={18}/> {initialData.mapLabel} · عرض على الخريطة</a>}
+            </div>
+          </section>
+        </div>
+      )}
+      {cartOpen && (
+        <div className="cart-overlay" onClick={() => setCartOpen(false)}>
+          <section className="cart-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-handle" />
+            <div className="sheet-title">
+              <div>
+                <span className="eyebrow">طلبك من {restaurantName}</span>
+                <h2>سلة المشتريات</h2>
+              </div>
+              <button
+                className="icon-button"
+                onClick={() => setCartOpen(false)}
+              >
+                <X />
+              </button>
+            </div>
+            <div className="cart-lines">
+              {cart.map((x) => (
+                <div className="cart-line" key={x.key}>
+                  <div className="cart-line-copy">
+                    <b>{x.product.name}</b>
+                    <small>
+                      {x.choices.join("، ")} {x.note}
+                    </small>
+                    <span>{(x.product.price * x.qty).toFixed(3)} د.أ</span>
+                  </div>
+                  <div className="quantity-control">
+                    <button
+                      aria-label="تقليل الكمية أو حذف الصنف"
+                      onClick={() => change(x.key, -1)}
+                    >
+                      <Minus size={15} />
+                    </button>
+                    <b>{x.qty}</b>
+                    <button onClick={() => change(x.key, 1)}>
+                      <Plus size={15} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {initialData?.promotions && (
+              <input
+                className="field"
+                placeholder="رمز الخصم (اختياري) · يطبّق عند التأكيد"
+                value={coupon}
+                onChange={(e) => Coupon(e.target.value)}
+              />
+            )}
+            <div className="cart-total">
+              <span>المجموع</span>
+              <strong>
+                {total.toFixed(3)} <small>د.أ</small>
+              </strong>
+            </div>
+            <div className="checkout-fields">
+              <label>
+                الاسم
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="اكتب اسمك"
+                />
+              </label>
+              <label>
+                رقم الهاتف
+                <input
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="07XXXXXXXX"
+                  inputMode="tel"
+                />
+              </label>
+              <div className="checkout-choice-group">
+                <b>طريقة استلام الطلب</b>
+                {[
+                  initialData.deliveryEnabled,
+                  initialData.pickupEnabled,
+                  initialData.dineInEnabled,
+                ].filter(Boolean).length > 1 ? (
+                  <select
+                    className="field"
+                    value={fulfillmentType}
+                    onChange={(e) =>
+                      setFulfillmentType(
+                        e.target.value as "delivery" | "pickup" | "dinein",
+                      )
+                    }
+                  >
+                    <option value="delivery">توصيل إلى موقعي</option>
+                    <option
+                      value="pickup"
+                      disabled={!initialData.pickupEnabled}
+                    >
+                      استلام من المتجر / المطعم
+                    </option>
+                    <option
+                      value="dinein"
+                      disabled={!initialData.dineInEnabled}
+                    >
+                      داخل المطعم (رقم الطاولة)
+                    </option>
+                  </select>
+                ) : (
+                  <div className="checkout-choice-static">
+                    {initialData.deliveryEnabled
+                      ? "توصيل إلى موقعي"
+                      : initialData.pickupEnabled
+                        ? "استلام من المتجر / المطعم"
+                        : "داخل المطعم"}
+                  </div>
+                )}
+                {fulfillmentType === "delivery" ? (
+                  <label>
+                    عنوان التوصيل بالتفصيل
+                    <input
+                      value={deliveryAddress}
+                      onChange={(e) => setDeliveryAddress(e.target.value)}
+                      placeholder="المنطقة، الشارع، اسم البناية، وأي علامة مميزة"
+                      required
+                    />
+                  </label>
+                ) : fulfillmentType === "dinein" ? (
+                  <label>
+                    رقم الطاولة
+                    <input
+                      value={tableNumber}
+                      onChange={(e) => setTableNumber(e.target.value)}
+                      placeholder="مثلاً 5"
+                      required
+                    />
+                  </label>
+                ) : (
+                  <div className="checkout-info-note">
+                    الاستلام من موقع المتجر
+                    {initialData.storeAddress
+                      ? " — " + initialData.storeAddress
+                      : ""}
+                    .
+                  </div>
+                )}
+              </div>
+              <div className="checkout-choice-group">
+                <b>طريقة الدفع</b>
+                {initialData.cashEnabled && initialData.cliqEnabled ? (
+                  <select
+                    className="field"
+                    value={paymentMethod}
+                    onChange={(e) =>
+                      setPaymentMethod(e.target.value as "cash" | "cliq")
+                    }
+                  >
+                    <option value="cash">كاش</option>
+                    <option value="cliq">CliQ</option>
+                  </select>
+                ) : (
+                  <div className="checkout-choice-static">
+                    {initialData.cliqEnabled
+                      ? "الدفع عبر CliQ"
+                      : "الدفع نقداً (كاش)"}
+                  </div>
+                )}
+                {paymentMethod === "cliq" && initialData.cliqEnabled && (
+                  <div className="checkout-cliq-card">
+                    <b>معلومات الدفع عبر CliQ</b>
+                    <div>اسم صاحب الحساب: {initialData.cliqName || "—"}</div>
+                    <div>
+                      معرّف CliQ / الرقم:{" "}
+                      <strong dir="ltr">{initialData.cliqAlias}</strong>
+                    </div>
+                    {initialData.cliqBank && (
+                      <div>البنك / المحفظة: {initialData.cliqBank}</div>
+                    )}
+                    {initialData.cliqInstructions && (
+                      <p>{initialData.cliqInstructions}</p>
+                    )}
+                    <small>
+                      حوّل المبلغ إلى بيانات الحساب أعلاه، ثم أرسل الطلب. سيتم
+                      تأكيد الدفع من المتجر.
+                    </small>
+                  </div>
+                )}
+              </div>
+              <label>
+                ملاحظات إضافية <small>(اختياري)</small>
+                <input
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="أي تفاصيل بتحب نعرفها؟"
+                />
+              </label>
+            </div>
+            {message && <p className="error-message">{message}</p>}
+            {initialData.orderingPaused && (
+              <p className="error-message">
+                المتجر متوقف مؤقتاً عن استقبال الطلبات حالياً.
+              </p>
+            )}
+            <button
+              type="button"
+              className="cat"
+              style={{ width: "100%", marginBottom: 10 }}
+              onClick={enableOrderNotifications}
+              disabled={pushBusy || !!pushSubscription}
+            >
+              {pushBusy
+                ? "جارٍ تفعيل الإشعارات..."
+                : pushSubscription
+                  ? "الإشعارات مفعّلة ✓"
+                  : "🔔 فعّل إشعارات حالة الطلب"}
+            </button>
+            {pushMessage && (
+              <p className="secure-note" role="status">
+                {pushMessage}
+              </p>
+            )}
+            <button
+              className="checkout-button"
+              disabled={
+                busy ||
+                initialData.orderingPaused ||
+                !name.trim() ||
+                !phone.trim()
+              }
+              onClick={checkout}
+            >
+              {busy ? (
+                "جارٍ تجهيز طلبك..."
+              ) : (
+                <>
+                  {"تأكيد الطلب"} <ArrowRight size={18} />
+                </>
+              )}
+            </button>
+            <p className="secure-note">
+              {whatsappPhone
+                ? "سيتم إنشاء رقم طلب وإرسال تفاصيله إلى المطعم عبر واتساب."
+                : "سيتم تسجيل طلبك وإظهاره للمطعم مباشرة في لوحة الطلبات."}
+            </p>
+          </section>
+        </div>
+      )}
+      {orderNo && (
+        <div className="success-overlay">
+          <section className="success-card">
+            <div className="success-icon">
+              <CheckCircle2 size={34} />
+            </div>
+            <span className="eyebrow">تم تسجيل طلبك</span>
+            <h2>يسعدنا اختيارك {restaurantName}</h2>
+            <p>رقم طلبك</p>
+            <strong className="order-number">{orderNo}</strong>
+            <p className="success-hint">
+              {whatsappOrderUrl
+                ? "تم تسجيل طلبك لدى المتجر. رقم الطلب محفوظ أمامك؛ اضغط لإرسال تفاصيله عبر واتساب."
+                : "تم تسجيل طلبك وإرساله إلى المتجر بنجاح."}
+            </p>
+            {whatsappOrderUrl && (
+              <a
+                className="success-whatsapp-button"
+                href={whatsappOrderUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                إرسال التفاصيل عبر واتساب <ArrowRight size={17} />
+              </a>
+            )}
+            <button
+              onClick={() => {
+                setOrderNo("");
+                setWhatsappOrderUrl("");
+              }}
+            >
+              تمام، شكراً
+            </button>
+          </section>
+        </div>
+      )}
+    </div>
+  );
 }

@@ -197,3 +197,9 @@
  .haven-signin-card{padding:20px 14px}
  .haven-signin-input-wrap{padding:0 10px;gap:6px}
 }
+
+@media(min-width:981px){
+ .haven-shell{overflow:visible!important}
+ .haven-shell .haven-desktop-sidebar{position:sticky!important;align-self:flex-start!important;top:20px!important;max-height:calc(100dvh - 40px);overflow-y:auto}
+ body:has(.haven-shell){overflow-x:clip!important}
+}

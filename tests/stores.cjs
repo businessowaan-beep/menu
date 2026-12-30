@@ -46,10 +46,34 @@ test("isolated stores on production build",async t=>{
  await b.admin("orders",{id:row._id,status:"completed"},"PATCH");
  assert.equal((await a.admin("orders")).orders[0].status,"new");
  });
+ await t.test("photo, tracking privacy, review and plan controls",async()=>{
+ await b.admin("tools",{reviews:true},"POST",403)
+ await p({slug:"beta",overrides:{reviews:true,kds:true,promotions:true,analytics:true}},"PATCH")
+ await b.admin("tools",{reviews:true,kds:true,promotions:true})
+ const photo="data:image/jpeg;base64,/9j/2Q=="
+ await b.admin("categories",{id:b.category,imageUrl:photo},"PATCH")
+ assert.equal((await b.admin("categories")).categories[0].imageUrl,photo)
+ const record=await db.collection("orders").findOne({tenantId:"beta"}),path="track/"+record.trackingToken
+ const tracked=await call(path)
+ assert.equal(tracked.customerPhone,undefined);assert.equal(tracked.canReview,true)
+ await call(path,{score:5,comment:"OK"},"","","POST",204);await call(path,{score:5,comment:"OK"},"","","POST",400)
+ const report=await b.admin("reports");assert.equal(report.orders[0].trackingToken,undefined);assert.equal(report.orders[0].review.score,5);assert.ok(report.analytics.length)
+ await b.admin("offers",{code:"FIRST",kind:"percent",value:10,minimum:0,cap:0,limit:1,free:0,perCustomer:1,start:new Date(Date.now()-60000),end:new Date(Date.now()+600000)})
+ const discounted=await call("orders",{...order("beta"),requestId:randomUUID(),coupon:"FIRST"},"beta")
+ assert.equal(discounted.total,3.24)
+ assert.equal((await b.admin("tools?mode=kds")).orders.length,1)
+ })
  await t.test("archival and session invalidation",async()=>{
  await p({slug:"beta",status:"archived"},"PATCH");await b.admin("orders",null,"GET",401);
  await p({slug:"beta",status:"active",password:randomUUID()},"PATCH");await b.admin("orders",null,"GET",401)
  });
+ await t.test("confirmed deletion, isolation and QR retirement",async()=>{
+ await p({slug:"beta",name:"wrong"},"DELETE",409)
+ await p({slug:"beta",name:"beta"},"DELETE")
+ await p(data("beta"),"POST",409)
+ assert.equal(await db.collection("orders").countDocuments({tenantId:"beta"}),0)
+ assert.equal((await a.admin("orders")).orders.length,1)
+ })
  await t.test("BSON restore into separate QA database",async()=>{
  const {BSON}=require("mongodb");for(const {name} of await db.listCollections().toArray()){
  const rows=await db.collection(name).find().toArray();if(!rows.length)continue;
