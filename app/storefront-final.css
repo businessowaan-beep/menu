@@ -300,3 +300,78 @@ html:has(.app-page.reference-v4 .cart-overlay),body:has(.app-page.reference-v4 .
 @keyframes storeSheet{from{transform:translateY(24px);opacity:.7}to{transform:translateY(0);opacity:1}}
 }
 @media(prefers-reduced-motion:reduce){.app-page.reference-v4 *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* MenuStore: compact product and cart geometry, single final override */
+@media (max-width:760px){
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .product-detail-photo{
+  width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:1/1!important;
+  border-radius:22px!important;overflow:hidden!important;box-sizing:border-box!important;
+  background:var(--store-card-bg,#f5f5f5)!important;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .product-detail-photo img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line{
+  display:grid!important;grid-template-columns:48px minmax(0,1fr) 72px 34px!important;
+  grid-template-rows:auto!important;align-items:center!important;gap:8px!important;
+  width:100%!important;min-width:0!important;box-sizing:border-box!important;
+  padding:10px!important;margin:0!important;border-radius:14px!important;overflow:hidden!important;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line-photo{
+  grid-column:1!important;grid-row:1!important;width:48px!important;height:48px!important;
+  min-width:0!important;max-width:100%!important;aspect-ratio:1!important;
+  border-radius:10px!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line-photo img{
+  display:block!important;width:100%!important;height:100%!important;max-width:100%!important;
+  object-fit:cover!important;object-position:center!important;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line-copy{
+  grid-column:2!important;grid-row:1!important;min-width:0!important;overflow:hidden!important;
+  display:flex!important;flex-direction:column!important;gap:3px!important;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line-copy b{
+  font-size:13px!important;line-height:1.4!important;font-weight:600!important;overflow-wrap:anywhere!important;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line-copy small{
+  font-size:11px!important;line-height:1.35!important;overflow-wrap:anywhere!important;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line-copy span{
+  font-size:13px!important;line-height:1.4!important;font-weight:600!important;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line .quantity-control{
+  grid-column:3!important;grid-row:1!important;display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:center!important;gap:2px!important;
+  width:72px!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line .quantity-control button{
+  width:23px!important;height:34px!important;min-width:0!important;min-height:0!important;
+  padding:0!important;display:grid!important;place-items:center!important;flex:0 0 23px!important;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line .quantity-control b{
+  min-width:16px!important;text-align:center!important;font-size:12px!important;line-height:1.2!important;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line .quantity-control svg{width:13px!important;height:13px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line .cart-line-remove{
+  grid-column:4!important;grid-row:1!important;position:static!important;transform:none!important;
+  width:34px!important;height:34px!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
+  border-radius:8px!important;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line .cart-line-remove svg{width:15px!important;height:15px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .sheet-title h2{font-size:17px!important;line-height:1.4!important;font-weight:650!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .eyebrow{font-size:11px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-actions-footer .checkout-button{font-size:15px!important;min-height:48px!important;font-weight:600!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .food-card.reference-card .food-info{padding:10px!important;gap:6px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .food-card.reference-card .food-info h3{font-size:14px!important;line-height:1.4!important;font-weight:600!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .food-card.reference-card .food-info p{font-size:12px!important;line-height:1.45!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .food-card.reference-card .food-price strong{font-size:15px!important;font-weight:650!important}
+}
+@media(max-width:350px){
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line{
+grid-template-columns:42px minmax(0,1fr) 66px 30px!important;gap:5px!important;padding:8px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line-photo{width:42px!important;height:42px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line .quantity-control{width:66px!important;gap:1px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line .quantity-control button{width:22px!important;flex-basis:22px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line .cart-line-remove{width:30px!important}
+}
