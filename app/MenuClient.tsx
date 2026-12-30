@@ -29,7 +29,6 @@ import {
   Info,
   MapPin,
 } from "lucide-react";
-import { bakeryPalette } from "@/lib/palette";
 
 function luminance(color: string) {
   const hex = color.replace(/^#/, "");
@@ -151,25 +150,7 @@ export default function Home({
     (tenantSlug === "royal"
       ? "https://res.cloudinary.com/dyhbzxjvi/image/upload/v1795618682/Glossy_Royal_Arabic_Restaurant_Emblem_gojnwn.webp"
       : "");
-  // Upgrade only the original preset, leaving saved custom palettes intact.
-  if (initialData.headerBackground === "#171613" &&
-      initialData.bottomNavBackground === "#171613" &&
-      initialData.buttonBackground === "#171613" &&
-      initialData.pageBackground === "#f7f5f0" &&
-      initialData.primaryColor === "#a67c45" &&
-      initialData.accentColor === "#e9bd58" &&
-      initialData.cardBackground === "#ffffff" &&
-      initialData.headerText === "#ffffff" &&
-      initialData.textColor === "#29251d" &&
-      initialData.buttonText === "#f3d48e" &&
-      initialData.categoryBackground === "#ffffff" &&
-      initialData.categoryText === "#716b61" &&
-      initialData.categoryActiveBackground === "#191814" &&
-      initialData.categoryActiveText === "#f2d28b" &&
-      initialData.bannerAccentColor === "#f0c45f") {
-    initialData = { ...initialData, ...bakeryPalette };
-  }
-  const bg = luminance(initialData.bottomNavBackground || initialData.headerBackground || "#171613");
+    const bg = luminance(initialData.bottomNavBackground || initialData.headerBackground || "#171613");
   const navText = bg > .179 ? "#000" : "#fff";
   const navActive = [initialData.buttonBackground, initialData.primaryColor, initialData.accentColor].find(color => {
     if (!color) return false;
