@@ -69,8 +69,11 @@ export function Banner({
             src={desktopSrc}
             alt={name}
             className="signature-hero-image"
-            onError={(e) => {
-              const failed = e.currentTarget.currentSrc || desktopSrc;
+            onError={() => {
+              const failed =
+                window.matchMedia("(max-width: 760px)").matches && mobileSrc !== desktopSrc
+                  ? mobileSrc
+                  : desktopSrc;
               fail((prev) => prev.includes(failed) ? prev : [...prev, failed]);
             }}
           />
