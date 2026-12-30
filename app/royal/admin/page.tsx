@@ -279,15 +279,26 @@ export default function Admin({
     try {
       const ctx = audioRef.current ?? (audioRef.current = new AudioContext());
       if (ctx.state !== "running") await ctx.resume();
-      const osc = ctx.createOscillator(),
-        gain = ctx.createGain();
-      osc.frequency.value = 820;
-      gain.gain.setValueAtTime(0.16, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.6);
+      // Distinct, repeating order alert; bounded gain avoids clipping.
+      const start = ctx.currentTime + 0.02;
+      const master = ctx.createGain();
+      master.gain.value = 0.85;
+      master.connect(ctx.destination);
+      for (let i = 0; i < 3; i++) {
+        const at = start + i * 0.38;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(i % 2 === 0 ? 1040 : 1320, at);
+        gain.gain.setValueAtTime(0.001, at);
+        gain.gain.exponentialRampToValueAtTime(0.65, at + 0.025);
+        gain.gain.setValueAtTime(0.65, at + 0.19);
+        gain.gain.exponentialRampToValueAtTime(0.001, at + 0.29);
+        osc.connect(gain);
+        gain.connect(master);
+        osc.start(at);
+        osc.stop(at + 0.31);
+      }
       AN("");
     } catch {
       AN("اضغط لاختبار الصوت وتفعيله");
@@ -327,7 +338,7 @@ export default function Admin({
         });
     };
     poll();
-    const timer = window.setInterval(poll, 8000);
+    const timer = window.setInterval(poll, 3000);
     return () => {
       active = false;
       window.clearInterval(timer);
