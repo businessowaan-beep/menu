@@ -1051,17 +1051,18 @@ export default function Home({
           </a>
         )}
         <footer className="menu-footer" id="store-info">
-          <div className="menu-footer-brand">
+          <div className="menu-footer-brand" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: 12 }}>
             {logoUrl && (
               <img
                 src={logoUrl}
                 alt={restaurantName}
+                style={{ width: 88, height: 88, objectFit: "contain", display: "block", margin: "0 auto" }}
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
                 }}
               />
             )}
-            <div className="menu-footer-copy">
+            <div className="menu-footer-copy" style={{ textAlign: "center", alignItems: "center" }}>
               <strong>{restaurantName}</strong>
               <span style={{ whiteSpace: "pre-line" }}>
                 {initialData.footerText ||
