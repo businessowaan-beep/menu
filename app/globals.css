@@ -1317,3 +1317,31 @@ html,body{max-width:100%;overflow-x:hidden}
 .reference-v4 .reference-cart .sheet-title {background:var(--store-header-bg)!important;color:var(--store-header-text)!important;padding:18px!important}
 .reference-v4 .reference-cart .sheet-title h2,.reference-v4 .reference-cart .sheet-title button {color:var(--store-header-text)!important}
 }
+
+
+/* Improve storefront search affordance and contrast without changing search behavior. */
+.app-page.storefront-v2.mobile-store.reference-v4 .search-box {
+  background: color-mix(in srgb, var(--store-card-bg, #fff) 84%, var(--store-primary, #2563eb) 16%) !important;
+  border: 1.5px solid color-mix(in srgb, var(--store-primary, #2563eb) 58%, var(--store-text, #222) 42%) !important;
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--store-primary, #2563eb) 13%, transparent), inset 0 1px 0 rgba(255,255,255,.35) !important;
+  color: var(--store-primary, #2563eb) !important;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .search-box > svg {
+  flex: 0 0 auto;
+  color: var(--store-primary, #2563eb) !important;
+  stroke-width: 2.4;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .search-box input {
+  min-width: 0;
+  color: var(--store-text, #222) !important;
+  font-weight: 650;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .search-box input::placeholder {
+  color: color-mix(in srgb, var(--store-text, #222) 72%, transparent) !important;
+  opacity: 1;
+  font-weight: 550;
+}
+.app-page.storefront-v2.mobile-store.reference-v4 .search-box:focus-within {
+  border-color: var(--store-primary, #2563eb) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--store-primary, #2563eb) 20%, transparent), 0 5px 16px rgba(0,0,0,.07) !important;
+}
