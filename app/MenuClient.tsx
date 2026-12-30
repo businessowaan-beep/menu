@@ -10,7 +10,6 @@ import {
   ChevronLeft,
   X,
   CheckCircle2,
-  Heart,
   Share2,
   ArrowLeft,
   ArrowRight,
@@ -454,23 +453,28 @@ export default function Home({
 
   const [showScores, setShowScores] = useState(false);
   const ratings = initialData.ratings;
-  const likesKey = "menu:likes:" + tenantSlug;
-  const [likes, setLikes] = useState<string[]>([]);
   useEffect(() => {
-    try {
-      const ids = JSON.parse(localStorage.getItem(likesKey) || "[]");
-      setLikes(Array.isArray(ids) ? ids : []);
-    } catch { setLikes([]); }
-  }, [likesKey]);
-  function favorite(id:string) {
-    const active = likes.includes(id);
-    return <button type="button" className="save-item" aria-label="المفضلة" aria-pressed={active}
-      onClick={event=>{
-        event.stopPropagation();
-        const next=active ? likes.filter(x=>x!==id) : [...likes,id];
-        setLikes(next);
-        try { localStorage.setItem(likesKey,JSON.stringify(next)); } catch {}
-      }}><Heart size={19} fill={active?"currentColor":"none"}/></button>;
+    if (!cartOpen) return;
+    const root = document.documentElement;
+    const y = window.scrollY;
+    root.classList.add("menu-cart-open");
+    document.body.style.setProperty("--menu-offset", -y + "px");
+    return () => {
+      root.classList.remove("menu-cart-open");
+      document.body.style.removeProperty("--menu-offset");
+      window.scrollTo({ top: y, behavior: "instant" });
+    };
+  }, [cartOpen]);
+
+  function showHome() {
+    setCartOpen(false);
+    setInfoOpen(false);
+    setSelectedProduct(null);
+    chooseCategory("الكل");
+    setSearch("");
+    window.requestAnimationFrame(() =>
+      window.scrollTo({ top: 0, behavior: "smooth" }),
+    );
   }
   function openProduct(p: Product) {
     setShowScores(false);
@@ -993,7 +997,7 @@ export default function Home({
                       <span>{restaurantName}</span>
                     </div>
                   )}
-                  {favorite(p._id)}
+
                   <span className="food-tag">{p.category}</span>
                 </div>
                 <div className="food-info">
@@ -1029,8 +1033,7 @@ export default function Home({
                           : add(p, [], "", e.currentTarget);
                       }}
                     >
-                      <ShoppingCart size={16} />
-                      <span>{available(p) ? "أضف للسلة" : "غير متوفر"}</span>
+                      {!available(p) ? <span>غير متوفر</span> : addedProductId === p._id ? <Check size={20} /> : <Plus size={21} strokeWidth={2.5} />}
                     </button>
                   </div>
                 </div>
@@ -1153,14 +1156,7 @@ export default function Home({
             href="#store-top"
             onClick={(event) => {
               event.preventDefault();
-              setCartOpen(false);
-              setInfoOpen(false);
-              setSelectedProduct(null);
-              chooseCategory("الكل");
-              setSearch("");
-              window.requestAnimationFrame(() =>
-                window.scrollTo({ top: 0, behavior: "smooth" }),
-              );
+              showHome();
             }}
           >
             <House size={19} strokeWidth={1.8} />
@@ -1172,6 +1168,7 @@ export default function Home({
           </a>
           <button aria-current={cartOpen ? "page" : undefined}
             onClick={() => {
+              if (cartOpen) return showHome();
               setInfoOpen(false);
               setSelectedProduct(null);
               setCartOpen(true);
@@ -1322,7 +1319,7 @@ export default function Home({
             >
               <ArrowLeft size={22} />
             </button>
-            {favorite(selectedProduct._id)}
+
             <div className="item-tools">
               <button
                 aria-label="مشاركة"
@@ -1565,7 +1562,7 @@ export default function Home({
                       <MapPin size={20} />
                       <span><b>عنوان التوصيل بالتفصيل</b><small>المنطقة، الشارع، اسم البناية</small></span>
                     </div>
-                    <input value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} placeholder="المنطقة، الشارع، اسم البناية" aria-label="عنوان التوصيل بالتفصيل" autoComplete="street-address" />
+                    <input className="field delivery-street" value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} placeholder="المنطقة، الشارع، اسم البناية" aria-label="عنوان التوصيل بالتفصيل" autoComplete="street-address" />
                   </div>
                 ) : fulfillmentType === "dinein" ? (
                   <label>

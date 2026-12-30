@@ -149,3 +149,34 @@
   }
 }
 @media(prefers-reduced-motion:reduce){.app-page.reference-v4 *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+html.menu-cart-open,html.menu-cart-open body {overflow:hidden!important;overscroll-behavior:none!important}
+html.menu-cart-open body {position:fixed!important;top:var(--menu-offset)!important;inset-inline:0!important;width:100%!important}
+.app-page.storefront-v2.mobile-store.reference-v4 {
+  .signature-hero:has(.slide-controls) {margin-bottom:38px!important}
+  .store-map-card {margin-block-start:24px!important}
+  .reference-cart .cart-scroll-content {overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom}
+  .reference-cart .cart-address-card input.delivery-street {
+    display:block!important;width:100%!important;box-sizing:border-box!important;min-height:50px!important;
+    background:var(--store-card-bg)!important;color:var(--store-text)!important;
+    border:1.5px solid color-mix(in srgb,var(--store-text) 45%,var(--store-card-bg))!important;
+    padding:10px 12px!important;border-radius:12px!important;font-size:16px!important;
+    &::placeholder {color:color-mix(in srgb,var(--store-text) 68%,var(--store-card-bg))!important;opacity:1}
+    &:focus {outline:2px solid var(--store-primary)!important;outline-offset:2px}
+  }
+  .reference-cart .cart-actions-footer {
+    padding-block:6px!important;overscroll-behavior:contain;
+    .bill {margin:0 0 5px!important;gap:3px!important;padding:0!important}
+    .bill div,.bill div b {font-size:13px!important;line-height:1.4!important;margin:0!important;min-height:0!important}
+    .bill div.bill-total {padding:5px 10px!important}
+    .bill div.bill-total,.bill div.bill-total b {font-size:16px!important}
+    .checkout-button {font-size:15px!important;min-height:44px!important;height:auto!important;padding:9px!important;margin:0!important;border-radius:14px!important}
+  }
+}
+
+.app-page.storefront-v2.mobile-store.reference-v4 .food-card.reference-card .food-bottom {
+  flex-flow:row wrap!important;justify-content:space-between!important;align-items:center!important;gap:4px!important;
+  .food-price {display:flex!important;align-items:baseline!important;gap:3px!important}
+  .food-price strong {font-size:clamp(14px,4vw,17px)!important}
+  .add-button:enabled {flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;border-radius:50%!important;padding:0!important}
+  .add-button:enabled svg {display:block!important;width:21px!important;height:21px!important}
+}

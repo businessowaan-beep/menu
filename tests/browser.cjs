@@ -184,7 +184,7 @@ module.exports = async ({
       );
       assert.equal(await page.locator(".signature-hero picture source").getAttribute("srcset"), pic + "?mobile");
       console.log("single banner and carousel passed");
-      await page.locator(".food-card .save-item").first().click();
+      assert.equal(await page.locator(".save-item").count(), 0);
       await page.locator(".food-card h3").first().click();
       await page
         .locator(".product-detail-content input[type=checkbox]")
@@ -197,13 +197,7 @@ module.exports = async ({
       await page.reload();
       await page.locator(".nav-cart-icon i").waitFor();
       assert.equal(await page.locator(".nav-cart-icon i").innerText(), "2");
-      assert.equal(
-        await page
-          .locator(".food-card .save-item")
-          .first()
-          .getAttribute("aria-pressed"),
-        "true",
-      );
+
       await page.goto(base + "/beta");
       await page.locator(".food-card").first().waitFor();
       assert.equal(await page.locator(".nav-cart-icon i").count(), 0);
@@ -213,7 +207,13 @@ module.exports = async ({
       await page.locator(".nav-cart-icon").click();
       await page.locator(".cart-line").waitFor();
       await page.waitForTimeout(400);
+      assert.equal(await page.locator("html.menu-cart-open").count(), 1);
       await page.screenshot({path:"test-results/cart390.png"});
+      await page.locator(".nav-cart-icon").click();
+      await page.locator(".cart-overlay").waitFor({state:"detached",timeout:3000});
+      assert.equal(await page.locator("html.menu-cart-open").count(),0);
+      await page.locator(".nav-cart-icon").click();
+      await page.locator(".cart-line").waitFor();
       assert.equal(await page.locator(".cart-scroll-content").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
       assert.match(await page.locator(".bill-total").innerText(),/3.50/);
       assert.equal(await page.locator("#cart-coupon-code").count(), 0);
