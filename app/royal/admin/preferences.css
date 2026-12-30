@@ -65,3 +65,18 @@
     border:1px solid var(--tab-accent);
   }
 }
+
+@media(max-width:760px){
+ .admin-shell,.admin-dashboard-page,.admin-dashboard-page main,.admin-panel,.store-preferences{min-width:0!important;max-width:100%!important}
+ .admin-panel,.store-preferences{overflow-x:hidden}
+ .admin-table-wrap{display:block;width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+ .admin-table{width:max-content;min-width:680px;border-collapse:collapse}
+ .admin-table :is(th,td){padding:8px 10px!important;vertical-align:middle}
+ .admin-table :is(th,td):not(:last-child){white-space:nowrap}
+ .admin-table :is(button,select){min-height:34px;font-size:13px}
+ .store-preferences :is(.preference-panel,.paper-settings,.operation-preferences){width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+ .store-preferences :is(.preference-panel,.paper-settings,.operation-preferences)>*{min-width:0;max-width:100%;box-sizing:border-box}
+ .store-preferences :is(input:not([type=checkbox]),select,textarea){width:100%;max-width:100%;min-width:0;font-size:16px;box-sizing:border-box}
+ .store-preferences :is(label,p,h2,h3){overflow-wrap:anywhere}
+ .store-preferences .preference-panel[hidden]{display:none!important}
+}
