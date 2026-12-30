@@ -44,6 +44,7 @@ export const defaults = (name: string) => ({
   whatsappPhone: "",
   contactPhone: "",
   bannerUrl: "",
+  bannerIntervalSeconds: 5,
   bannerDesktopPosition: "50% 45%",
   bannerMobilePosition: "62% 50%",
   socialLinks: {
