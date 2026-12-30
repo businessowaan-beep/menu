@@ -653,6 +653,7 @@ export default function Home({
   }
   return (
     <div
+      data-reference-store={tenantSlug === "kaak-beid" ? "kaak-beid" : undefined}
       data-storefront-version={modern ? "signature-v3" : "classic"}
       className={"app-page " + (modern ? "mobile-store" : "")}
       style={
