@@ -256,3 +256,90 @@
  .app-page.storefront-v2 .store-drawer-backdrop{justify-content:flex-start!important}
  .app-page.storefront-v2 .store-info-panel{width:340px!important}
 }
+
+
+/* Cart checkout usability: keep the confirmation action above the mobile tab bar. */
+.app-page.storefront-v2 .cart-overlay{
+ position:fixed!important;
+ z-index:1600!important;
+ inset:0!important;
+}
+.app-page.storefront-v2 .cart-sheet{
+ position:relative!important;
+ z-index:1601!important;
+ display:flex!important;
+ flex-direction:column!important;
+ gap:0!important;
+ padding-bottom:calc(18px + env(safe-area-inset-bottom))!important;
+ scroll-padding-bottom:120px!important;
+}
+.app-page.storefront-v2 .cart-sheet .checkout-button{
+ position:sticky!important;
+ bottom:0!important;
+ z-index:12!important;
+ flex:0 0 auto!important;
+ align-self:stretch!important;
+ width:calc(100% - 36px)!important;
+ margin:14px 18px 8px!important;
+ min-height:54px!important;
+ border-radius:16px!important;
+ box-shadow:0 -8px 22px rgba(0,0,0,.09),0 5px 16px rgba(0,0,0,.12)!important;
+}
+.app-page.storefront-v2 .cart-sheet .secure-note{
+ flex:0 0 auto!important;
+ margin:4px 20px 12px!important;
+ padding-bottom:4px!important;
+ text-align:center!important;
+}
+.app-page.storefront-v2 .cart-sheet .cart-address-card{
+ display:block!important;
+ width:100%!important;
+ margin:12px 0 4px!important;
+ padding:14px!important;
+ border:1px solid var(--sf-border)!important;
+ border-radius:16px!important;
+ background:var(--sf-bg)!important;
+}
+.app-page.storefront-v2 .cart-sheet .cart-address-heading{
+ display:flex!important;
+ align-items:center!important;
+ gap:10px!important;
+ margin-bottom:10px!important;
+ color:var(--sf-text)!important;
+}
+.app-page.storefront-v2 .cart-sheet .cart-address-heading span{
+ display:flex!important;
+ flex-direction:column!important;
+ gap:3px!important;
+}
+.app-page.storefront-v2 .cart-sheet .cart-address-heading small{
+ color:var(--sf-text)!important;
+ opacity:.62!important;
+}
+.app-page.storefront-v2 .cart-sheet .cart-address-card input{
+ width:100%!important;
+ min-height:48px!important;
+ border-radius:12px!important;
+ font-size:16px!important;
+}
+.app-page.storefront-v2 .cart-sheet .checkout-choice-group{
+ gap:10px!important;
+ margin-top:12px!important;
+}
+.app-page.storefront-v2 .cart-sheet .checkout-choice-group>.field{
+ width:100%!important;
+ min-height:50px!important;
+ font-size:16px!important;
+}
+@media(max-width:600px){
+ .app-page.storefront-v2 .cart-overlay{align-items:flex-end!important}
+ .app-page.storefront-v2 .cart-sheet{
+   max-height:94dvh!important;
+   padding-bottom:calc(14px + env(safe-area-inset-bottom))!important;
+ }
+ .app-page.storefront-v2 .cart-sheet .checkout-button{
+   bottom:env(safe-area-inset-bottom)!important;
+   margin:12px 16px 6px!important;
+   width:calc(100% - 32px)!important;
+ }
+}
