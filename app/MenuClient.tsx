@@ -1094,11 +1094,11 @@ export default function Home({
               setSearch("");
             }}
           >
-            <HomeIcon size={22} />
+            <House size={19} strokeWidth={1.8} />
             <span>الرئيسية</span>
           </a>
           <a href="#store-categories" onClick={(event) => { event.preventDefault(); setSelectedProduct(null); document.getElementById("store-categories")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-            <Grid2X2 size={22} />
+            <LayoutGrid size={19} strokeWidth={1.8} />
             <span>التصنيفات</span>
           </a>
           <button
@@ -1108,7 +1108,7 @@ export default function Home({
             }}
           >
             <span className="nav-cart-icon">
-              <ShoppingBag size={22} />
+              <ShoppingCart size={19} strokeWidth={1.8} />
               {count > 0 && <i>{count}</i>}
             </span>
             <span>السلة</span>
