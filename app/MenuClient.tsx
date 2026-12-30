@@ -430,7 +430,7 @@ export default function Home({
   const total = cart.reduce((s, x) => s + x.qty * x.product.price, 0),
     count = cart.reduce((s, x) => s + x.qty, 0);
   const [quote,setQuote] = useState<{key:string; subtotal?:number;discount?:number;total?:number;error?:string}>();
-  const quoteKey = initialData.promotions && cartOpen && count ? JSON.stringify({
+  const quoteKey = cartOpen && count ? JSON.stringify({
     preview:true, tenantSlug, coupon:coupon.trim(),
     items:cart.map(x=>({selection:x.selection,productId:x.product._id,quantity:x.qty}))
   }) : "";
@@ -1638,10 +1638,10 @@ export default function Home({
                 />
               </label>
             </div>
-            {initialData.promotions && <label className="coupon-input">رمز الخصم
+            <label className="coupon-input">رمز الخصم
               <input id="cart-coupon-code" className="field" value={coupon} placeholder="اكتب رمز الكوبون هنا"
                 autoComplete="off" onChange={e=>Coupon(e.target.value.toUpperCase().replace(/\s+/g,""))}/>
-            </label>}
+            </label>
             {initialData.orderingPaused && (
               <p className="error-message">
                 المتجر متوقف مؤقتاً عن استقبال الطلبات حالياً.
