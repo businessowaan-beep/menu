@@ -131,7 +131,7 @@ export default async function StorePage({
         categories: names,
         whatsappPhone: settings?.whatsappPhone || "",
         contactPhone: settings?.contactPhone || "",
-        bannerSlides:settings?.bannerSlides||[],bannerUrl:settings?.bannerUrl || "",
+        bannerSlides:settings?.bannerSlides||[],bannerIntervalSeconds:Math.max(2,Math.min(60,Math.round(Number(settings?.bannerIntervalSeconds)||5))),bannerUrl:settings?.bannerUrl || "",
         bannerDesktopPosition: settings?.bannerDesktopPosition || "50% 45%",
         bannerMobilePosition: settings?.bannerMobilePosition || "62% 50%",
         restaurantName: settings?.restaurantName || tenant.name,
