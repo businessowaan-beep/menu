@@ -130,7 +130,7 @@ export default async function StorePage({
         categories: names,
         whatsappPhone: settings?.whatsappPhone || "",
         contactPhone: settings?.contactPhone || "",
-        bannerUrl: settings?.bannerUrl || "",
+        bannerSlides:settings?.bannerSlides||[],bannerUrl:settings?.bannerUrl || "",
         bannerDesktopPosition: settings?.bannerDesktopPosition || "50% 45%",
         bannerMobilePosition: settings?.bannerMobilePosition || "62% 50%",
         restaurantName: settings?.restaurantName || tenant.name,

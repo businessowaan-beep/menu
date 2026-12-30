@@ -1,14 +1,14 @@
 "use client"
 import {useState} from "react"
 import {Extras,available,priced} from "@/lib/options"
-export function Options({p,add}:{p:Extras&{price:number},add:(s:number[][],note:string)=>void}){
+export function Options({p,add,controls,qty=1}:{controls?:React.ReactNode,qty?:number,p:Extras&{price:number},add:(s:number[][],note:string)=>void}){
  const [s,S]=useState<number[][]>((p.groups||[]).map(()=>[])),[note,N]=useState("")
  const line=priced(p,s)
  return <div style={{display:"grid",gap:10}}>
  {p.ingredients&&<p>المكونات · {p.ingredients}</p>}{p.allergens&&<strong>مسببات الحساسية · {p.allergens}</strong>}
  {p.groups?.map((g,i)=><fieldset key={i}><legend>{g.name} · {g.min?"مطلوب":"اختياري"} ({g.min}–{g.max})</legend>{g.options.map((o,j)=><label key={j} style={{display:"block",padding:6}}><input type="checkbox" checked={s[i].includes(j)} disabled={g.max>1&&!s[i].includes(j)&&s[i].length>=g.max} onChange={e=>S(s.map((ids,k)=>i!==k?ids:e.target.checked?g.max===1?[j]:[...ids,j]:ids.filter(id=>id!==j)))}/> {o.name} {o.price?"+"+o.price+" د.أ":"مجاناً"}</label>)}</fieldset>)}
  <input className="field" placeholder="ملاحظة للصنف" value={note} maxLength={250} onChange={e=>N(e.target.value)}/>
- <button className="add-button" disabled={!line||!available(p)} onClick={()=>add(s,note)}>{!available(p)?"غير متوفر":line?"أضف للسلة · "+line.price.toFixed(3)+" د.أ":"أكمل الخيارات المطلوبة"}</button></div>
+ <div className="item-buy">{controls}<button className="add-button" disabled={!line||!available(p)} onClick={()=>add(s,note)}>{!available(p)?"غير متوفر":line?"أضف للسلة · "+(line.price*qty).toFixed(3).replace(/(\.\d\d)0$/,"$1")+" د.أ":"أكمل الخيارات المطلوبة"}</button></div></div>
 }
 export function EditOptions({value,onChange}:{value:Extras,onChange:(x:Extras)=>void}){
  const groups=value.groups||[],save=(patch:Extras)=>onChange({...value,...patch})

@@ -30,12 +30,22 @@ export async function PATCH(req: NextRequest) {
   const tenantId = await getAdminTenantId();
   if (!tenantId)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const b = await req.json(),
-    bannerUrl = String(b.bannerUrl || "");
+  const b = await req.json();
+  const slides = b.bannerSlides ?? [];
+  if (!Array.isArray(slides))
+    return NextResponse.json({ error: "صور غير صالحة" }, { status: 400 });
+  const images = [b.bannerUrl ?? "", ...slides].filter((x) => x !== "");
+  const [bannerUrl = "", ...bannerSlides] = images;
   if (
-    bannerUrl.length > 1500000 ||
-    (bannerUrl &&
-      !/^https:\/\/|^data:image\/(png|jpe?g|webp);base64,/i.test(bannerUrl))
+    images.some(
+      (x) =>
+        typeof x !== "string" ||
+        x.length > 1500000 ||
+        !/^(https:\/\/[^\s]+|data:image\/(png|jpe?g|webp);base64,[a-z0-9+/=]+)$/i.test(
+          x,
+        ),
+    ) ||
+    images.join("").length > 3000000
   )
     return NextResponse.json(
       { error: "صورة البانر كبيرة أو بصيغة غير مدعومة." },
@@ -146,6 +156,7 @@ export async function PATCH(req: NextRequest) {
       .slice(0, 20),
     contactPhone: String(b.contactPhone || "").slice(0, 20),
     bannerUrl,
+    ...(b.bannerSlides !== undefined ? { bannerSlides } : {}),
     bannerDesktopPosition: String(b.bannerDesktopPosition || "50% 45%").slice(
       0,
       30,

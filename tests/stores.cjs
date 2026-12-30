@@ -63,6 +63,17 @@ test("isolated stores on production build",async t=>{
  assert.equal(discounted.total,3.24)
  assert.equal((await b.admin("tools?mode=kds")).orders.length,1)
  })
+ await t.test("banner list persistence, validation and isolation",async()=>{
+ const settings=await a.admin("settings")
+ const bannerUrl="https://example.com/first.webp",bannerSlides=["https://example.com/second.jpg","https://example.com/third.png"]
+ await a.admin("settings",{...settings,bannerUrl,bannerSlides},"PATCH")
+ assert.deepEqual((await call("menu?slug=alpha")).bannerSlides,bannerSlides)
+ assert.deepEqual((await call("menu?slug=beta")).bannerSlides,[])
+ await a.admin("settings",{...settings,bannerSlides:["not-an-image"]},"PATCH",400)
+ await a.admin("settings",{...settings,bannerUrl,bannerSlides:[]},"PATCH")
+ assert.deepEqual((await a.admin("settings")).bannerSlides,[])
+ await a.admin("settings",{...settings,bannerSlides:[]},"PATCH")
+ })
  await t.test("archival and session invalidation",async()=>{
  await p({slug:"beta",status:"archived"},"PATCH");await b.admin("orders",null,"GET",401);
  await p({slug:"beta",status:"active",password:randomUUID()},"PATCH");await b.admin("orders",null,"GET",401)

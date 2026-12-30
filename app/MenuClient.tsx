@@ -10,6 +10,9 @@ import {
   ChevronLeft,
   X,
   CheckCircle2,
+  Heart,
+  Share2,
+  ArrowLeft,
   ArrowRight,
   Trash2,
   Facebook,
@@ -23,6 +26,7 @@ import {
   Info,
   MapPin,
 } from "lucide-react";
+import { Banner } from "./Banner";
 import { Options } from "./Options";
 import { Extras, available, priced } from "@/lib/options";
 type Product = Extras & {
@@ -58,7 +62,8 @@ const socialLabelMap: Record<string, string> = {
   snapchat: "Snapchat",
 };
 type MenuInitialData = {
-  categoryImages?:Record<string,string>;promotions?: boolean;
+  categoryImages?: Record<string, string>;
+  promotions?: boolean;
   storefrontStyle: string;
   mapUrl: string;
   mapLabel: string;
@@ -76,6 +81,7 @@ type MenuInitialData = {
   whatsappPhone: string;
   contactPhone: string;
   bannerUrl: string;
+  bannerSlides?: string[];
   bannerDesktopPosition: string;
   bannerMobilePosition: string;
   restaurantName: string;
@@ -261,6 +267,132 @@ export default function Home({
     else u.searchParams.set("category", value);
     window.history.replaceState({}, "", u.toString());
   }
+
+  const cartKey = "menu:cart:v1:" + tenantSlug;
+  const [loadedKey, setLoadedKey] = useState("");
+  useEffect(() => {
+    const restored: CartItem[] = [];
+    try {
+      const rows = JSON.parse(localStorage.getItem(cartKey) || "[]");
+      const catalog = new Map(products.map((p) => [p._id, p]));
+      if (Array.isArray(rows))
+        for (const row of rows) {
+          const p = catalog.get(row?.id);
+          if (!p || !available(p)) continue;
+          const { selection, note, qty, choices } = row;
+          if (
+            !Number.isInteger(qty) ||
+            qty < 1 ||
+            qty > 50 ||
+            typeof note !== "string" ||
+            note.length > 250 ||
+            !Array.isArray(selection)
+          )
+            continue;
+          const line = priced(p, selection);
+          // Option indices may refer to different items after catalogue edits.
+          if (!line || JSON.stringify(line.choices) !== JSON.stringify(choices))
+            continue;
+          restored.push({
+            key: JSON.stringify([p._id, selection, note]),
+            selection,
+            note,
+            qty,
+            choices: line.choices,
+            product: { ...p, price: line.price },
+          });
+        }
+    } catch {}
+    setCart(restored);
+    setLoadedKey(cartKey);
+  }, [cartKey, products]);
+  useEffect(() => {
+    if (loadedKey !== cartKey) return;
+    try {
+      if (!cart.length) localStorage.removeItem(cartKey);
+      else
+        localStorage.setItem(
+          cartKey,
+          JSON.stringify(
+            cart.map(({ product, selection, note, qty, choices }) => ({
+              id: product._id,
+              selection,
+              note,
+              qty,
+              choices,
+            })),
+          ),
+        );
+    } catch {}
+  }, [loadedKey, cartKey, cart]);
+  const [likes, setLikes] = useState<string[]>([]);
+  const [shareMsg, setShareMsg] = useState("");
+  const likesKey = "favorites:" + tenantSlug;
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(likesKey) || "[]");
+      if (Array.isArray(saved))
+        setLikes(saved.filter((x) => typeof x === "string"));
+    } catch {}
+    const item = initialData.products.find(
+      (p: Product) => location.hash === "#item-" + p._id,
+    );
+    if (item) openProduct(item);
+  }, [likesKey]);
+  useEffect(() => {
+    if (!selectedProduct) return;
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedProduct(null);
+    };
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.body.style.overflow = before;
+      document.removeEventListener("keydown", escape);
+      if (location.hash.startsWith("#item-"))
+        history.replaceState(
+          history.state,
+          "",
+          location.pathname + location.search,
+        );
+    };
+  }, [selectedProduct]);
+  function favorite(p: Product) {
+    const active = likes.includes(p._id);
+    return (
+      <button
+        className="item-heart"
+        aria-pressed={active}
+        aria-label={"مفضلة · " + p.name}
+        onClick={(e) => {
+          e.stopPropagation();
+          const next = active
+            ? likes.filter((id) => id !== p._id)
+            : [...likes, p._id];
+          setLikes(next);
+          try {
+            localStorage.setItem(likesKey, JSON.stringify(next));
+          } catch {}
+        }}
+      >
+        <Heart size={20} fill={active ? "currentColor" : "none"} />
+      </button>
+    );
+  }
+  async function shareItem(p: Product) {
+    const url = location.origin + location.pathname + "#item-" + p._id;
+    try {
+      if (navigator.share) await navigator.share({ title: p.name, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setShareMsg("تم نسخ الرابط");
+      }
+    } catch (err) {
+      if ((err as Error).name !== "AbortError")
+        window.prompt("انسخ رابط المنتج", url);
+    }
+  }
   const visible = useMemo(
     () =>
       products.filter(
@@ -273,6 +405,7 @@ export default function Home({
   const total = cart.reduce((s, x) => s + x.qty * x.product.price, 0),
     count = cart.reduce((s, x) => s + x.qty, 0);
   function openProduct(p: Product) {
+    setShareMsg("");
     setSelectedProduct(p);
     setDetailQty(1);
   }
@@ -296,8 +429,9 @@ export default function Home({
               qty: 1,
             },
           ],
-    );setAddedProductId(p._id);window.setTimeout(()=>setAddedProductId(null),700
     );
+    setAddedProductId(p._id);
+    window.setTimeout(() => setAddedProductId(null), 700);
   }
   function change(id: string, n: number) {
     setCart((a) =>
@@ -422,6 +556,10 @@ export default function Home({
           : "",
       );
       setRequestId("");
+      // Tracking redirects immediately, before effects can run.
+      try {
+        localStorage.removeItem(cartKey);
+      } catch {}
       setCart([]);
       setCartOpen(false);
       if (d.trackingToken) {
@@ -445,7 +583,7 @@ export default function Home({
   }
   return (
     <div
-      data-storefront-version={modern ? "signature-v2" : "classic"}
+      data-storefront-version={modern ? "signature-v3" : "classic"}
       className={"app-page " + (modern ? "mobile-store" : "")}
       style={
         {
@@ -486,7 +624,7 @@ export default function Home({
         } as React.CSSProperties
       }
     >
-      <header className="app-header">
+      <header id="store-top" className="app-header">
         <div className="app-header-inner">
           <div className="brand-lockup">
             {logoUrl && (
@@ -515,6 +653,14 @@ export default function Home({
               <MapPin size={21} />
             </a>
           )}
+          <button
+            className="header-bag"
+            aria-label="فتح السلة"
+            onClick={() => setCartOpen(true)}
+          >
+            <ShoppingBag size={27} />
+            {count > 0 && <i>{count}</i>}
+          </button>
           <a className="call-button" href={"tel:" + contact}>
             <Phone size={17} />
             <span>اتصل بنا</span>
@@ -522,25 +668,16 @@ export default function Home({
         </div>
       </header>
       <main className="menu-wrap">
-        <section className="signature-hero" aria-label="واجهة المتجر">
-          {bannerUrl && (
-            <img
-              src={bannerUrl}
-              alt={restaurantName}
-              className="signature-hero-image"
-              style={{
-                objectPosition: initialData.bannerMobilePosition || "50% 50%",
-              }}
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-            />
-          )}
+        <Banner
+          images={[bannerUrl, ...(initialData.bannerSlides || [])]}
+          name={restaurantName}
+        >
           <div className="signature-hero-shade" />
           <div className="signature-hero-content">
             {initialData.showIntro !== false && (
               <>
                 <span className="signature-kicker">أهلاً وسهلاً بكم</span>
+
                 <h1>{initialData.introTitle || restaurantName}</h1>
                 <p>
                   {initialData.introDescription ||
@@ -549,20 +686,20 @@ export default function Home({
               </>
             )}
             <a href="#store-search" className="signature-hero-cta">
-              اكتشف القائمة <ArrowRight size={16} />
+              اكتشف القائمة <ArrowLeft size={16} />
             </a>
           </div>
           <div className="signature-hero-brand">
             {logoUrl && <img src={logoUrl} alt="" />}
             <span>{restaurantName}</span>
           </div>
-        </section>
+        </Banner>
         <div className="search-box" id="store-search">
           <Search size={19} />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="ابحث عن أكلة بتحبها..."
+            placeholder="شو بدك تطلب اليوم؟"
           />
           {search && (
             <button onClick={() => setSearch("")}>
@@ -591,7 +728,8 @@ export default function Home({
               const categoryImage =
                 c === "الكل"
                   ? products.find((p) => p.imageUrl)?.imageUrl
-                  : initialData.categoryImages?.[c] || products.find((p) => p.category === c && p.imageUrl)
+                  : initialData.categoryImages?.[c] ||
+                    products.find((p) => p.category === c && p.imageUrl)
                       ?.imageUrl;
               return (
                 <button
@@ -601,9 +739,10 @@ export default function Home({
                     (c === "الكل" ? "category-chip-all " : "") +
                     (cat === c ? "selected" : "")
                   }
+                  aria-pressed={cat === c}
                   onClick={() => chooseCategory(c)}
                 >
-                  {c !== "الكل" && categoryImage && (
+                  {categoryImage && (
                     <img src={categoryImage} alt="" loading="lazy" />
                   )}
                   <span>{c}</span>
@@ -617,7 +756,16 @@ export default function Home({
             <span className="eyebrow">مختارة لكم</span>
             <h2>{cat === "الكل" ? "الأكثر طلباً" : cat}</h2>
           </div>
-          <span className="result-count">{visible.length} منتجات</span>
+          <button
+            className="show-menu"
+            onClick={() => {
+              chooseCategory("الكل");
+              setSearch("");
+              document.querySelector(".food-grid")?.scrollIntoView();
+            }}
+          >
+            عرض الكل <ArrowLeft size={18} />
+          </button>
         </div>
         <section className="food-grid">
           {visible.length ? (
@@ -630,6 +778,7 @@ export default function Home({
                 aria-label={"عرض تفاصيل " + p.name}
                 onClick={() => openProduct(p)}
                 onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     openProduct(p);
@@ -654,6 +803,7 @@ export default function Home({
                       <span>{restaurantName}</span>
                     </div>
                   )}
+                  {favorite(p)}
                   <span className="food-tag">{p.category}</span>
                 </div>
                 <div className="food-info">
@@ -663,7 +813,11 @@ export default function Home({
                   </p>
                   <div className="food-bottom">
                     <div className="food-price">
-                      <strong>{Number(p.price).toFixed(3)}</strong>
+                      <strong>
+                        {Number(p.price)
+                          .toFixed(3)
+                          .replace(/(\.\d\d)0$/, "$1")}
+                      </strong>
                       <small>د.أ</small>
                     </div>
                     <button
@@ -674,7 +828,11 @@ export default function Home({
                           ? "is-added"
                           : "")
                       }
-                      disabled={!available(p)} onClick={(e) => {
+                      aria-label={
+                        available(p) ? "أضف للسلة · " + p.name : "غير متوفر"
+                      }
+                      disabled={!available(p)}
+                      onClick={(e) => {
                         e.stopPropagation();
                         p.groups?.length || p.allergens
                           ? openProduct(p)
@@ -799,11 +957,18 @@ export default function Home({
           }
           aria-label="التنقل الرئيسي"
         >
-          <a href="#store-search">
+          <a
+            href="#store-top"
+            onClick={() => {
+              setSelectedProduct(null);
+              chooseCategory("الكل");
+              setSearch("");
+            }}
+          >
             <HomeIcon size={22} />
             <span>الرئيسية</span>
           </a>
-          <a href="#store-categories">
+          <a href="#store-categories" onClick={() => setSelectedProduct(null)}>
             <Grid2X2 size={22} />
             <span>التصنيفات</span>
           </a>
@@ -813,7 +978,12 @@ export default function Home({
               <span>الموقع</span>
             </a>
           )}
-          <button onClick={() => setCartOpen(true)}>
+          <button
+            onClick={() => {
+              setSelectedProduct(null);
+              setCartOpen(true);
+            }}
+          >
             <span className="nav-cart-icon">
               <ShoppingBag size={22} />
               {count > 0 && <i>{count}</i>}
@@ -882,8 +1052,18 @@ export default function Home({
               aria-label="إغلاق"
               onClick={() => setSelectedProduct(null)}
             >
-              <X size={22} />
+              <ArrowLeft size={22} />
             </button>
+            <div className="item-tools">
+              <button
+                aria-label="مشاركة"
+                onClick={() => shareItem(selectedProduct)}
+              >
+                <Share2 size={20} />
+              </button>
+              {favorite(selectedProduct)}
+              <span role="status">{shareMsg}</span>
+            </div>
             <div className="product-detail-photo">
               {selectedProduct.imageUrl ? (
                 <img
@@ -912,34 +1092,54 @@ export default function Home({
               </p>
               <div className="product-detail-bottom">
                 <div className="food-price">
-                  <strong>{Number(selectedProduct.price).toFixed(2)}</strong>
+                  <strong>
+                    {Number(selectedProduct.price)
+                      .toFixed(3)
+                      .replace(/(\.\d\d)0$/, "$1")}
+                  </strong>
                   <small>د.أ</small>
                 </div>
-                <div className="product-detail-actions">
-                  <div className="quantity-control">
-                    <button
-                      aria-label="تقليل الكمية"
-                      onClick={() => setDetailQty((q) => Math.max(1, q - 1))}
-                    >
-                      <Minus size={15} />
-                    </button>
-                    <b>{detailQty}</b>
-                    <button
-                      aria-label="زيادة الكمية"
-                      onClick={() => setDetailQty((q) => Math.min(50,q + 1))}
-                    >
-                      <Plus size={15} />
-                    </button>
+              </div>
+              <Options
+                qty={detailQty}
+                controls={
+                  <div className="product-detail-actions">
+                    <div className="quantity-control">
+                      <button
+                        aria-label="تقليل الكمية"
+                        onClick={() => setDetailQty((q) => Math.max(1, q - 1))}
+                      >
+                        <Minus size={15} />
+                      </button>
+                      <b>{detailQty}</b>
+                      <button
+                        aria-label="زيادة الكمية"
+                        onClick={() => setDetailQty((q) => Math.min(50, q + 1))}
+                      >
+                        <Plus size={15} />
+                      </button>
+                    </div>
                   </div>
-                  </div></div>              <Options
+                }
                 key={selectedProduct._id}
                 p={selectedProduct}
                 add={(s, n) => {
-                  for(let i=0;i<detailQty;i++)add(selectedProduct,s,n);
+                  for (let i = 0; i < detailQty; i++)
+                    add(selectedProduct, s, n);
                   setSelectedProduct(null);
                 }}
               />
-{mapHref&&initialData.showMap&&<a className="detail-map" href={mapHref} target="_blank" rel="noopener noreferrer"><MapPin size={18}/> {initialData.mapLabel} · عرض على الخريطة</a>}
+              {mapHref && initialData.showMap && (
+                <a
+                  className="detail-map"
+                  href={mapHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <MapPin size={18} /> {initialData.mapLabel || "موقعنا"} · عرض
+                  على الخريطة
+                </a>
+              )}
             </div>
           </section>
         </div>

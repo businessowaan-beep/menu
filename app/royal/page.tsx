@@ -137,7 +137,7 @@ export default async function Page() {
             process.env.WHATSAPP_PHONE ||
             "962781776889",
           contactPhone: settings?.contactPhone || "0781475902",
-          bannerUrl: settings?.bannerUrl || defaultBanner,
+          bannerSlides:settings?.bannerSlides||[],bannerUrl:settings?.bannerUrl || defaultBanner,
           bannerDesktopPosition: settings?.bannerDesktopPosition || "50% 45%",
           bannerMobilePosition: settings?.bannerMobilePosition || "62% 50%",
           restaurantName: settings?.restaurantName || "رويال",

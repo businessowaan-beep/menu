@@ -1,4 +1,7 @@
 "use client";
+import { PrintCard } from "@/app/PrintCard";
+import { BannerEditor } from "@/app/BannerEditor";
+import { bakeryPalette } from "@/lib/palette";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import {
@@ -108,6 +111,7 @@ export default function Admin({
       whatsappPhone: "",
       contactPhone: "",
       bannerUrl: "",
+      bannerSlides: [] as string[],
       bannerDesktopPosition: "50% 45%",
       bannerMobilePosition: "62% 50%",
       socialLinks: {
@@ -144,7 +148,6 @@ export default function Admin({
     [err, E] = useState(""),
     [qr, Q] = useState(""),
     [qrSvg, QSVG] = useState(""),
-    [qrTable, QRT] = useState(""),
     [categories, SC] = useState<
       { _id: string; name: string; active: boolean; sortOrder: number }[]
     >([]),
@@ -471,9 +474,7 @@ export default function Admin({
     return "https://qmenu.com.de/" + tenantSlug;
   }
   async function makeQR() {
-    const url =
-      getStoreMenuUrl() +
-      (qrTable.trim() ? "?table=" + encodeURIComponent(qrTable.trim()) : "");
+    const url = getStoreMenuUrl();
     const options = {
       width: 900,
       margin: 3,
@@ -1793,7 +1794,7 @@ export default function Admin({
                 خصص ألوان الهيدر والخلفية والبطاقات والأزرار والنصوص. التغييرات
                 تخص هذا المتجر فقط.
               </p>
-              <div className="admin-theme-grid">
+              <button type="button" className="primary" onClick={()=>SS({...settings,...bakeryPalette})}>تطبيق ألوان الكريمي والعنابي</button><div className="admin-theme-grid">
                 {[
                   ["headerBackground", "لون خلفية الهيدر", "#171613"],
                   ["headerText", "لون نص الهيدر", "#ffffff"],
@@ -1934,20 +1935,7 @@ export default function Admin({
                 SS({ ...settings, whatsappPhone: e.target.value })
               }
             />
-            <label className="admin-field-label">
-              رابط صورة البانر في منيو الزبائن
-            </label>
-            <input
-              className="field"
-              type="url"
-              placeholder="https:// رابط صورة البانر (اختياري)"
-              value={
-                settings.bannerUrl?.startsWith("data:")
-                  ? ""
-                  : settings.bannerUrl
-              }
-              onChange={(e) => SS({ ...settings, bannerUrl: e.target.value })}
-            />
+            <BannerEditor images={[settings.bannerUrl||"",...(settings.bannerSlides||[])]} change={list=>SS(prev=>({...prev,bannerUrl:list[0]||"",bannerSlides:list.slice(1)}))}/>
             {settings.bannerUrl && (
               <div className="admin-banner-crop-editor">
                 <h3>ضبط موضع البانر حسب الشاشة</h3>
@@ -2365,51 +2353,17 @@ export default function Admin({
         )}
         {tab === "qr" && (
           <section className="card">
-            <h2>رمز QR للمنيو والطاولات</h2>
-            <p className="admin-muted">
-              اترك رقم الطاولة فارغاً لإنشاء QR الرئيسي، أو أدخل رقم طاولة لفتح
-              المنيو مع تعبئة رقمها تلقائياً.
-            </p>
-            <input
-              className="field"
-              readOnly
-              value={
-                typeof window !== "undefined"
-                  ? getStoreMenuUrl() +
-                    (qrTable.trim()
-                      ? "?table=" + encodeURIComponent(qrTable.trim())
-                      : "")
-                  : ""
-              }
-            />
-            <label className="admin-field-label">
-              رقم الطاولة (اختياري)
-              <input
-                className="field"
-                value={qrTable}
-                onChange={(e) => QRT(e.target.value)}
-                placeholder="مثلاً 1 أو A-05"
-              />
-            </label>
-            <button className="primary" onClick={makeQR}>
+            <h2>رمز QR الموحّد للمتجر</h2><p className="admin-muted">استخدم نفس الرمز لكل الطاولات. يحدد العميل رقم الطاولة عند الطلب.</p><input className="field" readOnly value={typeof window !== "undefined"?getStoreMenuUrl():""}/><button className="primary" onClick={makeQR}>
               إنشاء رمز QR
             </button>
             {qr && (
               <div style={{ marginTop: 20, textAlign: "center" }}>
-                <img
-                  src={qr}
-                  alt="QR code"
-                  style={{ width: 260, maxWidth: "100%" }}
-                />
-                <br />
+                <PrintCard qr={qr} url={getStoreMenuUrl()} store={settings}/>
                 <a
                   className="primary"
                   style={{ display: "inline-block", marginTop: 12 }}
                   href={qr}
-                  download={
-                    (qrTable.trim() ? "table-" + qrTable.trim() : "menu") +
-                    "-qr.png"
-                  }
+                  download="menu-qr.png"
                 >
                   تحميل PNG
                 </a>
@@ -2421,37 +2375,12 @@ export default function Admin({
                       "data:image/svg+xml;charset=utf-8," +
                       encodeURIComponent(qrSvg)
                     }
-                    download={
-                      (qrTable.trim() ? "table-" + qrTable.trim() : "menu") +
-                      "-qr.svg"
-                    }
+                    download="menu-qr.svg"
                   >
                     تحميل SVG
                   </a>
                 )}
-                <button
-                  className="cat"
-                  onClick={() => {
-                    const w = window.open("", "_blank");
-                    if (!w) return;
-                    w.document.write(
-                      '<html dir="rtl"><head><meta charset="utf-8"><title>QR ' +
-                        (qrTable || "Menu") +
-                        "</title><style>body{font-family:Arial;text-align:center;padding:30px}img{width:300px}</style></head><body><h2>" +
-                        (settings.restaurantName || tenantName) +
-                        "</h2><p>" +
-                        (qrTable.trim()
-                          ? "طاولة " + qrTable.trim()
-                          : "المنيو الرئيسية") +
-                        '</p><img src="' +
-                        qr +
-                        '"><script>window.onload=()=>window.print()</script></body></html>',
-                    );
-                    w.document.close();
-                  }}
-                >
-                  طباعة / حفظ PDF
-                </button>
+
               </div>
             )}
           </section>

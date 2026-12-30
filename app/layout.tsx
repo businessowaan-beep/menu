@@ -3,6 +3,7 @@ import "./globals.css";
 import "./menustore-modern.css";
 import "./menustore-transition.css";
 import "./superadmin-premium.css";
+import "./storefront.css";
 
 export const viewport = {
   width: "device-width",
