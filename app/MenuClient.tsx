@@ -651,6 +651,15 @@ export default function Home({
       setBusy(false);
     }
   }
+  // A storefront refresh starts at the menu header, not at a stale browser scroll position.
+  useEffect(() => {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    const reset = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    window.addEventListener("pageshow", reset, { once: true });
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
   return (
     <div
       data-reference-store={tenantSlug === "kaak-beid" ? "kaak-beid" : undefined}
