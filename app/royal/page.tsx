@@ -140,7 +140,7 @@ export default async function Page() {
             process.env.WHATSAPP_PHONE ||
             "962781776889",
           contactPhone: settings?.contactPhone || "0781475902",
-          bannerSlides:settings?.bannerSlides||[],bannerIntervalSeconds:Math.max(2,Math.min(60,Math.round(Number(settings?.bannerIntervalSeconds)||5))),bannerUrl:settings?.bannerUrl || defaultBanner,
+          bannerSlides:settings?.bannerSlides||[],bannerDesktopUrl:settings?.bannerDesktopUrl||settings?.bannerUrl||defaultBanner,bannerDesktopSlides:settings?.bannerDesktopSlides||settings?.bannerSlides||[],bannerMobileUrl:settings?.bannerMobileUrl||"",bannerMobileSlides:settings?.bannerMobileSlides||[],bannerIntervalSeconds:Math.max(2,Math.min(60,Math.round(Number(settings?.bannerIntervalSeconds)||5))),bannerUrl:settings?.bannerUrl || defaultBanner,
           bannerDesktopPosition: settings?.bannerDesktopPosition || "50% 45%",
           bannerMobilePosition: settings?.bannerMobilePosition || "62% 50%",
           restaurantName: settings?.restaurantName || "رويال",
