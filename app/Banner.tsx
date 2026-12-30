@@ -1,37 +1,38 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Pause, Play } from "lucide-react";
 
 export function Banner({
   images,
   name,
   children,
+  intervalSeconds = 5,
 }: {
   images: string[];
   name: string;
   children: ReactNode;
+  intervalSeconds?: number;
 }) {
   const [index, select] = useState(0);
-  const [paused, pause] = useState(false);
   const [broken, fail] = useState<string[]>([]);
   const start = useRef<[number, number] | null>(null);
   const urls = images.filter((src) => src && !broken.includes(src));
   const n = urls.length;
   const active = index % n || 0;
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) pause(true);
-  }, []);
-  useEffect(() => {
-    if (n < 2 || paused) return;
+    if (n < 2) return;
+    const seconds = Number.isFinite(intervalSeconds)
+      ? Math.max(2, Math.min(60, Math.round(intervalSeconds)))
+      : 5;
     const timer = setInterval(() => {
       if (!document.hidden) select((i) => (i + 1) % n);
-    }, 5000);
+    }, seconds * 1000);
     return () => clearInterval(timer);
-  }, [n, paused, index]);
+  }, [n, intervalSeconds]);
   return (
     <section
       className="signature-hero"
       aria-label="واجهة المتجر"
+      data-slide-interval={Math.max(2, Math.min(60, Math.round(intervalSeconds || 5)))}
       onTouchStart={(e) => {
         const t = e.touches[0];
         start.current = [t.clientX, t.clientY];
@@ -58,13 +59,7 @@ export function Banner({
       {children}
       {n > 1 && (
         <div className="slide-controls">
-          <button
-            aria-label={paused ? "تشغيل الشرائح" : "إيقاف الشرائح"}
-            onClick={() => pause(!paused)}
-          >
-            {paused ? <Play size={14} /> : <Pause size={14} />}
-          </button>
-          <div>
+          <div role="group" aria-label="التنقل بين صور البانر">
             {urls.map((_, i) => (
               <button
                 key={i}
