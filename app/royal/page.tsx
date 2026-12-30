@@ -1,3 +1,4 @@
+import { storeRatings } from "@/lib/storeRatings";
 import {getActiveTenant} from "@/lib/tenant"
 import {notFound} from "next/navigation"
 import { enabled } from "@/lib/access";
@@ -116,6 +117,7 @@ export default async function Page() {
       <MenuClient
         initialData={{
           categoryImages:Object.fromEntries(categories.filter(c=>c.active!==false&&c.imageUrl).map(c=>[c.name,c.imageUrl])),promotions: await enabled("royal", "promotions"),
+          ratings: await storeRatings(db, "royal"),
           storefrontStyle:
             settings?.storefrontLayoutVersion === 2
               ? settings?.storefrontStyle || "mobile"

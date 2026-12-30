@@ -45,7 +45,8 @@ module.exports = async ({
           {
             $set: {
               restaurantName: "كعك وبيض تيمور",
-              bannerUrl: pic,
+              bannerUrl: pic, bannerDesktopUrl:pic, bannerDesktopSlides:[],bannerMobileUrl:pic,bannerMobileSlides:[], bannerSlides:[],
+              showBottomNav:true,
               logoUrl: pic,
               introTitle: "كعك وبيض",
               introDescription: "صباحك أطيب مع كعكنا الطازج",
@@ -96,6 +97,7 @@ module.exports = async ({
             },
           },
         );
+      await db.collection("products").updateOne({tenantId:"alpha",category:"الكعك"},{$set:{groups:[],description:"معجنات مخبوزة طازجة"}});
       await page.goto(base + "/alpha");
       for (const width of [320, 390, 768, 1366]) {
         await page.setViewportSize({ width, height: 800 });
@@ -113,24 +115,38 @@ module.exports = async ({
         );
         await page.waitForTimeout(500);
         await page.screenshot({ path: "test-results/store" + width + ".png" });
-        await page.locator(".food-card h3").first().click();
-        await page.waitForTimeout(400);
-        await page.screenshot({ path: "test-results/detail" + width + ".png" });
         if (width <= 760) {
           const tabs = page.locator(".menu-tabs > * > span:last-child");
-          assert.deepEqual(await tabs.allInnerTexts(), ["الرئيسية","التصنيفات","السلة","الموقع"]);
+          assert.deepEqual(await tabs.allInnerTexts(), ["الرئيسية","الأقسام","السلة","الموقع","المزيد"]);
           const positions = await tabs.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().left));
-          assert.ok(positions.every((x,i) => !i || x > positions[i-1]));
-          const bounds = await page.locator(".product-detail-sheet").boundingBox();
-          assert.equal(bounds.width, width);
-          assert.equal(bounds.height, 800);
+          assert.ok(positions.every((x,i) => !i || x < positions[i-1]));
           assert.ok(await page.locator(".menu-tabs a").first().evaluate(el => {
             const r = el.getBoundingClientRect();
             return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)) &&
               getComputedStyle(el).color !== getComputedStyle(el.parentElement).backgroundColor;
           }));
         }
+        await page.locator(".food-card h3").first().click();
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: "test-results/detail" + width + ".png" });
+        if(width<=760){
+          assert.equal(await page.locator(".menu-tabs").count(),0);
+          const bounds = await page.locator(".product-detail-sheet").boundingBox();
+          assert.equal(bounds.width, width);
+          assert.equal(bounds.height, 800);
+        }
         await page.locator(".product-detail-close").click();
+        if(width===390){
+          await page.locator(".food-card h3").filter({hasText:"بالفلافل الكعك"}).first().click();
+          await page.waitForTimeout(350);
+          await page.screenshot({path:"test-results/plain390.png"});
+          await page.locator(".product-detail-close").click();
+          await page.locator(".food-card").first().scrollIntoViewIfNeeded();
+          await page.screenshot({path:"test-results/cards390.png"});
+          await page.reload();
+          await page.waitForTimeout(550);
+          assert.equal(await page.evaluate(()=>window.scrollY),0);
+        }
       }
 
       assert.equal(await page.locator(".slide-controls").count(), 0);
@@ -168,7 +184,7 @@ module.exports = async ({
       );
       assert.equal(await page.locator(".signature-hero picture source").getAttribute("srcset"), pic + "?mobile");
       console.log("single banner and carousel passed");
-      await page.locator(".food-card .item-heart").first().click();
+      await page.locator(".food-card .save-item").first().click();
       await page.locator(".food-card h3").first().click();
       await page
         .locator(".product-detail-content input[type=checkbox]")
@@ -183,7 +199,7 @@ module.exports = async ({
       assert.equal(await page.locator(".nav-cart-icon i").innerText(), "2");
       assert.equal(
         await page
-          .locator(".food-card .item-heart")
+          .locator(".food-card .save-item")
           .first()
           .getAttribute("aria-pressed"),
         "true",
@@ -193,9 +209,14 @@ module.exports = async ({
       assert.equal(await page.locator(".nav-cart-icon i").count(), 0);
       await page.goto(base + "/alpha");
       await page.locator(".nav-cart-icon i").waitFor();
+      await page.setViewportSize({width:390,height:830});
       await page.locator(".nav-cart-icon").click();
-      assert.equal(await page.locator("#cart-coupon-code").count(), 1);
-      assert.equal(await page.locator("#cart-coupon-code").isDisabled(), true);
+      await page.locator(".cart-line").waitFor();
+      await page.waitForTimeout(400);
+      await page.screenshot({path:"test-results/cart390.png"});
+      assert.equal(await page.locator(".cart-scroll-content").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
+      assert.match(await page.locator(".bill-total").innerText(),/3.50/);
+      assert.equal(await page.locator("#cart-coupon-code").count(), 0);
       const item = await page.locator(".cart-line").innerText();
       assert.match(item, /جبنة/);
       assert.match(item, /بدون ملح/);
@@ -207,6 +228,7 @@ module.exports = async ({
       await page.getByPlaceholder("اكتب اسمك").fill("QA Test");
       assert.equal(await page.locator("#checkout-customer-name").getAttribute("aria-invalid"), "false");
       await page.getByPlaceholder("07XXXXXXXX").fill("0790000000");
+      await page.locator(".checkout-choice-group select").first().selectOption("delivery");
       const addr = page.getByPlaceholder(/المنطقة، الشارع/);
       if (await addr.count()) await addr.fill("Amman test address");
       await page.getByRole("button", { name: /تأكيد الطلب/ }).click();

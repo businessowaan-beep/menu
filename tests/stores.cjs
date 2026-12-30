@@ -231,6 +231,8 @@ test("isolated stores on production build", async (t) => {
         start: new Date(Date.now() - 60000),
         end: new Date(Date.now() + 600000),
       });
+      const preview = await call("orders",{tenantSlug:"beta",items:order("beta").items,preview:true,coupon:"first"},"beta");
+      assert.deepEqual(preview,{subtotal:3.6,discount:0.36,total:3.24});
       const discounted = await call(
         "orders",
         { ...order("beta"), requestId: randomUUID(), coupon: "FIRST" },

@@ -2644,7 +2644,7 @@ const {tools,printOrder}=operations;
   return (
     <>
 {tools.features.kds && tools.config.kds && <Operations slug={slug} status={status} print={printOrder}/>}
-      <div className="admin-table-wrap">
+      <div className="admin-table-wrap compact-orders">
         <table className="admin-table">
           <thead>
             <tr>

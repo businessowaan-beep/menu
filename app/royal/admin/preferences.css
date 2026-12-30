@@ -80,3 +80,33 @@
  .store-preferences :is(label,p,h2,h3){overflow-wrap:anywhere}
  .store-preferences .preference-panel[hidden]{display:none!important}
 }
+
+@media(max-width:760px){
+ .admin-dashboard-page .store-preferences,
+ .store-preferences :is(.preference-panel,.preference-select,.admin-order-settings,.admin-field-label,.preference-select select){
+   min-width:0!important; width:100%!important;max-width:100%!important;box-sizing:border-box;white-space:normal!important;overflow-wrap:anywhere;
+ }
+ .store-preferences :is(.preference-select,.admin-order-settings){grid-template-columns:minmax(0,1fr)!important}
+ .store-preferences .admin-order-settings label:has(input[type=checkbox]){
+   display:flex!important;align-items:center;gap:9px;line-height:1.55;min-height:44px;margin:0!important;font-size:14px!important
+ }
+ .store-preferences .admin-order-settings input[type=checkbox]{width:19px!important;height:19px!important;flex:0 0 19px;margin:0}
+ .store-preferences :is(select,textarea,input:not([type=checkbox])){font-size:16px!important;min-width:0!important;max-width:100%!important}
+ .admin-dashboard-page .compact-orders.admin-table-wrap{
+   display:block!important;overflow-x:auto!important;min-width:0!important;max-width:100%!important;width:100%!important;contain:inline-size
+ }
+ .compact-orders.admin-table-wrap .admin-table{display:table!important;width:max-content!important; border-spacing:0!important}
+ .compact-orders.admin-table-wrap .admin-table thead{display:table-header-group!important}
+ .compact-orders.admin-table-wrap .admin-table tbody{display:table-row-group!important}
+ .compact-orders.admin-table-wrap .admin-table tr{display:table-row!important}
+ .compact-orders.admin-table-wrap .admin-table :is(td,th){
+   display:table-cell!important;width:auto!important;vertical-align:middle!important;padding:8px 10px!important;font-size:13px!important;
+   line-height:1.5!important;white-space:nowrap!important;text-align:right!important;border-bottom:1px solid #9993!important
+ }
+ .compact-orders.admin-table-wrap .admin-table td:before{display:none!important}
+ .compact-orders.admin-table-wrap .admin-table td:nth-child(3){width:260px!important;max-width:260px!important;white-space:normal!important;overflow-wrap:anywhere}
+ .compact-orders.admin-table-wrap .admin-table td:nth-child(3)>div:first-child{max-height:60px;overflow:auto}
+ .compact-orders.admin-table-wrap .admin-table td:nth-child(7)>div{flex-wrap:nowrap!important}
+ .compact-orders.admin-table-wrap .admin-table :is(button,select){min-height:39px!important;width:auto!important;padding:6px 9px!important}
+ .compact-orders.admin-table-wrap .admin-table select{font-size:16px!important}
+}
