@@ -745,3 +745,16 @@
     border-radius:24px!important;
   }
 }
+
+
+/* Respect separate crop positions for desktop and phone banner artwork. */
+@media(min-width:761px){
+  .app-page.storefront-v2 .signature-hero-image{
+    object-position:var(--banner-desktop-position,50% 45%)!important;
+  }
+}
+@media(max-width:760px){
+  .app-page.storefront-v2 .signature-hero-image{
+    object-position:var(--banner-mobile-position,62% 50%)!important;
+  }
+}
