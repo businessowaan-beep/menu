@@ -59,14 +59,14 @@ export function Banner({
           select((active + (dx < 0 ? 1 : -1) + count) % count);
       }}
     >
-      {desktopSrc && (
+      {(desktopSrc || mobileSrc) && (
         <picture>
           {mobileSrc && mobileSrc !== desktopSrc && (
             <source media="(max-width: 760px)" srcSet={mobileSrc} />
           )}
           <img
             key={desktopSrc + "|" + mobileSrc}
-            src={desktopSrc}
+            src={desktopSrc || mobileSrc}
             alt={name}
             className="signature-hero-image"
             onError={() => {
