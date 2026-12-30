@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import {
   Search,
   Plus,
@@ -652,12 +652,21 @@ export default function Home({
     }
   }
   // A storefront refresh starts at the menu header, not at a stale browser scroll position.
-  useEffect(() => {
-    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    const reset = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    window.addEventListener("pageshow", reset, { once: true });
-    return () => window.removeEventListener("pageshow", reset);
+  useLayoutEffect(() => {
+    const previous = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    const reset = () => {
+      if (!location.hash.startsWith("#item-")) window.scrollTo(0, 0);
+    };
+    reset();
+    const frame = requestAnimationFrame(() => requestAnimationFrame(reset));
+    const onShow = (event: PageTransitionEvent) => { if (event.persisted) reset(); };
+    window.addEventListener("pageshow", onShow);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pageshow", onShow);
+      history.scrollRestoration = previous;
+    };
   }, []);
 
   return (
