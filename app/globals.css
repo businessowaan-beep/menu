@@ -1188,3 +1188,22 @@ html,body{max-width:100%;overflow-x:hidden}
 .app-page.mobile-store .product-detail-content{position:relative;margin-top:-20px;border-radius:24px 24px 0 0;background:var(--store-card-bg);padding:20px!important}
 .app-page.mobile-store .product-detail-content .add-button{width:100%!important;min-height:48px;border-radius:21px!important}
 }
+
+
+/* Keep the footer brand centered above the footer details on narrow screens. */
+@media (max-width: 760px) {
+  .menu-footer > .menu-footer-brand {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .menu-footer > .menu-footer-brand > .menu-footer-copy {
+    width: 100%;
+    min-width: 0;
+    flex: 0 0 auto;
+    text-align: center;
+    align-items: center;
+  }
+}
