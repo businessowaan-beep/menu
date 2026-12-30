@@ -380,11 +380,11 @@ export default function Home({
         );
     };
   }, [selectedProduct]);
-  function favorite(p: Product) {
+  function favorite(p: Product, detail = false) {
     const active = likes.includes(p._id);
     return (
       <button
-        className="item-heart"
+        className={detail ? "detail-favorite-action" : "item-heart"}
         aria-pressed={active}
         aria-label={"مفضلة · " + p.name}
         onClick={(e) => {
@@ -1103,10 +1103,6 @@ export default function Home({
               <span>الموقع</span>
             </a>
           )}
-          <button onClick={() => setInfoOpen(true)} aria-label="المزيد من معلومات المتجر">
-            <Info size={19} strokeWidth={1.8} />
-            <span>المزيد</span>
-          </button>
         </nav>
       )}
       {infoOpen && (
@@ -1178,7 +1174,7 @@ export default function Home({
               >
                 <Share2 size={20} />
               </button>
-              {favorite(selectedProduct)}
+              {favorite(selectedProduct, true)}
               <span role="status">{shareMsg}</span>
             </div>
             <div className="product-detail-photo">
