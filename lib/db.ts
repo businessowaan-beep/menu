@@ -16,6 +16,8 @@ export async function getDb(){
   db.collection("platform_domains").createIndex({domain:1,status:1,verified:1}),
   db.collection("products").createIndex({tenantId:1,active:1,sortOrder:1,createdAt:-1}),
   db.collection("orders").createIndex({tenantId:1,createdAt:-1,_id:-1}),
+  db.collection("orders").createIndex({status:1,createdAt:-1}),
+  db.collection("products").createIndex({active:1}),
   db.collection("offers").createIndex({tenantId:1,code:1},{unique:true,partialFilterExpression:{code:{$gt:""}}}),
   db.collection("orders").createIndex({trackingToken:1},{unique:true,sparse:true}),
   db.collection("orders").createIndex({orderNumber:1},{unique:true}),
