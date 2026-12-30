@@ -467,7 +467,7 @@ export default function Home({
       const dx = end.left + end.width / 2 - x, dy = end.top + end.height / 2 - y;
       const dot = document.createElement("div");
       dot.setAttribute("aria-hidden","true");
-      dot.style.cssText = "position:fixed;pointer-events:none;z-index:9999;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#fff;color:#801628;border:2px solid white;box-shadow:0 4px 12px #0003;font: bold 26px/40px sans-serif;text-align:center";
+      dot.style.cssText = "position:fixed;pointer-events:none;z-index:9999;width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--store-card-bg,#fff);color:var(--store-primary,#a67c45);border:2px solid white;box-shadow:0 4px 12px #0003;font:bold 26px/40px sans-serif;text-align:center";
       dot.style.left = x-22+"px";
       dot.style.top = y-22+"px";
       if(product.imageUrl){
@@ -1103,6 +1103,10 @@ export default function Home({
               <span>الموقع</span>
             </a>
           )}
+          <button onClick={() => setInfoOpen(true)} aria-label="المزيد من معلومات المتجر">
+            <Info size={19} strokeWidth={1.8} />
+            <span>المزيد</span>
+          </button>
         </nav>
       )}
       {infoOpen && (
@@ -1263,7 +1267,7 @@ export default function Home({
       )}
       {cartOpen && (
         <div className="cart-overlay" onClick={() => setCartOpen(false)}>
-          <section className="cart-sheet" onClick={(e) => e.stopPropagation()}>
+          <section className={"cart-sheet " + (cart.length ? "" : "cart-empty-state")} onClick={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
             <div className="sheet-title">
               <div>
@@ -1277,8 +1281,17 @@ export default function Home({
                 <X />
               </button>
             </div>
+            {fulfillmentType === "delivery" && (
+              <div className="cart-address-card">
+                <div className="cart-address-heading">
+                  <MapPin size={20} />
+                  <span><b>عنوان التوصيل بالتفصيل</b><small>المنطقة، الشارع، اسم البناية</small></span>
+                </div>
+                <input value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} placeholder="المنطقة، الشارع، اسم البناية" aria-label="عنوان التوصيل بالتفصيل" />
+              </div>
+            )}
             <div className="cart-lines">
-              {cart.map((x) => (
+              {cart.length ? cart.map((x) => (
                 <div className="cart-line" key={x.key}>
                   <div className="cart-line-photo">
                     {x.product.imageUrl ? <img src={x.product.imageUrl} alt={x.product.name} /> : <Utensils size={20} />}
@@ -1298,12 +1311,22 @@ export default function Home({
                       <Minus size={15} />
                     </button>
                     <b>{x.qty}</b>
-                    <button onClick={() => change(x.key, 1)}>
+                    <button onClick={() => change(x.key, 1)} aria-label={"زيادة كمية " + x.product.name}>
                       <Plus size={15} />
                     </button>
                   </div>
+                  <button className="cart-line-remove" aria-label={"حذف " + x.product.name} onClick={() => change(x.key, -x.qty)}>
+                    <Trash2 size={16} />
+                  </button>
                 </div>
-              ))}
+              )) : (
+                <div className="cart-empty-note">
+                  <ShoppingBag size={34} />
+                  <h3>سلتك فارغة حالياً</h3>
+                  <p>تصفّح الأصناف وأضف ما تشتهيه إلى طلبك.</p>
+                  <button onClick={() => setCartOpen(false)}>تصفح المنتجات</button>
+                </div>
+              )}
             </div>
             {initialData?.promotions && (
               <input
@@ -1376,17 +1399,7 @@ export default function Home({
                         : "داخل المطعم"}
                   </div>
                 )}
-                {fulfillmentType === "delivery" ? (
-                  <label>
-                    عنوان التوصيل بالتفصيل
-                    <input
-                      value={deliveryAddress}
-                      onChange={(e) => setDeliveryAddress(e.target.value)}
-                      placeholder="المنطقة، الشارع، اسم البناية"
-                      required
-                    />
-                  </label>
-                ) : fulfillmentType === "dinein" ? (
+                {fulfillmentType === "delivery" ? null : fulfillmentType === "dinein" ? (
                   <label>
                     رقم الطاولة
                     <input
@@ -1483,6 +1496,7 @@ export default function Home({
             <button
               className="checkout-button"
               disabled={
+                !cart.length ||
                 busy ||
                 initialData.orderingPaused ||
                 !name.trim() ||
