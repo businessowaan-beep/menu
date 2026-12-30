@@ -660,7 +660,13 @@ export default function Home({
   useLayoutEffect(() => {
     history.scrollRestoration = "manual";
     const reset = () => {
-      if (!location.hash.startsWith("#item-")) window.scrollTo({top:0,left:0,behavior:"instant" as ScrollBehavior});
+      if (location.hash.startsWith("#item-")) return;
+      // Navigation anchors are actions, not persistent deep links. Remove stale
+      // anchors before resetting so the browser cannot jump back to them.
+      if (location.hash === "#store-top" || location.hash === "#store-categories" || location.hash === "#store-search") {
+        history.replaceState(history.state, "", location.pathname + location.search);
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
     };
     reset();
     let second = 0;
