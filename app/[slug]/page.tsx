@@ -5,16 +5,16 @@ import { getDb } from "@/lib/db";
 import { getActiveTenant } from "@/lib/tenant";
 export const dynamic = "force-dynamic";
 const fallback = {
-  headerBackground: "#171613",
-  headerText: "#ffffff",
-  bottomNavBackground: "#171613",
-  primaryColor: "#a67c45",
-  accentColor: "#e9bd58",
-  pageBackground: "#f7f5f0",
+  headerBackground: "#ffffff",
+  headerText: "#202938",
+  bottomNavBackground: "#ffffff",
+  primaryColor: "#2563eb",
+  accentColor: "#f59e0b",
+  pageBackground: "#f5f7fb",
   cardBackground: "#ffffff",
-  textColor: "#29251d",
-  buttonBackground: "#171613",
-  buttonText: "#f3d48e",
+  textColor: "#202938",
+  buttonBackground: "#2563eb",
+  buttonText: "#ffffff",
 };
 export default async function StorePage({
   params,
