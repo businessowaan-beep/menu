@@ -39,7 +39,7 @@ export function BannerEditor({
     <fieldset disabled={busy} style={{ minWidth: 0, border: 0, padding: 0 }}>
       <legend>صور البانر</legend>
       <p className="admin-muted">
-        الصورة الواحدة ثابتة. عند إضافة أكثر من صورة تتبدّل كل ٥ ثوانٍ. احفظ
+        عند إضافة أكثر من صورة، تتبدّل تلقائياً حسب المدة التي تحددها أدناه. احفظ
         الإعدادات بعد التعديل.
       </p>
       {images.map((url, i) => (
