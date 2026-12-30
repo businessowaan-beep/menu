@@ -1,3 +1,6 @@
+import {overrides} from "@/lib/features";
+import {isPlatformHost} from "@/lib/hosts";
+const accepted={status:{$in:["confirmed","preparing","ready","out_for_delivery","completed"]}};
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { isSuperAdmin } from "@/lib/platform-auth";
@@ -21,8 +24,8 @@ export async function GET() {
       db.collection("platform_announcements").find({}).sort({ createdAt: -1 }).limit(50).toArray(),
       db.collection("platform_tickets").find({}).sort({ createdAt: -1 }).limit(100).toArray(),
       db.collection("orders").countDocuments({}),
-      db.collection("orders").aggregate([{ $group: { _id: null, amount: { $sum: { $convert: { input: "$total", to: "double", onError: 0, onNull: 0 } } } } }]).toArray(),
-      db.collection("orders").aggregate([{ $match: { createdAt: { $gte: new Date(now.getTime() - 30 * 86400000) } } }, { $group: { _id: null, amount: { $sum: { $convert: { input: "$total", to: "double", onError: 0, onNull: 0 } } }, count: { $sum: 1 } } }]).toArray(),
+      db.collection("orders").aggregate([{ $match: accepted },{ $group: { _id: null, amount: { $sum: { $convert: { input: "$total", to: "double", onError: 0, onNull: 0 } } } } }]).toArray(),
+      db.collection("orders").aggregate([{ $match: { ...accepted,createdAt: { $gte: new Date(now.getTime() - 30 * 86400000) } } }, { $group: { _id: null, amount: { $sum: { $convert: { input: "$total", to: "double", onError: 0, onNull: 0 } } }, count: { $sum: 1 } } }]).toArray(),
       db.collection("products").countDocuments({ active: { $ne: false } }),
       db.collection("tenants").find({ "subscription.endsAt": { $lte: soon, $gte: now.toISOString() } }).project({ _id: 1, name: 1, slug: 1, subscription: 1 }).toArray()
     ]);
@@ -75,7 +78,7 @@ export async function POST(req: NextRequest) {
           languages: Math.max(1, Math.min(20, Number(limits.languages) || 1)),
           users: Math.max(1, Math.min(1000, Number(limits.users) || 1))
         },
-        features: {
+        features: {...overrides(body.features),
           onlineOrders: !!body.features?.onlineOrders,
           qr: !!body.features?.qr,
           reports: !!body.features?.reports,
@@ -96,6 +99,7 @@ delete (planFields as any)._id;
     if (body.action === "saveDomain") {
       const slug = clean(body.slug, 48).toLowerCase();
       const domain = clean(body.domain, 253).toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "").replace(/^www\./, "");
+      if(isPlatformHost(domain))return NextResponse.json({error:"نطاق محجوز"},{status:400});
       if (!slugPattern.test(slug) || !domainPattern.test(domain)) return NextResponse.json({ error: "أدخل رابط متجر صحيحاً ودوميناً صحيحاً بدون https أو مسارات." }, { status: 400 });
       const tenant = await db.collection("tenants").findOne({ _id: slug } as any);
       if (!tenant) return NextResponse.json({ error: "المتجر المحدد غير موجود." }, { status: 404 });

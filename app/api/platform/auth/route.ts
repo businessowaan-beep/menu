@@ -1,3 +1,4 @@
+import {limited} from "@/lib/throttle";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { hashPassword, platformCookie, PLATFORM_COOKIE } from "@/lib/platform-auth";
@@ -13,7 +14,7 @@ function equal(a: string, b: string) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    if(await limited(req,"platform",20))return NextResponse.json({error:"حاول بعد دقيقة"},{status:429});const body = await req.json();
     const username = String(body.username || "").trim();
     const password = String(body.password || "");
     const expectedUsername = String(process.env.SUPER_ADMIN_USERNAME || "").trim();
