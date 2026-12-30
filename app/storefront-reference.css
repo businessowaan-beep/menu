@@ -518,3 +518,41 @@
     object-fit:cover!important;
   }
 }
+
+
+/* Shared desktop/tablet cart structure: scroll the order body, never the close or submit controls. */
+.app-page.storefront-v2 .cart-scroll-content{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+.app-page.storefront-v2 .cart-actions-footer{
+  display:flex!important;
+  flex:0 0 auto!important;
+  flex-direction:column!important;
+  gap:6px!important;
+  padding:10px 16px!important;
+  border-top:1px solid var(--sf-border)!important;
+  background:var(--sf-card)!important;
+  opacity:1!important;
+}
+.app-page.storefront-v2 .cart-actions-footer>.checkout-button{
+  position:relative!important;
+  inset:auto!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  margin:0!important;
+  background:var(--sf-button)!important;
+  color:var(--sf-button-text)!important;
+  opacity:1!important;
+  box-shadow:none!important;
+}
+.app-page.storefront-v2 .cart-actions-footer>.secure-note{
+  margin:2px 0 0!important;
+  padding:0 4px!important;
+  color:var(--sf-text)!important;
+  opacity:.7!important;
+}
