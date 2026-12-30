@@ -1486,6 +1486,7 @@ export default function Home({
                 </div>
               )}
             </div>
+            {cart.length > 0 && <>
             <div className="checkout-fields">
               <label>
                 الاسم
@@ -1665,8 +1666,9 @@ export default function Home({
                 {pushMessage}
               </p>
             )}
+            </>}
             </div>
-            <div className="cart-actions-footer">
+            {cart.length > 0 && <div className="cart-actions-footer">
             {message && <p id="checkout-details-error" className="error-message" role="alert" aria-live="assertive">{message}</p>}
             {cart.length>0 && (
             <div className="bill" aria-live="polite">
@@ -1694,7 +1696,7 @@ export default function Home({
                 ? "سيتم إنشاء رقم طلب وإرسال تفاصيله إلى المطعم عبر واتساب."
                 : "سيتم تسجيل طلبك وإظهاره للمطعم مباشرة في لوحة الطلبات."}
             </p>
-            </div>
+            </div>}
           </section>
         </div>
       )}
