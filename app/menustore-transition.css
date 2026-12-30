@@ -35,7 +35,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .cart-dock-icon{background:var(--store-accent,#f0c75e)!important;color:var(--store-button-bg,#20263b)!important}
 .cart-dock>strong{color:var(--store-button-text,#fff)!important}
 .cart-sheet,.product-detail-sheet,.success-card{border:1px solid #edf0f6;box-shadow:0 20px 60px rgba(17,31,62,.18)}
-.checkout-button{background:var(--store-primary,#315ee8)!important;border-radius:14px!important;color:white!important}
 .product-detail-category{border-radius:99px;padding:6px 12px}
 .menu-footer{border-color:#e8edf5}
 .menu-social-icons .social-link{border-radius:12px}

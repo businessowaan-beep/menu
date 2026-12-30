@@ -221,15 +221,6 @@
 .app-page.storefront-v2 .sheet-title .eyebrow { font-size: 10px; opacity: .7; }
 .app-page.storefront-v2 .icon-button { width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 12px; background: color-mix(in srgb,var(--sf-primary) 9%,transparent); color: inherit; }
 .app-page.storefront-v2 .cart-lines { flex: 1 1 auto; min-height: 60px; overflow-y: auto; overscroll-behavior: contain; padding: 10px 16px; }
-.app-page.storefront-v2 .cart-line { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 10px; border: 1px solid var(--sf-border); border-radius: 15px; background: var(--sf-card); }
-.app-page.storefront-v2 .cart-line-photo { width: 62px; height: 62px; flex: 0 0 62px; overflow: hidden; display: grid; place-items: center; border-radius: 12px; background: var(--sf-bg); }
-.app-page.storefront-v2 .cart-line-photo img { width: 100%; height: 100%; object-fit: cover; }
-.app-page.storefront-v2 .cart-line-copy { flex: 1; min-width: 0; display: grid; gap: 3px; }
-.app-page.storefront-v2 .cart-line-copy b { font-size: 13px; }
-.app-page.storefront-v2 .cart-line-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; opacity: .62; }
-.app-page.storefront-v2 .cart-line-copy span { color: var(--sf-primary); font-size: 12px; font-weight: 900; }
-.app-page.storefront-v2 .cart-line .quantity-control { gap: 5px; padding: 3px; }
-.app-page.storefront-v2 .cart-line .quantity-control button { width: 27px; height: 27px; }
 .app-page.storefront-v2 .cart-total { margin: 8px 16px; padding: 13px 15px; display: flex; align-items: center; justify-content: space-between; border-radius: 14px; background: color-mix(in srgb,var(--sf-primary) 9%,var(--sf-card)); }
 .app-page.storefront-v2 .cart-total strong { color: var(--sf-primary); font-size: 22px; font-weight: 950; }
 .app-page.storefront-v2 .checkout-fields { display: grid; gap: 12px; padding: 8px 16px 14px; overflow-y: auto; }
@@ -247,7 +238,6 @@
 .app-page.storefront-v2 .checkout-choice-group { display: grid; gap: 8px; }
 .app-page.storefront-v2 .checkout-choice-group > b { font-size: 12px; }
 .app-page.storefront-v2 .checkout-choice-static,.app-page.storefront-v2 .checkout-info-note,.app-page.storefront-v2 .checkout-cliq-card { padding: 12px; border: 1px solid var(--sf-border); border-radius: 12px; background: var(--sf-card); font-size: 12px; }
-.app-page.storefront-v2 .checkout-button { flex: 0 0 auto; min-height: 52px; margin: 0 16px 10px; padding: 0 18px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 14px; background: var(--sf-button); color: var(--sf-button-text); font-size: 15px; font-weight: 950; }
 .app-page.storefront-v2 .secure-note { padding: 0 16px 10px; margin: 0; font-size: 10px; opacity: .68; text-align: center; }
 .app-page.storefront-v2 .error-message { margin: 8px 16px; color: #b42318; font-size: 12px; }
 .app-page.storefront-v2 .success-card { width: min(420px,100%); padding: 28px; border-radius: 24px; background: var(--sf-card); text-align: center; color: var(--sf-text); }

@@ -99,7 +99,7 @@ module.exports = async ({
         );
       await db.collection("products").updateOne({tenantId:"alpha",category:"الكعك"},{$set:{groups:[],description:"معجنات مخبوزة طازجة"}});
       await page.goto(base + "/alpha");
-      for (const width of [320, 390, 768, 1366]) {
+      for (const width of [320, 360, 375, 390, 430, 768, 1366]) {
         await page.setViewportSize({ width, height: 800 });
         await page.locator(".food-card").first().waitFor();
         assert.equal(
@@ -208,7 +208,22 @@ module.exports = async ({
       await page.locator(".cart-line").waitFor();
       await page.waitForTimeout(400);
       assert.equal(await page.locator("html.menu-cart-open").count(), 1);
-      await page.screenshot({path:"test-results/cart390.png"});
+      for (const width of [320,360,375,430,390]) {
+        await page.setViewportSize({width,height:830});
+        const metrics = await page.locator(".checkout-button").evaluate(el=>{
+          const s=getComputedStyle(el), b=el.getBoundingClientRect();
+          const rect=sel=>document.querySelector(".cart-line "+sel).getBoundingClientRect();
+          const photo=rect(".cart-line-photo"), qty=rect(".quantity-control"), trash=rect(".cart-line-remove");
+          const sc=document.querySelector(".cart-scroll-content");
+          return {display:s.display,visibility:s.visibility,opacity:s.opacity,bg:s.backgroundColor,color:s.color,position:s.position,z:s.zIndex,pointer:s.pointerEvents,width:b.width,height:b.height,
+            clickable:el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)),
+            aligned:Math.abs(qty.y+qty.height/2-trash.y-trash.height/2)<3,
+            square:Math.abs(photo.width-photo.height)<2, fits:sc.scrollWidth<=sc.clientWidth};
+        });
+        console.log("cart",width,metrics);
+        await page.screenshot({path:"test-results/basket"+width+".png"});
+        assert.ok(metrics.clickable && metrics.aligned && metrics.square && metrics.fits, JSON.stringify(metrics));
+      }
       await page.locator(".nav-cart-icon").click();
       await page.locator(".cart-overlay").waitFor({state:"detached",timeout:3000});
       assert.equal(await page.locator("html.menu-cart-open").count(),0);

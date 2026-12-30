@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Search, MoreHorizontal, ChefHat, Bike, ShieldCheck, Star, Check,
   Plus,
@@ -546,6 +546,7 @@ export default function Home({
         .filter((x) => x.qty > 0),
     );
   }
+  const sending = useRef(false);
   async function checkout() {
     if (initialData.orderingPaused) {
       setMessage("المتجر متوقف مؤقتاً عن استقبال الطلبات.");
@@ -590,7 +591,8 @@ export default function Home({
       setMessage("طرق الدفع غير مفعّلة حالياً. يرجى التواصل مع المتجر.");
       return;
     }
-    if (busy) return;
+    if (sending.current || busy) return;
+    sending.current = true;
     setBusy(true);
     setMessage("");
     try {
@@ -711,6 +713,7 @@ export default function Home({
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "حدث خطأ");
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   }
@@ -767,6 +770,7 @@ export default function Home({
   return (
     <div
       data-reference-store="shared"
+      data-release={process.env.NEXT_PUBLIC_MENU_RELEASE}
       data-storefront-version="reference-v4"
       className="app-page storefront-v2 mobile-store reference-v4"
       style={
@@ -1673,7 +1677,7 @@ export default function Home({
             </div>
             )}
             <button
-              className="checkout-button"
+              className="checkout-button" type="button" aria-busy={busy}
               disabled={!cart.length || busy || initialData.orderingPaused}
               onClick={checkout}
             >

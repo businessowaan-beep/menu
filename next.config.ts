@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_MENU_RELEASE: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "local" },
   poweredByHeader: false,
   async headers() {
     return [
