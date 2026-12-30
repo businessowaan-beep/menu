@@ -1452,14 +1452,30 @@ export default function Home({
                 </div>
               )}
             </div>
-            {initialData?.promotions && (
+            <section className="cart-coupon-entry" aria-label="كود الخصم">
+              <div className="cart-coupon-heading">
+                <span className="cart-coupon-icon" aria-hidden="true">%</span>
+                <div>
+                  <strong>عندك كود خصم؟</strong>
+                  <small>
+                    {initialData.promotions
+                      ? "أدخل الكود وسيتم التحقق منه تلقائياً عند تأكيد الطلب."
+                      : "ميزة العروض والكوبونات غير مفعّلة لهذا المتجر حالياً."}
+                  </small>
+                </div>
+              </div>
               <input
-                className="field"
-                placeholder="رمز الخصم (اختياري) · يطبّق عند التأكيد"
+                id="cart-coupon-code"
+                className="field cart-coupon-input"
+                placeholder="اكتب رمز الكوبون هنا"
                 value={coupon}
-                onChange={(e) => Coupon(e.target.value)}
+                disabled={!initialData.promotions}
+                autoCapitalize="characters"
+                autoComplete="off"
+                onChange={(e) => Coupon(e.target.value.toUpperCase().replace(/\\s+/g, ""))}
+                aria-label="رمز الخصم"
               />
-            )}
+            </section>
             <div className="cart-total">
               <span>المجموع</span>
               <strong>
