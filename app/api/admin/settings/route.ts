@@ -105,6 +105,7 @@ export async function PATCH(req: NextRequest) {
     introTitle: String(b.introTitle || "").slice(0, 80),
     introDescription: String(b.introDescription || "").slice(0, 160),
     bannerHeight: Math.max(120, Math.min(420, Number(b.bannerHeight) || 230)),
+    bannerIntervalSeconds: Math.max(2, Math.min(60, Math.round(Number.isFinite(Number(b.bannerIntervalSeconds)) ? Number(b.bannerIntervalSeconds) : 5))),
     productColumns: Number(b.productColumns) === 1 ? 1 : 2,
     stickyCategories: b.stickyCategories !== false,
     showBottomNav: b.showBottomNav !== false,
