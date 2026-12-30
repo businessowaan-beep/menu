@@ -343,3 +343,178 @@
    width:calc(100% - 32px)!important;
  }
 }
+
+
+/* Storefront usability pass: stable cart chrome, always-available navigation and touch scrolling. */
+.app-page.storefront-v2 .store-bottom-nav.menu-tabs{
+  z-index:1800!important;
+}
+.app-page.storefront-v2 .category-browser{
+  touch-action:pan-y!important;
+}
+.app-page.storefront-v2 .category-rail{
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-x:contain!important;
+  touch-action:pan-x pan-y!important;
+  scroll-snap-type:x proximity!important;
+  cursor:grab;
+}
+.app-page.storefront-v2 .category-rail:active{cursor:grabbing}
+.app-page.storefront-v2 .product-detail-photo{
+  width:100%!important;
+  min-width:100%!important;
+  margin:0!important;
+  overflow:hidden!important;
+  background:var(--sf-card)!important;
+}
+.app-page.storefront-v2 .product-detail-photo img{
+  display:block!important;
+  width:100%!important;
+  min-width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  background:transparent!important;
+}
+@media(max-width:760px){
+  /* The navigation remains outside the cart overlay and can be tapped at all times. */
+  .app-page.storefront-v2 .cart-overlay{
+    inset:0 0 calc(68px + env(safe-area-inset-bottom)) 0!important;
+    align-items:stretch!important;
+    justify-content:center!important;
+    padding:0!important;
+    overflow:hidden!important;
+    background:rgba(15,15,15,.52)!important;
+    -webkit-backdrop-filter:blur(2px)!important;
+    backdrop-filter:blur(2px)!important;
+  }
+  .app-page.storefront-v2 .cart-sheet{
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
+    height:100%!important;
+    max-height:100%!important;
+    min-height:0!important;
+    margin:0 auto!important;
+    padding:0!important;
+    overflow:hidden!important;
+    border-radius:22px 22px 0 0!important;
+    box-shadow:0 12px 36px rgba(0,0,0,.18)!important;
+  }
+  /* Heading and close action are fixed in the sheet, not part of the scrolling body. */
+  .app-page.storefront-v2 .cart-sheet>.sheet-title{
+    position:relative!important;
+    top:auto!important;
+    z-index:4!important;
+    flex:0 0 auto!important;
+    min-height:70px!important;
+    padding:calc(12px + env(safe-area-inset-top)) 16px 12px!important;
+    background:var(--store-header-bg,var(--sf-card))!important;
+    color:var(--store-header-text,var(--sf-text))!important;
+    border-bottom:1px solid var(--sf-border)!important;
+    box-shadow:0 2px 8px rgba(0,0,0,.04)!important;
+  }
+  .app-page.storefront-v2 .cart-sheet>.sheet-title h2{font-size:19px!important}
+  .app-page.storefront-v2 .cart-sheet>.sheet-title .icon-button{
+    flex:0 0 42px!important;
+    width:42px!important;
+    height:42px!important;
+    opacity:1!important;
+    background:rgba(255,255,255,.12)!important;
+  }
+  /* Only this middle region scrolls. Header and checkout footer never move with it. */
+  .app-page.storefront-v2 .cart-scroll-content{
+    flex:1 1 auto!important;
+    min-height:0!important;
+    width:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    scrollbar-width:thin!important;
+    padding:4px 0 12px!important;
+  }
+  .app-page.storefront-v2 .cart-scroll-content>.cart-lines{
+    flex:0 0 auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    padding:8px 12px 4px!important;
+  }
+  .app-page.storefront-v2 .cart-scroll-content>.cart-total{
+    position:relative!important;
+    margin:7px 12px!important;
+    padding:11px 14px!important;
+    border:1px solid var(--sf-border)!important;
+    border-radius:15px!important;
+    background:color-mix(in srgb,var(--sf-primary) 9%,var(--sf-card))!important;
+  }
+  .app-page.storefront-v2 .cart-scroll-content>.checkout-fields{
+    flex:0 0 auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    grid-template-columns:1fr!important;
+    gap:10px!important;
+    padding:6px 12px 14px!important;
+  }
+  .app-page.storefront-v2 .cart-scroll-content>.field{
+    width:calc(100% - 24px)!important;
+    margin:8px 12px!important;
+  }
+  .app-page.storefront-v2 .cart-actions-footer{
+    position:relative!important;
+    z-index:5!important;
+    display:flex!important;
+    flex:0 0 auto!important;
+    flex-direction:column!important;
+    gap:5px!important;
+    width:100%!important;
+    padding:10px 12px calc(8px + env(safe-area-inset-bottom))!important;
+    border-top:1px solid var(--sf-border)!important;
+    background:var(--sf-card)!important;
+    opacity:1!important;
+    isolation:isolate!important;
+  }
+  .app-page.storefront-v2 .cart-actions-footer>.checkout-button{
+    position:relative!important;
+    inset:auto!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-height:52px!important;
+    margin:0!important;
+    border:0!important;
+    border-radius:14px!important;
+    background:var(--sf-button)!important;
+    color:var(--sf-button-text)!important;
+    opacity:1!important;
+    box-shadow:none!important;
+    transform:none!important;
+  }
+  .app-page.storefront-v2 .cart-actions-footer>.secure-note{
+    flex:0 0 auto!important;
+    margin:2px 0 0!important;
+    padding:0 4px!important;
+    color:var(--sf-text)!important;
+    opacity:.7!important;
+    background:transparent!important;
+  }
+  .app-page.storefront-v2 .cart-sheet.cart-empty-state .cart-actions-footer{
+    display:none!important;
+  }
+  .app-page.storefront-v2 .product-detail-sheet{
+    width:100%!important;
+    max-width:100%!important;
+  }
+  .app-page.storefront-v2 .product-detail-photo{
+    height:48dvh!important;
+    min-height:300px!important;
+    max-height:500px!important;
+    border-radius:24px 24px 0 0!important;
+  }
+  .app-page.storefront-v2 .product-detail-photo img{
+    object-fit:cover!important;
+  }
+}
