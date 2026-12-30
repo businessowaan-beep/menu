@@ -96,6 +96,10 @@ type MenuInitialData = {
   contactPhone: string;
   bannerUrl: string;
   bannerSlides?: string[];
+  bannerDesktopUrl?: string;
+  bannerDesktopSlides?: string[];
+  bannerMobileUrl?: string;
+  bannerMobileSlides?: string[];
   bannerIntervalSeconds?: number;
   bannerDesktopPosition: string;
   bannerMobilePosition: string;
@@ -825,7 +829,14 @@ export default function Home({
       </header>
       <main className="menu-wrap">
         <Banner
-          images={[bannerUrl, ...(initialData.bannerSlides || [])]}
+          desktopImages={[
+            initialData.bannerDesktopUrl || bannerUrl,
+            ...(initialData.bannerDesktopSlides ?? initialData.bannerSlides ?? []),
+          ]}
+          mobileImages={[
+            initialData.bannerMobileUrl || "",
+            ...(initialData.bannerMobileSlides || []),
+          ]}
           name={restaurantName}
           intervalSeconds={initialData.bannerIntervalSeconds || 5}
         >
