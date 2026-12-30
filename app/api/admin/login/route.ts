@@ -16,10 +16,14 @@ function active(t:any){
 }
 export async function POST(req:NextRequest){
  try{
-  const b=await req.json(),db=await getDb();
+  const contentLength=Number(req.headers.get("content-length")||0);
+  if(contentLength>8192)return NextResponse.json({error:"حجم الطلب كبير جداً."},{status:413});
+  if(await limited(req,"login",20))return NextResponse.json({error:"حاول بعد دقيقة"},{status:429});
+  const b=await req.json().catch(()=>null);
+  if(!b||typeof b!=="object"||Array.isArray(b))return NextResponse.json({error:"بيانات تسجيل الدخول غير صالحة."},{status:400});
+  const db=await getDb();
   const slug=b?.slug,tenantId=slug;
   if(!slug||slug!==req.headers.get("x-tenant-slug"))return NextResponse.json({error:"المتجر غير محدد"},{status:400});
-  if(await limited(req,"login",20))return NextResponse.json({error:"حاول بعد دقيقة"},{status:429});
    if(!process.env.SESSION_SECRET)return NextResponse.json({error:"إعدادات الجلسة غير مكتملة."},{status:503});
    if(!/^[a-z0-9-]{1,48}$/.test(slug)||typeof b.username!=="string"||typeof b.password!=="string")
     return NextResponse.json({error:"اسم المستخدم أو كلمة المرور غير صحيحة."},{status:401});
