@@ -248,3 +248,11 @@ html:has(.app-page.storefront-v2.mobile-store.reference-v4 .cart-overlay),body:h
 .app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-scroll-content{overflow:visible!important;min-height:0!important;touch-action:pan-y!important;padding-bottom:20px!important}
 .app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .sheet-title{position:relative!important;top:auto!important;z-index:auto!important}
 }
+
+/* Primary checkout action and uncropped detail image */
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-actions-footer .checkout-button{
+display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;width:100%!important;min-height:52px!important;padding:12px 18px!important;border:0!important;border-radius:12px!important;background:var(--store-button-bg)!important;color:var(--store-button-text)!important;font-size:16px!important;font-weight:700!important;line-height:1.4!important;text-align:center!important;cursor:pointer;box-shadow:none!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-actions-footer .checkout-button:disabled{opacity:.5!important;cursor:not-allowed}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-actions-footer .checkout-button svg{width:19px!important;height:19px!important;flex-shrink:0}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .product-detail-photo{background:var(--store-card-bg)!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .product-detail-photo img{object-fit:contain!important;object-position:center!important;width:100%!important;height:100%!important;transform:none!important;clip-path:none!important}
