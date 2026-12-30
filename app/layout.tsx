@@ -3,7 +3,7 @@ import "./globals.css";
 import "./menustore-modern.css";
 import "./menustore-transition.css";
 import "./superadmin-premium.css";
-import "./storefront.css";
+import "./storefront-rebuild.css";
 
 export const viewport = {
   width: "device-width",
@@ -19,5 +19,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="ar" dir="rtl"><body>{children}</body></html>;
+  return <html lang="ar" dir="rtl" data-build-version={(process.env.VERCEL_GIT_COMMIT_SHA || "local").slice(0, 12)}><body>{children}</body></html>;
 }
