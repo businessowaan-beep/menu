@@ -666,30 +666,55 @@ export default function Home({
       setBusy(false);
     }
   }
-  // A storefront refresh starts at the menu header, not at a stale browser scroll position.
+  // A normal storefront load must never restore an old footer/category scroll position.
   useLayoutEffect(() => {
+    const previousRestoration = history.scrollRestoration;
     history.scrollRestoration = "manual";
+    let second = 0;
+    let third = 0;
+    let settleTimer = 0;
     const reset = () => {
-      if (location.hash.startsWith("#item-")) return;
-      // Navigation anchors are actions, not persistent deep links. Remove stale
-      // anchors before resetting so the browser cannot jump back to them.
-      if (location.hash === "#store-top" || location.hash === "#store-categories" || location.hash === "#store-search") {
+      const hash = window.location.hash;
+      const isRealProductLink =
+        hash.startsWith("#item-") &&
+        initialData.products.some((product) => hash === "#item-" + product._id);
+      // Only a real shared product link is allowed to keep a URL fragment.
+      // All navigation/footer fragments are temporary UI actions, not page state.
+      if (hash && !isRealProductLink) {
         history.replaceState(history.state, "", location.pathname + location.search);
       }
+      if (isRealProductLink) return;
       window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
     };
     reset();
-    let second = 0;
-    const frame = requestAnimationFrame(() => { second = requestAnimationFrame(reset); });
-    const onShow = (event: PageTransitionEvent) => { if (event.persisted) reset(); };
+    const firstFrame = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => {
+        third = requestAnimationFrame(reset);
+      });
+    });
+    // Re-assert after initial document resources/layout settle; browsers can
+    // otherwise apply fragment or scroll restoration after React hydration.
+    if (document.readyState === "complete") {
+      settleTimer = window.setTimeout(reset, 180);
+    } else {
+      window.addEventListener("load", reset, { once: true });
+    }
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) reset();
+    };
     window.addEventListener("pageshow", onShow);
     return () => {
-      cancelAnimationFrame(frame);
+      cancelAnimationFrame(firstFrame);
       cancelAnimationFrame(second);
+      cancelAnimationFrame(third);
+      if (settleTimer) window.clearTimeout(settleTimer);
+      window.removeEventListener("load", reset);
       window.removeEventListener("pageshow", onShow);
-
+      history.scrollRestoration = previousRestoration;
     };
-  }, []);
+  }, [initialData.products]);
 
   return (
     <div
