@@ -135,3 +135,123 @@
 .app-page.storefront-v2 .store-info-panel h3{font-size:22px!important;font-weight:950!important;margin:12px 0 18px!important;padding-bottom:16px!important;border-bottom:1px solid var(--sf-border)!important}
 .app-page.storefront-v2 .store-info-panel>a{display:flex!important;align-items:center!important;min-height:52px!important;padding:0 15px!important;border:1px solid var(--sf-border)!important;border-radius:14px!important;background:var(--sf-bg)!important;color:var(--sf-text)!important;text-decoration:none!important;font-size:14px!important;font-weight:750!important}
 @keyframes storeDrawerIn{from{transform:translateX(22px);opacity:.6}to{transform:translateX(0);opacity:1}}
+
+
+/* Mobile search: keep iOS Safari at the page scale while preserving pinch zoom. */
+@media(max-width:760px){
+ .app-page.storefront-v2 .search-box input,
+ .app-page.storefront-v2 input[aria-label="البحث عن المنتجات"]{
+   font-size:16px!important;
+   line-height:1.4!important;
+   transform:none!important;
+   -webkit-text-size-adjust:100%;
+ }
+}
+/* Four evenly spaced bottom navigation actions, with no leftover slot. */
+.app-page.storefront-v2 .store-bottom-nav.menu-tabs{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ align-items:stretch!important;
+ justify-content:stretch!important;
+ gap:0!important;
+}
+.app-page.storefront-v2 .store-bottom-nav.menu-tabs>a,
+.app-page.storefront-v2 .store-bottom-nav.menu-tabs>button{
+ min-width:0!important;
+ width:100%!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:5px!important;
+ padding:9px 3px!important;
+ margin:0!important;
+}
+/* Drawer uses a real full-screen backdrop so tapping outside always dismisses it. */
+.app-page.storefront-v2 .store-drawer-backdrop{
+ position:fixed!important;
+ inset:0!important;
+ z-index:1300!important;
+ display:flex!important;
+ justify-content:flex-start!important;
+ align-items:stretch!important;
+ background:rgba(12,16,22,.48)!important;
+ -webkit-backdrop-filter:blur(3px)!important;
+ backdrop-filter:blur(3px)!important;
+ animation:storeBackdropIn .18s ease-out;
+}
+.app-page.storefront-v2 .store-info-panel{
+ position:relative!important;
+ inset:auto!important;
+ z-index:1!important;
+ width:min(360px,88vw)!important;
+ max-width:360px!important;
+ height:100%!important;
+ min-height:100dvh!important;
+ overflow-y:auto!important;
+ padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ gap:12px!important;
+ border:0!important;
+ border-radius:0 24px 24px 0!important;
+ border-inline-end:1px solid var(--sf-border)!important;
+ background:var(--sf-card)!important;
+ color:var(--sf-text)!important;
+ box-shadow:18px 0 55px rgba(0,0,0,.2)!important;
+ animation:storeDrawerIn .22s ease-out;
+}
+.app-page.storefront-v2 .store-info-panel>button{
+ align-self:flex-end!important;
+ width:42px!important;
+ height:42px!important;
+ flex:0 0 42px!important;
+ border:1px solid var(--sf-border)!important;
+ border-radius:13px!important;
+ background:var(--sf-bg)!important;
+ color:var(--sf-text)!important;
+ font-size:25px!important;
+ display:grid!important;
+ place-items:center!important;
+ cursor:pointer!important;
+}
+.app-page.storefront-v2 .store-info-panel h3{
+ margin:8px 0 0!important;
+ padding:0 0 16px!important;
+ border-bottom:1px solid var(--sf-border)!important;
+ font-size:23px!important;
+ font-weight:950!important;
+}
+.app-page.storefront-v2 .store-info-panel .store-drawer-caption{
+ margin:0 0 8px!important;
+ color:var(--sf-text)!important;
+ opacity:.62!important;
+ font-size:12px!important;
+}
+.app-page.storefront-v2 .store-info-panel>a{
+ min-height:56px!important;
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:12px!important;
+ padding:0 15px!important;
+ border:1px solid var(--sf-border)!important;
+ border-radius:15px!important;
+ background:var(--sf-bg)!important;
+ color:var(--sf-text)!important;
+ text-decoration:none!important;
+ font-size:14px!important;
+ font-weight:800!important;
+ transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.app-page.storefront-v2 .store-info-panel>a:active{
+ transform:scale(.985)!important;
+ background:color-mix(in srgb,var(--sf-primary) 9%,var(--sf-bg))!important;
+}
+@keyframes storeBackdropIn{from{opacity:0}to{opacity:1}}
+@media(min-width:761px){
+ .app-page.storefront-v2 .store-drawer-backdrop{justify-content:flex-start!important}
+ .app-page.storefront-v2 .store-info-panel{width:340px!important}
+}
