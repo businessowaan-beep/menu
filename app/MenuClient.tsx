@@ -190,17 +190,19 @@ export default function Home({
     [phone, setPhone] = useState(""),
     [notes, setNotes] = useState(""),
     [fulfillmentType, setFulfillmentType] = useState<
-      "delivery" | "pickup" | "dinein"
+      "delivery" | "pickup" | "dinein" | ""
     >(
       typeof window !== "undefined" &&
         new URLSearchParams(window.location.search).get("table") &&
         initialData.dineInEnabled
         ? "dinein"
         : initialData.deliveryEnabled
-          ? "delivery"
+          ? ""
           : initialData.pickupEnabled
             ? "pickup"
-            : "dinein",
+            : initialData.dineInEnabled
+              ? "dinein"
+              : "",
     ),
     [deliveryAddress, setDeliveryAddress] = useState(""),
     [tableNumber, setTableNumber] = useState(
@@ -522,6 +524,10 @@ export default function Home({
   async function checkout() {
     if (initialData.orderingPaused) {
       setMessage("المتجر متوقف مؤقتاً عن استقبال الطلبات.");
+      return;
+    }
+    if (!fulfillmentType) {
+      setMessage("يرجى اختيار طريقة استلام الطلب.");
       return;
     }
     if (fulfillmentType === "dinein" && !tableNumber.trim()) {
@@ -1287,15 +1293,6 @@ export default function Home({
                 <X />
               </button>
             </div>
-            {fulfillmentType === "delivery" && (
-              <div className="cart-address-card">
-                <div className="cart-address-heading">
-                  <MapPin size={20} />
-                  <span><b>عنوان التوصيل بالتفصيل</b><small>المنطقة، الشارع، اسم البناية</small></span>
-                </div>
-                <input value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} placeholder="المنطقة، الشارع، اسم البناية" aria-label="عنوان التوصيل بالتفصيل" />
-              </div>
-            )}
             <div className="cart-lines">
               {cart.length ? cart.map((x) => (
                 <div className="cart-line" key={x.key}>
@@ -1372,17 +1369,18 @@ export default function Home({
                   initialData.deliveryEnabled,
                   initialData.pickupEnabled,
                   initialData.dineInEnabled,
-                ].filter(Boolean).length > 1 ? (
+                ].filter(Boolean).length > 1 || initialData.deliveryEnabled ? (
                   <select
                     className="field"
                     value={fulfillmentType}
                     onChange={(e) =>
                       setFulfillmentType(
-                        e.target.value as "delivery" | "pickup" | "dinein",
+                        e.target.value as "delivery" | "pickup" | "dinein" | "",
                       )
                     }
                   >
-                    <option value="delivery">توصيل إلى موقعي</option>
+                    <option value="" disabled>اختر طريقة الاستلام</option>
+                    <option value="delivery" disabled={!initialData.deliveryEnabled}>توصيل إلى موقعي</option>
                     <option
                       value="pickup"
                       disabled={!initialData.pickupEnabled}
@@ -1405,7 +1403,15 @@ export default function Home({
                         : "داخل المطعم"}
                   </div>
                 )}
-                {fulfillmentType === "delivery" ? null : fulfillmentType === "dinein" ? (
+                {fulfillmentType === "delivery" ? (
+                  <div className="cart-address-card">
+                    <div className="cart-address-heading">
+                      <MapPin size={20} />
+                      <span><b>عنوان التوصيل بالتفصيل</b><small>المنطقة، الشارع، اسم البناية</small></span>
+                    </div>
+                    <input value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} placeholder="المنطقة، الشارع، اسم البناية" aria-label="عنوان التوصيل بالتفصيل" autoComplete="street-address" />
+                  </div>
+                ) : fulfillmentType === "dinein" ? (
                   <label>
                     رقم الطاولة
                     <input
@@ -1506,7 +1512,8 @@ export default function Home({
                 busy ||
                 initialData.orderingPaused ||
                 !name.trim() ||
-                !phone.trim()
+                !phone.trim() ||
+                !fulfillmentType
               }
               onClick={checkout}
             >
