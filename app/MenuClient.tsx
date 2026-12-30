@@ -1179,24 +1179,82 @@ export default function Home({
         </nav>
       )}
       {infoOpen && (
-        <div className="store-drawer-backdrop" onClick={() => setInfoOpen(false)}>
-          <aside className="store-info-panel" role="dialog" aria-modal="true" aria-label="قائمة المتجر" onClick={(event) => event.stopPropagation()}>
-            <button onClick={() => setInfoOpen(false)} aria-label="إغلاق">
-              ×
-            </button>
-            <h3>{restaurantName}</h3>
-            <p className="store-drawer-caption">كيف يمكننا مساعدتك؟</p>
-            {mapHref && initialData.showMap && (
-              <a href={mapHref} target="_blank" rel="noopener noreferrer" onClick={() => setInfoOpen(false)}>
-                <MapPin size={18} /> {initialData.mapLabel || "موقع المتجر"}
+        <div
+          className="store-drawer-backdrop"
+          role="presentation"
+          onClick={() => setInfoOpen(false)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setInfoOpen(false);
+          }}
+        >
+          <aside
+            className="store-info-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="store-drawer-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="store-drawer-header">
+              <div className="store-drawer-brand-mark">
+                {logoUrl ? (
+                  <img src={logoUrl} alt="" />
+                ) : (
+                  <ShoppingBag size={27} strokeWidth={1.8} />
+                )}
+              </div>
+              <div className="store-drawer-brand-copy">
+                <small>أهلاً بك في</small>
+                <h3 id="store-drawer-title">{restaurantName}</h3>
+                {initialData.description && <p>{initialData.description}</p>}
+              </div>
+              <button
+                className="store-drawer-close"
+                onClick={() => setInfoOpen(false)}
+                aria-label="إغلاق القائمة"
+              >
+                <X size={19} />
+              </button>
+            </div>
+            <p className="store-drawer-caption">روابط المتجر والخدمات</p>
+            <div className="store-drawer-links">
+              {mapHref && initialData.showMap && (
+                <a href={mapHref} target="_blank" rel="noopener noreferrer" onClick={() => setInfoOpen(false)}>
+                  <span className="store-drawer-link-icon"><MapPin size={19} /></span>
+                  <span>{initialData.mapLabel || "موقع المتجر"}</span>
+                  <ChevronLeft size={17} className="store-drawer-chevron" />
+                </a>
+              )}
+              {contact && (
+                <a href={"tel:" + contact} onClick={() => setInfoOpen(false)}>
+                  <span className="store-drawer-link-icon"><Phone size={19} /></span>
+                  <span>اتصل بنا</span>
+                  <ChevronLeft size={17} className="store-drawer-chevron" />
+                </a>
+              )}
+              {whatsappPhone && (
+                <a href={"https://wa.me/" + whatsappPhone} target="_blank" rel="noopener noreferrer" onClick={() => setInfoOpen(false)}>
+                  <span className="store-drawer-link-icon"><Phone size={19} /></span>
+                  <span>تواصل عبر واتساب</span>
+                  <ChevronLeft size={17} className="store-drawer-chevron" />
+                </a>
+              )}
+              {initialData.website && (
+                <a href={initialData.website} target="_blank" rel="noopener noreferrer" onClick={() => setInfoOpen(false)}>
+                  <span className="store-drawer-link-icon"><Globe size={19} /></span>
+                  <span>الموقع الإلكتروني</span>
+                  <ChevronLeft size={17} className="store-drawer-chevron" />
+                </a>
+              )}
+              <a href="#store-info" onClick={() => { setInfoOpen(false); document.getElementById("store-info")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+                <span className="store-drawer-link-icon"><Info size={19} /></span>
+                <span>معلومات المتجر</span>
+                <ChevronLeft size={17} className="store-drawer-chevron" />
               </a>
-            )}
-            <a href={"tel:" + contact} onClick={() => setInfoOpen(false)}>
-              <Phone size={18} /> اتصل بنا
-            </a>
-            <a href="#store-info" onClick={() => { setInfoOpen(false); document.getElementById("store-info")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-              <Info size={18} /> معلومات المتجر
-            </a>
+            </div>
+            <div className="store-drawer-footer">
+              <span className="store-drawer-footer-dot" />
+              تجربة تسوّق سهلة ومباشرة
+            </div>
           </aside>
         </div>
       )}
