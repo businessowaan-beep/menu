@@ -917,3 +917,41 @@
 @media(prefers-reduced-motion:reduce){
   .app-page.storefront-v2 *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Storefront V2 refinement: restore the light, unboxed category rail */
+.app-page.storefront-v2 .category-browser{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+.app-page.storefront-v2 .category-rail .category-chip{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+.app-page.storefront-v2 .category-rail .category-chip.selected{
+  background:var(--category-active-bg)!important;
+  color:var(--category-active-text)!important;
+  border-color:transparent!important;
+}
+.app-page.storefront-v2 .brand-lockup strong{
+  font-size:16px!important;
+  line-height:1.25!important;
+}
+.app-page.storefront-v2 .store-bottom-nav.menu-tabs>*{
+  font-size:10px!important;
+  font-weight:700!important;
+  gap:2px!important;
+}
+.app-page.storefront-v2 .store-bottom-nav.menu-tabs svg{
+  width:19px!important;
+  height:19px!important;
+  stroke-width:1.8!important;
+}
+@media(max-width:640px){
+  .app-page.storefront-v2 .category-browser{padding:5px 0 3px!important;margin:7px 0 13px!important}
+  .app-page.storefront-v2 .category-rail{gap:7px!important}
+  .app-page.storefront-v2 .brand-lockup strong{font-size:15px!important}
+  .app-page.storefront-v2 .store-bottom-nav.menu-tabs>*{font-size:9.5px!important}
+}
