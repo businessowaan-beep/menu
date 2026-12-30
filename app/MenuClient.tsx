@@ -96,6 +96,7 @@ type MenuInitialData = {
   contactPhone: string;
   bannerUrl: string;
   bannerSlides?: string[];
+  bannerIntervalSeconds?: number;
   bannerDesktopPosition: string;
   bannerMobilePosition: string;
   restaurantName: string;
@@ -214,6 +215,7 @@ export default function Home({
       initialData.cashEnabled ? "cash" : "cliq",
     ),
     [message, setMessage] = useState(""),
+    [missingFields, setMissingFields] = useState<Array<"name" | "phone">>([]),
     [busy, setBusy] = useState(false),
     [contact, setContact] = useState(initialData.contactPhone),
     [whatsappPhone, setWhatsappPhone] = useState(initialData.whatsappPhone),
@@ -526,6 +528,27 @@ export default function Home({
       setMessage("المتجر متوقف مؤقتاً عن استقبال الطلبات.");
       return;
     }
+    const missing = [
+      ...(!name.trim() ? ["name" as const] : []),
+      ...(!phone.trim() ? ["phone" as const] : []),
+    ];
+    if (missing.length) {
+      setMissingFields(missing);
+      setMessage(
+        missing.length === 2
+          ? "يرجى تعبئة الاسم ورقم الهاتف قبل تأكيد الطلب."
+          : missing[0] === "name"
+            ? "يرجى إدخال الاسم قبل تأكيد الطلب."
+            : "يرجى إدخال رقم الهاتف قبل تأكيد الطلب.",
+      );
+      window.requestAnimationFrame(() => {
+        document.getElementById(
+          missing[0] === "name" ? "checkout-customer-name" : "checkout-customer-phone",
+        )?.focus();
+      });
+      return;
+    }
+    setMissingFields([]);
     if (!fulfillmentType) {
       setMessage("يرجى اختيار طريقة استلام الطلب.");
       return;
@@ -804,6 +827,7 @@ export default function Home({
         <Banner
           images={[bannerUrl, ...(initialData.bannerSlides || [])]}
           name={restaurantName}
+          intervalSeconds={initialData.bannerIntervalSeconds || 5}
         >
           {initialData.bannerShadow > 0 && <div className="signature-hero-shade" />}
           <div className="signature-hero-content">
@@ -1377,18 +1401,34 @@ export default function Home({
               <label>
                 الاسم
                 <input
+                  id="checkout-customer-name"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  required
+                  aria-invalid={missingFields.includes("name")}
+                  aria-describedby={missingFields.includes("name") ? "checkout-details-error" : undefined}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (e.target.value.trim()) setMissingFields((prev) => prev.filter((field) => field !== "name"));
+                  }}
                   placeholder="اكتب اسمك"
+                  autoComplete="name"
                 />
               </label>
               <label>
                 رقم الهاتف
                 <input
+                  id="checkout-customer-phone"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  required
+                  aria-invalid={missingFields.includes("phone")}
+                  aria-describedby={missingFields.includes("phone") ? "checkout-details-error" : undefined}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (e.target.value.trim()) setMissingFields((prev) => prev.filter((field) => field !== "phone"));
+                  }}
                   placeholder="07XXXXXXXX"
                   inputMode="tel"
+                  autoComplete="tel"
                 />
               </label>
               <div className="checkout-choice-group">
@@ -1509,7 +1549,7 @@ export default function Home({
                 />
               </label>
             </div>
-            {message && <p className="error-message">{message}</p>}
+            {message && <p id="checkout-details-error" className="error-message" role="alert" aria-live="assertive">{message}</p>}
             {initialData.orderingPaused && (
               <p className="error-message">
                 المتجر متوقف مؤقتاً عن استقبال الطلبات حالياً.
@@ -1537,14 +1577,7 @@ export default function Home({
             <div className="cart-actions-footer">
             <button
               className="checkout-button"
-              disabled={
-                !cart.length ||
-                busy ||
-                initialData.orderingPaused ||
-                !name.trim() ||
-                !phone.trim() ||
-                !fulfillmentType
-              }
+              disabled={!cart.length || busy || initialData.orderingPaused}
               onClick={checkout}
             >
               {busy ? (
