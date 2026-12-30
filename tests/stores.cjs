@@ -109,6 +109,21 @@ test("isolated stores on production build", async (t) => {
     assert.equal((await admin("settings")).restaurantName, slug);
   }
   const { alpha: a, beta: b } = stores;
+  await t.test("banner interval is configurable and isolated per store", async () => {
+    const alphaSettings = await a.admin("settings");
+    await a.admin(
+      "settings",
+      { ...alphaSettings, bannerIntervalSeconds: 9 },
+      "PATCH",
+    );
+    assert.equal((await call("menu?slug=alpha")).bannerIntervalSeconds, 9);
+    assert.equal((await b.admin("settings")).bannerIntervalSeconds, 5);
+    await a.admin(
+      "settings",
+      { ...alphaSettings, bannerIntervalSeconds: 5 },
+      "PATCH",
+    );
+  });
   await t.test("unique slugs, immutable QR", async () => {
     await p(data("alpha"), "POST", 409);
     await p(data("admin"), "POST", 400);
