@@ -32,12 +32,14 @@ export async function PATCH(req: NextRequest) {
   if (!tenantId)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const b = await req.json();
-  const desktopSlidesInput = b.bannerDesktopSlides ?? b.bannerSlides ?? [];
+  const desktopSlidesInput = Array.isArray(b.bannerDesktopSlides) && b.bannerDesktopSlides.length
+    ? b.bannerDesktopSlides
+    : (b.bannerSlides ?? []);
   const mobileSlidesInput = b.bannerMobileSlides ?? [];
   if (!Array.isArray(desktopSlidesInput) || !Array.isArray(mobileSlidesInput))
     return NextResponse.json({ error: "قوائم صور البانر غير صالحة." }, { status: 400 });
   const desktopImages = [
-    b.bannerDesktopUrl ?? b.bannerUrl ?? "",
+    b.bannerDesktopUrl || b.bannerUrl || "",
     ...desktopSlidesInput,
   ].filter((x) => x !== "");
   const mobileImages = [
