@@ -32,26 +32,36 @@ export async function PATCH(req: NextRequest) {
   if (!tenantId)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const b = await req.json();
-  const slides = b.bannerSlides ?? [];
-  if (!Array.isArray(slides))
-    return NextResponse.json({ error: "صور غير صالحة" }, { status: 400 });
-  const images = [b.bannerUrl ?? "", ...slides].filter((x) => x !== "");
-  const [bannerUrl = "", ...bannerSlides] = images;
+  const desktopSlidesInput = b.bannerDesktopSlides ?? b.bannerSlides ?? [];
+  const mobileSlidesInput = b.bannerMobileSlides ?? [];
+  if (!Array.isArray(desktopSlidesInput) || !Array.isArray(mobileSlidesInput))
+    return NextResponse.json({ error: "قوائم صور البانر غير صالحة." }, { status: 400 });
+  const desktopImages = [
+    b.bannerDesktopUrl ?? b.bannerUrl ?? "",
+    ...desktopSlidesInput,
+  ].filter((x) => x !== "");
+  const mobileImages = [
+    b.bannerMobileUrl ?? "",
+    ...mobileSlidesInput,
+  ].filter((x) => x !== "");
+  const allBannerImages = [...desktopImages, ...mobileImages];
+  const [bannerDesktopUrl = "", ...bannerDesktopSlides] = desktopImages;
+  const [bannerMobileUrl = "", ...bannerMobileSlides] = mobileImages;
+  const validBannerImage = (x: unknown) =>
+    typeof x === "string" &&
+    x.length > 0 &&
+    x.length <= 1500000 &&
+    /^(https:\/\/[^\s]+|data:image\/(png|jpe?g|webp);base64,[a-z0-9+/=]+)$/i.test(x);
   if (
-    images.some(
-      (x) =>
-        typeof x !== "string" ||
-        x.length > 1500000 ||
-        !/^(https:\/\/[^\s]+|data:image\/(png|jpe?g|webp);base64,[a-z0-9+/=]+)$/i.test(
-          x,
-        ),
-    ) ||
-    images.join("").length > 3000000
+    allBannerImages.some((x) => !validBannerImage(x)) ||
+    allBannerImages.join("").length > 6000000
   )
     return NextResponse.json(
-      { error: "صورة البانر كبيرة أو بصيغة غير مدعومة." },
+      { error: "صور البانر كبيرة أو بصيغة غير مدعومة. استخدم روابط HTTPS أو صور WebP/JPG/PNG مضغوطة." },
       { status: 400 },
     );
+  const bannerUrl = bannerDesktopUrl;
+  const bannerSlides = bannerDesktopSlides;
   const social: any = {};
   for (const key of [
     "facebook",
@@ -159,7 +169,11 @@ export async function PATCH(req: NextRequest) {
       .slice(0, 20),
     contactPhone: String(b.contactPhone || "").slice(0, 20),
     bannerUrl,
-    ...(b.bannerSlides !== undefined ? { bannerSlides } : {}),
+    bannerSlides,
+    bannerDesktopUrl,
+    bannerDesktopSlides,
+    bannerMobileUrl,
+    bannerMobileSlides,
     bannerDesktopPosition: String(b.bannerDesktopPosition || "50% 45%").slice(
       0,
       30,
