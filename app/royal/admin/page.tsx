@@ -1986,7 +1986,7 @@ export default function Admin({
                 <p className="admin-muted">استخدم صوراً عريضة تناسب شاشات الكمبيوتر واللابتوب.</p>
                 <BannerEditor
                   title="صور الديسكتوب"
-                  images={[settings.bannerDesktopUrl || settings.bannerUrl || "", ...(settings.bannerDesktopSlides ?? settings.bannerSlides ?? [])]}
+                  images={[settings.bannerDesktopUrl || settings.bannerUrl || "", ...(settings.bannerDesktopSlides?.length ? settings.bannerDesktopSlides : settings.bannerSlides ?? [])]}
                   change={(list) => SS((prev) => ({
                     ...prev,
                     bannerDesktopUrl: list[0] || "",
@@ -2101,7 +2101,7 @@ export default function Admin({
                     <b>معاينة الموبايل</b>
                     <div className="banner-crop-preview mobile">
                       <img
-                        src={settings.bannerDesktopUrl || settings.bannerUrl}
+                        src={settings.bannerMobileUrl || settings.bannerUrl}
                         alt="معاينة بانر الموبايل"
                         style={{
                           objectPosition:
