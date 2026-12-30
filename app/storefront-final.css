@@ -201,3 +201,31 @@ html:has(.app-page.storefront-v2.mobile-store.reference-v4 .cart-overlay),body:h
 @media(prefers-reduced-motion:no-preference){.app-page.storefront-v2.mobile-store.reference-v4 .cart-sheet.reference-cart{animation:compactCartIn .24s ease-out both}}
 }
 @keyframes compactCartIn{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* Approved mobile product and cart design */
+@media(max-width:760px){
+.app-page.storefront-v2.mobile-store.reference-v4 .cart-overlay{position:fixed!important;inset:0!important;z-index:200!important;background:#0005!important;overflow:hidden!important;touch-action:none!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .cart-sheet.reference-cart{position:absolute!important;top:auto!important;left:0!important;right:0!important;bottom:calc(60px + env(safe-area-inset-bottom,0px))!important;width:100%!important;height:auto!important;min-height:0!important;max-height:min(74dvh,680px)!important;border-radius:22px 22px 0 0!important;padding:0 16px 18px!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;box-shadow:0 -8px 28px #0004!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-scroll-content{overflow:visible!important;touch-action:pan-y!important;padding:4px 0 16px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .sheet-title{min-height:60px!important;padding:16px 14px 8px!important;margin:0 -16px 8px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .sheet-title h2{font-size:18px!important;line-height:1.4!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .eyebrow{font-size:12px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line{grid-template-columns:52px minmax(0,1fr) auto auto!important;gap:8px!important;padding:10px 0!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line-photo{width:52px!important;height:52px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line-copy b{font-size:14px!important;line-height:1.4!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-line-copy small{font-size:12px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .cart-total{font-size:15px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart button svg{width:19px;height:19px}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-cart .sheet-title button{width:44px!important;height:44px!important;min-height:44px!important}
+.app-page.storefront-v2.mobile-store.reference-v4:has(.cart-overlay) .store-bottom-nav{position:fixed!important;bottom:0!important;z-index:210!important;min-height:60px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .product-detail-photo{height:clamp(200px,29dvh,240px)!important;min-height:0!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .product-detail-content{padding:16px!important;gap:14px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .product-detail-content h2{font-size:23px!important;line-height:1.35!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .product-detail-content p{font-size:14px!important;line-height:1.55!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .food-price strong{font-size:20px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .item-buy .add-button{font-size:16px!important;min-height:52px!important;padding:12px 16px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .item-buy .add-button svg{width:20px;height:20px}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .product-information{margin-top:16px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .food-card.reference-card .food-info h3{font-size:14px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .food-card.reference-card .food-price strong{font-size:16px!important}
+}
