@@ -1247,3 +1247,48 @@ html,body{max-width:100%;overflow-x:hidden}
   margin: 0 auto !important;
   text-align: center !important;
 }
+
+
+/* Reference-inspired storefront: preserve every tenant color token. */
+@media(max-width:760px){
+.app-page.mobile-store{background:var(--store-page-bg)!important;color:var(--store-text)!important}
+.app-page.mobile-store .food-grid{display:grid;grid-template-columns:repeat(var(--mobile-columns,2),minmax(0,1fr));gap:12px;padding:0 14px 30px}
+.app-page.mobile-store .food-card{display:flex;flex-direction:column;background:var(--store-card-bg);border:1px solid color-mix(in srgb,var(--store-text) 9%,transparent);border-radius:18px!important;overflow:hidden;box-shadow:0 3px 12px color-mix(in srgb,var(--store-text) 8%,transparent)!important}
+.app-page.mobile-store .food-photo{height:auto!important;aspect-ratio:1.12;width:100%;border-radius:0!important}
+.app-page.mobile-store .food-info{display:flex;flex:1;flex-direction:column;align-items:stretch;text-align:center;padding:10px 8px 11px!important;min-height:0!important}
+.app-page.mobile-store .food-info h3{font-size:13px;font-weight:800;margin:0 0 5px;color:var(--store-text)}
+.app-page.mobile-store .food-info p{display:none}
+.app-page.mobile-store .food-bottom{display:flex;flex-direction:column;gap:8px;margin-top:auto;width:100%}
+.app-page.mobile-store .food-price{justify-content:center;color:var(--store-primary)}
+.app-page.mobile-store .food-bottom .add-button{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:36px;border-radius:12px;background:var(--store-button-bg)!important;color:var(--store-button-text)!important;font-size:11px;padding:7px 5px}
+.app-page.mobile-store .food-bottom .add-button span{display:inline!important}
+.app-page.mobile-store .food-tag{display:none}
+.app-page.mobile-store .search-box{border-radius:20px!important;background:color-mix(in srgb,var(--store-card-bg) 92%,var(--store-text) 8%)!important}
+.app-page.mobile-store .category-rail .category-chip{background:var(--category-bg)!important;color:var(--category-text)!important;box-shadow:none!important;border-radius:18px!important}
+.app-page.mobile-store .category-rail .category-chip.selected{background:var(--category-active-bg)!important;color:var(--category-active-text)!important}
+.app-page.mobile-store .store-bottom-nav{position:fixed!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;border-radius:0!important;background:var(--store-bottom-nav-bg)!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important;z-index:40}
+.app-page.mobile-store .product-detail-overlay,.app-page.mobile-store .cart-overlay{position:fixed!important;inset:0!important;background:color-mix(in srgb,var(--store-text) 35%,transparent)!important;z-index:100!important;align-items:stretch!important}
+.app-page.mobile-store .product-detail-sheet,.app-page.mobile-store .cart-sheet{width:100%!important;max-width:none!important;height:100%!important;max-height:100dvh!important;border-radius:0!important;background:var(--store-card-bg)!important;color:var(--store-text)!important;overflow-y:auto!important;margin:0!important}
+.app-page.mobile-store .product-detail-photo{height:clamp(260px,42dvh,390px)!important;border-radius:0!important}
+.app-page.mobile-store .product-detail-photo img{width:100%;height:100%}
+.app-page.mobile-store .product-detail-close{position:absolute!important;top:max(18px,env(safe-area-inset-top))!important;left:16px!important;z-index:4;background:var(--store-card-bg)!important;color:var(--store-primary)!important;border-radius:50%!important}
+.app-page.mobile-store .item-tools{position:absolute!important;top:max(18px,env(safe-area-inset-top))!important;right:16px!important;z-index:4}
+.app-page.mobile-store .item-tools button{background:var(--store-card-bg)!important;color:var(--store-primary)!important;border-radius:50%!important}
+.app-page.mobile-store .product-detail-content{margin:0!important;padding:20px!important;border-radius:0!important;background:var(--store-card-bg)!important}
+.app-page.mobile-store .product-detail-content h2{font-size:24px;color:var(--store-text)}
+.app-page.mobile-store .product-detail-content .food-price{justify-content:flex-start;color:var(--store-primary)}
+.app-page.mobile-store .product-detail-content .add-button{background:var(--store-button-bg)!important;color:var(--store-button-text)!important;border-radius:18px!important;min-height:50px!important}
+.app-page.mobile-store .quantity-control{background:color-mix(in srgb,var(--store-card-bg) 90%,var(--store-text) 10%)!important;border-radius:14px!important}
+.app-page.mobile-store .cart-sheet{padding:0 16px calc(24px + env(safe-area-inset-bottom))!important}
+.app-page.mobile-store .cart-sheet .sheet-handle{display:none}
+.app-page.mobile-store .cart-sheet .sheet-title{margin:0 -16px 12px;padding:18px 18px 20px;background:var(--store-header-bg)!important;color:var(--store-header-text)!important}
+.app-page.mobile-store .cart-sheet .sheet-title h2,.app-page.mobile-store .cart-sheet .sheet-title .eyebrow,.app-page.mobile-store .cart-sheet .sheet-title button{color:var(--store-header-text)!important}
+.app-page.mobile-store .cart-scroll-content{background:var(--store-card-bg);border-radius:22px;padding:10px}
+.app-page.mobile-store .cart-line{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--store-text) 12%,transparent)}
+.app-page.mobile-store .cart-line-photo{width:72px;height:72px;border-radius:14px;overflow:hidden}
+.app-page.mobile-store .cart-line-copy{min-width:0;color:var(--store-text)}
+.app-page.mobile-store .cart-line-copy span{color:var(--store-primary)}
+.app-page.mobile-store .cart-line-remove{color:var(--store-primary)}
+.app-page.mobile-store .cart-sheet input,.app-page.mobile-store .cart-sheet textarea{font-size:16px!important;background:color-mix(in srgb,var(--store-card-bg) 92%,var(--store-text) 8%)!important;color:var(--store-text)!important;border-radius:14px!important}
+.app-page.mobile-store .cart-sheet .cart-total{background:color-mix(in srgb,var(--store-primary) 12%,var(--store-card-bg))!important;color:var(--store-primary)!important;border-radius:14px}
+}

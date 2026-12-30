@@ -355,20 +355,13 @@ export default function Home({
         );
     } catch {}
   }, [loadedKey, cartKey, cart]);
-  const [likes, setLikes] = useState<string[]>([]);
   const [shareMsg, setShareMsg] = useState("");
-  const likesKey = "favorites:" + tenantSlug;
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(likesKey) || "[]");
-      if (Array.isArray(saved))
-        setLikes(saved.filter((x) => typeof x === "string"));
-    } catch {}
     const item = initialData.products.find(
       (p: Product) => location.hash === "#item-" + p._id,
     );
     if (item) openProduct(item);
-  }, [likesKey]);
+  }, [initialData.products]);
   useEffect(() => {
     if (!selectedProduct) return;
     const before = document.body.style.overflow;
@@ -388,28 +381,6 @@ export default function Home({
         );
     };
   }, [selectedProduct]);
-  function favorite(p: Product, detail = false) {
-    const active = likes.includes(p._id);
-    return (
-      <button
-        className={detail ? "detail-favorite-action" : "item-heart"}
-        aria-pressed={active}
-        aria-label={"مفضلة · " + p.name}
-        onClick={(e) => {
-          e.stopPropagation();
-          const next = active
-            ? likes.filter((id) => id !== p._id)
-            : [...likes, p._id];
-          setLikes(next);
-          try {
-            localStorage.setItem(likesKey, JSON.stringify(next));
-          } catch {}
-        }}
-      >
-        <Heart size={20} fill={active ? "currentColor" : "none"} />
-      </button>
-    );
-  }
   async function shareItem(p: Product) {
     const url = location.origin + location.pathname + "#item-" + p._id;
     try {
@@ -976,7 +947,6 @@ export default function Home({
                       <span>{restaurantName}</span>
                     </div>
                   )}
-                  {favorite(p)}
                   <span className="food-tag">{p.category}</span>
                 </div>
                 <div className="food-info">
@@ -1311,7 +1281,6 @@ export default function Home({
               >
                 <Share2 size={20} />
               </button>
-              {favorite(selectedProduct, true)}
               <span role="status">{shareMsg}</span>
             </div>
             <div className="product-detail-photo">
