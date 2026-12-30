@@ -1289,7 +1289,7 @@ export default function Home({
                   src={selectedProduct.imageUrl}
                   alt={selectedProduct.name}
                   style={{
-                    objectFit: selectedProduct.imageFit === "contain" ? "contain" : "cover",
+                    objectFit: "contain",
                     objectPosition: selectedProduct.imagePosition || "50% 50%",
                   }}
                 />
