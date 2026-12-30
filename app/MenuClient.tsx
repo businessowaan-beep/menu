@@ -23,6 +23,9 @@ import {
   Globe,
   Home as HomeIcon,
   Grid2X2,
+  House,
+  LayoutGrid,
+  ShoppingCart,
   Info,
   MapPin,
 } from "lucide-react";
@@ -1113,9 +1116,14 @@ export default function Home({
             </span>
             <span>السلة</span>
           </button>
-          {mapHref && initialData.showMap && (
+          {mapHref && initialData.showMap ? (
             <a href={mapHref} target="_blank" rel="noopener noreferrer">
-              <MapPin size={22} />
+              <MapPin size={19} strokeWidth={1.8} />
+              <span>الموقع</span>
+            </a>
+          ) : (
+            <a href="#store-info" onClick={(event) => { event.preventDefault(); document.getElementById("store-info")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+              <MapPin size={19} strokeWidth={1.8} />
               <span>الموقع</span>
             </a>
           )}
@@ -1215,7 +1223,7 @@ export default function Home({
                 {selectedProduct.category}
               </span>
               <h2>{selectedProduct.name}</h2>
-              <p>{selectedProduct.category || restaurantName}</p>
+              <p>{selectedProduct.description || selectedProduct.category || restaurantName}</p>
               <div className="product-detail-bottom">
                 <div className="food-price">
                   <strong>
@@ -1296,6 +1304,9 @@ export default function Home({
             <div className="cart-lines">
               {cart.map((x) => (
                 <div className="cart-line" key={x.key}>
+                  <div className="cart-line-photo">
+                    {x.product.imageUrl ? <img src={x.product.imageUrl} alt={x.product.name} /> : <Utensils size={20} />}
+                  </div>
                   <div className="cart-line-copy">
                     <b>{x.product.name}</b>
                     <small>
