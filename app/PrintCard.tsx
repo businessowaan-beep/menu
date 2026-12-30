@@ -71,15 +71,24 @@ async function renderCard(qr: string, url: string, s: Store) {
       ctx.stroke();
     }
   ctx.restore();
+  if (s.logoUrl) {
+    box(584,49,332,332,76,"#ee972f");
+    box(594,59,312,312,67,"#fff");
+  }
   if (logo) {
-    const scale = Math.min(465 / logo.width, 245 / logo.height);
+    const scale = Math.min(296 / logo.width, 296 / logo.height);
     const w = logo.width * scale,
       h = logo.height * scale;
-    ctx.drawImage(logo, 750 - w / 2, 204 - h / 2, w, h);
-  } else {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(602,67,296,296,58);
+    ctx.clip();
+    ctx.drawImage(logo, 750 - w / 2, 215 - h / 2, w, h);
+    ctx.restore();
+  } else if (!s.logoUrl) {
     box(630, 186, 240, 16, 8, base);
   }
-  line(s.restaurantName, 443, 94);
+  line(s.restaurantName, 478, 86);
   line("امسح الرمز لتصفّح القائمة", 566, 62, false);
   box(228, 646, 1044, 1044, 68, base);
   box(239, 657, 1022, 1022, 60, "#fff");
@@ -140,7 +149,7 @@ export function PrintCard({
       const logo = d.createElement("img");
       logo.src = store.logoUrl;
       logo.style.cssText =
-        "position:absolute;top:3.8%;left:34.5%;width:31%;height:11.7%;object-fit:contain;background:#fffaf2";
+        "position:absolute;top:3.19%;left:40.13%;width:19.74%;height:14.1%;object-fit:contain;background:white;border-radius:20%";
       figure.append(logo);
     }
     Promise.allSettled(Array.from(d.images).map((img) => img.decode())).then(
@@ -169,12 +178,12 @@ export function PrintCard({
                 alt=""
                 style={{
                   position: "absolute",
-                  top: "3.8%",
-                  left: "34.5%",
-                  width: "31%",
-                  height: "11.7%",
+                  top: "3.19%",
+                  left: "40.13%",
+                  width: "19.74%",
+                  height: "14.1%",
                   objectFit: "contain",
-                  background: "#fffaf2",
+                  background: "white",borderRadius:"20%",
                 }}
               />
             )}

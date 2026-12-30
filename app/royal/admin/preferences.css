@@ -1,0 +1,67 @@
+.store-preferences {
+  min-width: 0;
+  --tab-accent: var(--admin-primary, #a67c45);
+}
+.store-preferences .preference-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding-block: 10px 18px;
+  border-bottom: 1px solid #9284773d;
+  margin-bottom: 16px;
+}
+.store-preferences .preference-switch button {
+  border: 1px solid #92847742;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 9px 15px;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+}
+.store-preferences .preference-switch button[aria-pressed=true] {
+  background: var(--admin-header-bg,#201b15);
+  color: var(--admin-header-text,#fff);
+  border-color: var(--tab-accent);
+}
+.store-preferences .preference-panel[hidden],
+.store-preferences .preference-select { display: none !important; }
+.store-preferences :is(.preference-panel,.paper-settings,.operation-preferences) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 12px;
+}
+.store-preferences .preference-panel > .field { margin: 0; }
+.store-preferences .operation-preferences label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.store-preferences .operation-preferences :is(select,input:not([type=checkbox])) {
+  border: 1px solid #92847766;
+  border-radius: 10px;
+  padding: 9px;
+  max-width: 100%;
+  min-width: 0;
+}
+.store-preferences .preferences-save {
+  margin-top: 18px;
+  border-top: 1px solid #92847740;
+  padding-top: 12px;
+}
+@media (max-width:760px) {
+  .store-preferences .preference-switch { display:none; }
+  .store-preferences .preference-select {
+    display:grid !important;
+    gap:6px;
+    margin-bottom: 12px;
+  }
+  .store-preferences .preference-select select {
+    font-size:16px;
+    min-height:48px;
+    border:1px solid var(--tab-accent);
+  }
+}

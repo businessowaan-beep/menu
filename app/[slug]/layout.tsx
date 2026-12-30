@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import {getDb} from "@/lib/db";
 import { notFound } from "next/navigation";
 import { getActiveTenant } from "@/lib/tenant";
 
@@ -20,6 +21,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function StoreSlugLayout({ children, params }: { children: React.ReactNode; params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const tenant = await getActiveTenant(slug);
-  if (!tenant) notFound();
+  if (!tenant && !(await (await getDb()).collection("tenants").findOne({aliases:slug}))) notFound();
   return children;
 }

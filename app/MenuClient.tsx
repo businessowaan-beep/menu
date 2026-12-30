@@ -409,14 +409,47 @@ export default function Home({
     setSelectedProduct(p);
     setDetailQty(1);
   }
-  function add(p: Product, selection: number[][] = [], note = "") {
+  function flyToCart(source: HTMLElement, product: Product) {
+    if (!source.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const origin = source.getBoundingClientRect();
+    requestAnimationFrame(() => {
+      const target = Array.from(document.querySelectorAll<HTMLElement>(".nav-cart-icon, .cart-dock-icon, .header-bag"))
+        .find(el => el.offsetWidth && el.getBoundingClientRect().top < innerHeight && el.getBoundingClientRect().bottom > 0);
+      if (!target) return;
+      const end = target.getBoundingClientRect();
+      const x = origin.left + origin.width / 2, y = origin.top + origin.height / 2;
+      const dx = end.left + end.width / 2 - x, dy = end.top + end.height / 2 - y;
+      const dot = document.createElement("div");
+      dot.setAttribute("aria-hidden","true");
+      dot.style.cssText = "position:fixed;pointer-events:none;z-index:9999;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#fff;color:#801628;border:2px solid white;box-shadow:0 4px 12px #0003;font: bold 26px/40px sans-serif;text-align:center";
+      dot.style.left = x-22+"px";
+      dot.style.top = y-22+"px";
+      if(product.imageUrl){
+        const img = new Image();
+        img.src = product.imageUrl;
+        img.style.cssText = "width:100%;height:100%;object-fit:cover";
+        dot.append(img);
+      } else dot.textContent="+";
+      document.body.append(dot);
+      const flight = dot.animate([{}, { transform:"translate("+dx*.45+"px,"+(dy*.4-60)+"px) scale(.9)" },
+        {transform:"translate("+dx+"px,"+dy+"px) scale(.28)",opacity:.45}],{duration:510,easing:"ease-in-out"});
+      flight.oncancel=()=>dot.remove();
+      flight.onfinish=()=>{
+        dot.remove();
+        target.animate([{scale:"1"},{scale:"1.25"},{scale:"1"}],220);
+      };
+    });
+  }
+  function add(p: Product, selection: number[][] = [], note = "", source?: HTMLElement, amount=1) {
     const line = priced(p, selection);
     if (!line || !available(p)) return;
     const key = JSON.stringify([p._id, selection, note]);
+    if(cart.find(x=>x.key===key)?.qty===50) return;
+    if(source) flyToCart(source,p);
     setCart((a) =>
       a.some((x) => x.key === key)
         ? a.map((x) =>
-            x.key === key ? { ...x, qty: Math.min(50, x.qty + 1) } : x,
+            x.key === key ? { ...x, qty: Math.min(50, x.qty + amount) } : x,
           )
         : [
             ...a,
@@ -426,7 +459,7 @@ export default function Home({
               note,
               choices: line.choices,
               product: { ...p, price: line.price },
-              qty: 1,
+              qty: Math.min(amount,50),
             },
           ],
     );
@@ -653,14 +686,14 @@ export default function Home({
               <MapPin size={21} />
             </a>
           )}
-          <button
+          {(!modern || !initialData.showBottomNav) && (<button
             className="header-bag"
             aria-label="فتح السلة"
             onClick={() => setCartOpen(true)}
           >
             <ShoppingBag size={27} />
             {count > 0 && <i>{count}</i>}
-          </button>
+          </button>)}
           <a className="call-button" href={"tel:" + contact}>
             <Phone size={17} />
             <span>اتصل بنا</span>
@@ -736,7 +769,7 @@ export default function Home({
                   key={c}
                   className={
                     "category-chip " +
-                    (c === "الكل" ? "category-chip-all " : "") +
+                    (c === "الكل" ? "category-chip-first " : "") +
                     (cat === c ? "selected" : "")
                   }
                   aria-pressed={cat === c}
@@ -836,7 +869,7 @@ export default function Home({
                         e.stopPropagation();
                         p.groups?.length || p.allergens
                           ? openProduct(p)
-                          : add(p);
+                          : add(p, [], "", e.currentTarget);
                       }}
                     >
                       <Plus size={17} />
@@ -1124,8 +1157,7 @@ export default function Home({
                 key={selectedProduct._id}
                 p={selectedProduct}
                 add={(s, n) => {
-                  for (let i = 0; i < detailQty; i++)
-                    add(selectedProduct, s, n);
+                  add(selectedProduct,s,n,document.querySelector<HTMLElement>(".item-buy .add-button")??undefined,detailQty);
                   setSelectedProduct(null);
                 }}
               />

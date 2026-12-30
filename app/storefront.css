@@ -564,3 +564,25 @@
     }
   }
 }
+
+.app-page.mobile-store[data-storefront-version="signature-v3"] {
+  .category-rail {
+    direction: rtl;
+    justify-content: flex-start !important;
+  }
+  .category-rail .category-chip-first { order: -1 !important; }
+  @media(max-width:760px) {
+    .app-header-inner .brand-lockup > div strong {
+      font-size: clamp(16px,4.75vw,19px) !important;
+      line-height: 1.25 !important;
+      text-align:center;
+    }
+    .signature-hero { height:var(--mobile-banner-height,55vw) !important; min-height:0 !important; }
+    .store-bottom-nav > :is(a,button) > span:last-child {
+      display:block !important;
+      font-size:12px !important;
+      line-height:1.45;
+      font-weight:700;
+    }
+  }
+}

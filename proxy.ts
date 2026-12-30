@@ -1,7 +1,7 @@
 import {NextRequest,NextResponse} from "next/server";
 
 import {isPlatformHost,hostOf} from "@/lib/hosts";
-export async function middleware(req:NextRequest){
+export async function proxy(req:NextRequest){
  const host=hostOf(req);
  if(isPlatformHost(host))return NextResponse.next();
  const path=req.nextUrl.pathname;

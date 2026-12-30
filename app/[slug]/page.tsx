@@ -66,7 +66,7 @@ export default async function StorePage({
       db.collection("settings").findOne({ tenantId: slug }),
       db
         .collection("categories")
-        .find({ tenantId: slug, active: { $ne: false } })
+        .find({ tenantId: slug })
         .sort({ sortOrder: 1, name: 1 })
         .toArray(),
     ]);
@@ -94,7 +94,7 @@ export default async function StorePage({
     imageFit: String(p.imageFit || "cover"),
   }));
   const names = categories.length
-      ? categories.map((c) => String(c.name))
+      ? categories.filter(c=>c.active!==false).map((c) => String(c.name))
       : Array.from(new Set(rows.map((p) => p.category))),
     socialLinks = {
       facebook: "",
@@ -108,7 +108,7 @@ export default async function StorePage({
     <MenuClient
       tenantSlug={slug}
       initialData={{
-        categoryImages:Object.fromEntries(categories.filter(c=>c.imageUrl).map(c=>[c.name,c.imageUrl])),promotions: await enabled(slug, "promotions"),
+        categoryImages:Object.fromEntries(categories.filter(c=>c.active!==false&&c.imageUrl).map(c=>[c.name,c.imageUrl])),promotions: await enabled(slug, "promotions"),
         storefrontStyle:
           settings?.storefrontLayoutVersion === 2
             ? settings?.storefrontStyle || "mobile"
@@ -126,7 +126,7 @@ export default async function StorePage({
           settings?.storefrontLayoutVersion === 2
             ? settings?.showBottomNav !== false
             : true,
-        products: rows,
+        products: rows.filter(p=>!categories.length||names.includes(p.category)),
         categories: names,
         whatsappPhone: settings?.whatsappPhone || "",
         contactPhone: settings?.contactPhone || "",

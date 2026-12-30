@@ -1,0 +1,362 @@
+module.exports = async ({
+  t,
+  db,
+  base,
+  a,
+  b,
+  root,
+  assert,
+  QR,
+  password,
+  username,
+  call,
+  p,
+  data,
+}) => {
+  await t.test("responsive store and sidebar", async () => {
+    require("fs").mkdirSync("test-results", { recursive: true });
+    const browser = await require("playwright").chromium.launch({
+      channel: process.env.CHROME_CHANNEL || undefined,
+      headless: true,
+    });
+    try {
+      const page = await browser.newPage();
+      page.setDefaultTimeout(5000);
+      page.on("pageerror", (e) => console.log("ui error", e.message));
+      await db
+        .collection("settings")
+        .updateOne(
+          { tenantId: "alpha" },
+          {
+            $set: {
+              mapUrl: "https://maps.google.com/?q=Amman",
+              showMap: true,
+              storefrontStyle: "mobile",
+              storefrontLayoutVersion: 2,
+            },
+          },
+        );
+
+      const pic = "/haven-room.webp";
+      await db
+        .collection("settings")
+        .updateOne(
+          { tenantId: "alpha" },
+          {
+            $set: {
+              restaurantName: "كعك وبيض تيمور",
+              bannerUrl: pic,
+              logoUrl: pic,
+              introTitle: "كعك وبيض",
+              introDescription: "صباحك أطيب مع كعكنا الطازج",
+            },
+          },
+        );
+      await db
+        .collection("products")
+        .updateMany(
+          { tenantId: "alpha" },
+          {
+            $set: {
+              imageUrl: pic,
+              name: "كعك بالبيض",
+              description: "بيض طازج وكعك محمص",
+            },
+          },
+        );
+      for (const name of ["المشروبات", "الكعك", "الإضافات"]) {
+        await a.admin("categories", { name });
+        await a.admin("products", {
+          name: "كعك بالفلافل " + name,
+          category: name,
+          price: 1.25,
+        });
+        await db
+          .collection("products")
+          .updateMany(
+            { tenantId: "alpha", category: name },
+            { $set: { imageUrl: pic } },
+          );
+      }
+
+      await db
+        .collection("products")
+        .updateMany(
+          { tenantId: "alpha" },
+          {
+            $set: {
+              groups: [
+                {
+                  name: "إضافات",
+                  min: 1,
+                  max: 1,
+                  options: [{ name: "جبنة", price: 0.5 }],
+                },
+              ],
+            },
+          },
+        );
+      await page.goto(base + "/alpha");
+      for (const width of [390, 768, 1366]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.locator(".food-card").first().waitFor();
+        assert.equal(
+          await page.evaluate(() => document.body.scrollWidth),
+          width,
+        );
+        console.log(
+          width,
+          await page.evaluate(() => [
+            document.body.scrollWidth,
+            document.querySelectorAll('a[href*="maps.google"]').length,
+          ]),
+        );
+        await page.waitForTimeout(500);
+        await page.screenshot({ path: "test-results/store" + width + ".png" });
+        await page.locator(".food-card h3").first().click();
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: "test-results/detail" + width + ".png" });
+        await page.locator(".product-detail-close").click();
+      }
+
+      assert.equal(await page.locator(".slide-controls").count(), 0);
+      await db
+        .collection("settings")
+        .updateOne(
+          { tenantId: "alpha" },
+          { $set: { bannerSlides: [pic + "?second"] } },
+        );
+      await page.setViewportSize({ width: 390, height: 830 });
+      await page.reload();
+      await page.locator(".slide-controls").waitFor();
+      await page.waitForFunction(
+        () =>
+          document
+            .querySelector(".signature-hero-image")
+            .src.includes("?second"),
+        null,
+        { timeout: 8000 },
+      );
+      await page.getByLabel("إيقاف الشرائح").click();
+      await page.getByLabel("صورة 1", { exact: true }).click();
+      assert.equal(
+        await page.locator(".signature-hero-image").getAttribute("src"),
+        pic,
+      );
+      console.log("single banner and carousel passed");
+      await page.locator(".food-card .item-heart").first().click();
+      await page.locator(".food-card h3").first().click();
+      await page
+        .locator(".product-detail-content input[type=checkbox]")
+        .first()
+        .check();
+      await page.getByPlaceholder("ملاحظة للصنف").fill("بدون ملح");
+      await page.getByLabel("زيادة الكمية").click();
+      await page.locator(".item-buy .add-button").click();
+      await page.locator(".nav-cart-icon i").waitFor();
+      await page.reload();
+      await page.locator(".nav-cart-icon i").waitFor();
+      assert.equal(await page.locator(".nav-cart-icon i").innerText(), "2");
+      assert.equal(
+        await page
+          .locator(".food-card .item-heart")
+          .first()
+          .getAttribute("aria-pressed"),
+        "true",
+      );
+      await page.goto(base + "/beta");
+      await page.locator(".food-card").first().waitFor();
+      assert.equal(await page.locator(".nav-cart-icon i").count(), 0);
+      await page.goto(base + "/alpha");
+      await page.locator(".nav-cart-icon i").waitFor();
+      await page.locator(".nav-cart-icon").click();
+      const item = await page.locator(".cart-line").innerText();
+      assert.match(item, /جبنة/);
+      assert.match(item, /بدون ملح/);
+      console.log("cart restored", item);
+      await page.getByPlaceholder("اكتب اسمك").fill("QA Test");
+      await page.getByPlaceholder("07XXXXXXXX").fill("0790000000");
+      const addr = page.getByPlaceholder(/المنطقة، الشارع/);
+      if (await addr.count()) await addr.fill("Amman test address");
+      await page.getByRole("button", { name: /تأكيد الطلب/ }).click();
+      await page.waitForURL("**/order/track/**");
+      assert.equal(
+        await page.evaluate(() => localStorage.getItem("menu:cart:v1:alpha")),
+        null,
+      );
+      console.log("cart cleared on success");
+
+      await page
+        .context()
+        .addCookies([
+          {
+            name: a.cookie.split("=")[0],
+            value: a.cookie.slice(a.cookie.indexOf("=") + 1),
+            url: base,
+          },
+        ]);
+      await p(
+        {
+          slug: "alpha",
+          overrides: {
+            printing: true,
+            kds: true,
+            reviews: true,
+            promotions: true,
+          },
+        },
+        "PATCH",
+      );
+      for (const tab of ["overview", "orders"]) {
+        await page.goto(base + "/alpha/admin?tab=" + tab);
+        await page.locator(".admin-table-wrap").first().waitFor();
+        assert.equal(
+          await page
+            .getByText(
+              /تفعيل العروض|تفعيل شاشة المطبخ|تفعيل التقييمات|إعدادات الطباعة|اختبار الصوت/,
+            )
+            .count(),
+          0,
+        );
+      }
+      await page.goto(base + "/alpha/admin?tab=settings");
+      const choice = page.locator(".preference-select select");
+      await choice.waitFor();
+      await choice.locator("option[value=kds]").waitFor({ state: "attached" });
+      const name = page.locator(".preference-panel:visible input").first();
+      await name.fill("متجر تجريبي");
+      for (const value of await choice
+        .locator("option")
+        .evaluateAll((options) => options.map((o) => o.value))) {
+        await choice.selectOption(value);
+        assert.equal(
+          await page.locator(".preference-panel:visible").count(),
+          1,
+        );
+        assert.equal(
+          await page.evaluate(() => document.body.scrollWidth),
+          390,
+          value,
+        );
+        if (value === "printing")
+          await page.screenshot({ path: "test-results/settings.png" });
+      }
+      await choice.selectOption("identity");
+      assert.equal(await name.inputValue(), "متجر تجريبي");
+      await page.setViewportSize({ width: 1366, height: 800 });
+      await page
+        .locator(".preference-switch")
+        .getByText("التقييمات", { exact: true })
+        .click();
+      const saved = page.waitForResponse(
+        (r) =>
+          r.url().endsWith("/api/admin/tools") &&
+          r.request().method() === "POST",
+      );
+      await page.getByLabel("تفعيل التقييمات").click();
+      assert.equal((await saved).status(), 200);
+      assert.equal((await a.admin("tools")).config.reviews, true);
+      await page.waitForFunction(
+        () =>
+          document.querySelector(".preference-panel:not([hidden]) input")
+            ?.checked,
+      );
+      await page.screenshot({ path: "test-results/tabs.png" });
+      await page.setViewportSize({ width: 390, height: 830 });
+      await page.goto(base + "/alpha/admin?tab=qr");
+      await page.getByText("إنشاء رمز QR", { exact: true }).first().click();
+      const download = page.waitForEvent("download");
+      await page.getByText("تحميل البطاقة PNG").click();
+      await (await download).saveAs("test-results/qrtest.png");
+      const PNG = require("pngjs").PNG;
+      const picData = PNG.sync.read(
+        require("fs").readFileSync("test-results/qrtest.png"),
+      );
+      const expected = PNG.sync.read(
+        await QR.toBuffer("https://qmenu.com.de/alpha", {
+          width: 900,
+          margin: 3,
+          color: { dark: "#11100e", light: "#ffffff" },
+        }),
+      );
+      assert.equal(picData.width, 1500);
+      assert.equal(picData.height, 2100);
+      for (let i = 0; i < 900; i++) {
+        const j = ((718 + i) * 1500 + 300) * 4;
+        assert.ok(
+          picData.data
+            .subarray(j, j + 3600)
+            .equals(expected.data.subarray(i * 3600, (i + 1) * 3600)),
+        );
+      }
+      const popup = page.waitForEvent("popup");
+      await page.getByText("طباعة البطاقة / حفظ PDF").click();
+      const preview = await popup;
+      await preview.locator("figure img").first().waitFor();
+      const printCopy = await browser.newPage();
+      await printCopy.setContent(await preview.content());
+      await printCopy.pdf({ path: "test-results/testqr.pdf", format: "A4" });
+      await printCopy.close();
+      await preview.close();
+      console.log("QR PNG exact pixel match and A4 PDF");
+      await page.setViewportSize({ width: 1366, height: 800 });
+      await page
+        .context()
+        .addCookies([
+          {
+            name: root.split("=")[0],
+            value: root.slice(root.indexOf("=") + 1),
+            url: base,
+          },
+        ]);
+      await page.goto(base + "/?tab=stores");
+      const side = page.locator(".haven-desktop-sidebar");
+      await side.waitFor();
+      for (let i = 0; i < 2; i++) {
+        await page
+          .locator(".haven-content")
+          .evaluate((el) => (el.style.minHeight = "2500px"));
+        await page.evaluate(() => window.scrollTo(0, 700));
+        await page.waitForTimeout(500);
+        console.log(
+          "scroll",
+          await page.evaluate(() => scrollY),
+          await side.boundingBox(),
+        );
+        await page.locator(".haven-collapse-trigger").click();
+      }
+      for (const width of [1366, 390]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(base + "/?tab=stores");
+        await page
+          .getByRole("button", { name: "إنشاء متجر جديد" })
+          .first()
+          .click();
+        await page
+          .getByPlaceholder("اسم المتجر", { exact: true })
+          .fill("qa" + width);
+        await page.getByPlaceholder("my-store").fill("qa" + width);
+        await page
+          .getByLabel("اسم المستخدم", { exact: true })
+          .fill("manager" + width);
+        await page.getByPlaceholder("10 أحرف على الأقل").fill(password);
+        await page
+          .getByRole("button", { name: "إنشاء المتجر", exact: true })
+          .click();
+        await page.waitForURL(/tab=stores/);
+        await page
+          .getByText("تم إنشاء المتجر بنجاح", { exact: true })
+          .first()
+          .waitFor();
+        await page
+          .locator(".haven-store")
+          .filter({ hasText: "qa" + width })
+          .first()
+          .waitFor();
+        console.log("Creation returned with notice", width);
+      }
+    } finally {
+      await browser.close();
+    }
+  });
+};

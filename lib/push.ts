@@ -15,7 +15,7 @@ const messages: Record<PushStatus, { title: string; body: string }> = {
 export async function sendOrderStatusPush(subscription: unknown, status: string, orderNumber: string, fulfillmentType?: string) {
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
-  if (!publicKey || !privateKey || !subscription || !(status in messages)) return;
+  if (!publicKey || !privateKey || !subscription || !(status in messages)) return false;
   const message = { ...messages[status as PushStatus] };
   if (status === "ready" && fulfillmentType === "delivery") {
     message.title = "طلبك جاهز وانطلق للتوصيل 🛵";
@@ -30,8 +30,10 @@ export async function sendOrderStatusPush(subscription: unknown, status: string,
       url: "/",
       orderNumber,
     }));
+    return true;
   } catch (error: any) {
-    if (error?.statusCode === 404 || error?.statusCode === 410) return;
-    console.error("Order push notification failed", error?.statusCode || error?.message || error);
+    if (error?.statusCode === 404 || error?.statusCode === 410) return false;
+    console.error("Order push notification failed", error?.statusCode);
+    return false;
   }
 }

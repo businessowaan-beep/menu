@@ -6,3 +6,7 @@ out
 .vercel
 *.log
 .DS_Store
+
+next-env.d.ts
+tsconfig.tsbuildinfo
+test-results/

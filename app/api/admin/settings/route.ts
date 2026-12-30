@@ -1,3 +1,4 @@
+import {loggedWrite} from "@/lib/activity"
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { getAdminTenantId } from "@/lib/auth";
@@ -203,12 +204,12 @@ export async function PATCH(req: NextRequest) {
       { status: 400 },
     );
   const db = await getDb();
-  await db
+  await loggedWrite(db,tenantId,"settings_update",{},session=>db
     .collection("settings")
     .updateOne(
       { tenantId },
       { $set: set, $setOnInsert: { _id: "settings:" + tenantId, tenantId } },
-      { upsert: true },
-    );
+      { upsert: true, session },
+    ));
   return NextResponse.json({ ok: true });
 }

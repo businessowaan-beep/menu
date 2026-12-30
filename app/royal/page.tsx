@@ -1,3 +1,5 @@
+import {getActiveTenant} from "@/lib/tenant"
+import {notFound} from "next/navigation"
 import { enabled } from "@/lib/access";
 import MenuClient from "../MenuClient";
 import { getDb } from "@/lib/db";
@@ -48,6 +50,7 @@ export default async function Page() {
         </section>
       </main>
     );
+  if(!await getActiveTenant("royal"))notFound();
   try {
     const db = await getDb();
     const [products, settings, categories] = await Promise.all([
@@ -77,7 +80,7 @@ export default async function Page() {
       db.collection("settings").findOne({ tenantId: "royal" }),
       db
         .collection("categories")
-        .find({ tenantId: "royal", active: { $ne: false } })
+        .find({ tenantId: "royal" })
         .sort({ sortOrder: 1, name: 1 })
         .toArray(),
     ]);
@@ -103,7 +106,7 @@ export default async function Page() {
       imageFit: String(p.imageFit || "cover"),
     }));
     const categoryNames = categories.length
-      ? categories.map((c) => String(c.name))
+      ? categories.filter(c=>c.active!==false).map((c) => String(c.name))
       : Array.from(new Set(rows.map((p) => p.category)));
     const socialLinks = {
       ...defaultSocialLinks,
@@ -112,7 +115,7 @@ export default async function Page() {
     return (
       <MenuClient
         initialData={{
-          categoryImages:Object.fromEntries(categories.filter(c=>c.imageUrl).map(c=>[c.name,c.imageUrl])),promotions: await enabled("royal", "promotions"),
+          categoryImages:Object.fromEntries(categories.filter(c=>c.active!==false&&c.imageUrl).map(c=>[c.name,c.imageUrl])),promotions: await enabled("royal", "promotions"),
           storefrontStyle:
             settings?.storefrontLayoutVersion === 2
               ? settings?.storefrontStyle || "mobile"
@@ -130,7 +133,7 @@ export default async function Page() {
             settings?.storefrontLayoutVersion === 2
               ? settings?.showBottomNav !== false
               : true,
-          products: rows,
+          products: rows.filter(p=>!categories.length||categoryNames.includes(p.category)),
           categories: categoryNames,
           whatsappPhone:
             settings?.whatsappPhone ||

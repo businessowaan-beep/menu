@@ -22,7 +22,7 @@ export async function PATCH(req:NextRequest){if(!await isSuperAdmin())return Nex
 export async function DELETE(req:NextRequest){
  if(!await isSuperAdmin())return new Response(null,{status:401})
  const b=await req.json().catch(()=>null),slug=b?.slug
- if(typeof slug!=="string"||!slug||slug==="royal"||typeof b.name!=="string"||!b.name)return new Response(null,{status:400})
+ if(typeof slug!=="string"||!slug||typeof b.name!=="string"||!b.name)return new Response(null,{status:400})
  const db=await getDb(),session=db.client.startSession()
  try{
  const ok=await session.withTransaction(async()=>{

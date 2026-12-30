@@ -19,7 +19,8 @@ import {
   Menu,
   X,
 } from "lucide-react";
-import { Operations } from "@/app/Operations";
+import "./preferences.css";
+import { Operations, OperationSettings } from "@/app/Operations";
 import { EditOptions } from "@/app/Options";
 import type { Extras } from "@/lib/options";
 type Product = Extras & {
@@ -48,6 +49,7 @@ type Order = {
   fulfillmentType?: string;
   deliveryAddress?: string;
   tableNumber?: string;
+  paymentStatus?: string;
   paymentMethod?: string;
   items?: {
     choices?: string[];
@@ -158,6 +160,11 @@ export default function Admin({
     [reportData, RD] = useState<any>(null),
     [reportBusy, RB] = useState(false),
     [soundEnabled, SE] = useState(false),
+    [repeat, setRepeat] = useState(false),
+    [connection,setConnection]=useState(""),
+    [unseen,setUnseen]=useState<string[]>([]),
+    reminder=useRef(0),
+    [events,setEvents]=useState<any[]>([]),
     audioRef = useRef<AudioContext | null>(null),
     [audioNotice, AN] = useState(""),
     [saving, setSaving] = useState(false),
@@ -174,6 +181,11 @@ export default function Admin({
   }
   const [moreOpen, setMoreOpen] = useState(false),
     [productModal, setProductModal] = useState(false);
+  const [preference,setPreference]=useState("identity")
+  const operations=useStoreTools(tenantSlug,settings.restaurantName,logged);
+  const {tools,saveTool,printOrder}=operations
+  const sections=Object.entries({"identity":"بيانات المتجر","contact":"التواصل والموقع","appearance":"واجهة المتجر","colors":"الألوان","banner":"صور البانر","intro":"نص البانر","delivery":"استلام الطلبات","payment":"الدفع","alerts":"التنبيهات","promotions":"العروض والكوبونات","reviews":"التقييمات","printing":"الطباعة","kds":"شاشة المطبخ"}).filter(([id])=>!["promotions","reviews","printing","kds"].includes(id)||tools.features[id])
+  useEffect(()=>{if(!logged)setPreference("identity")},[logged])
   async function load() {
     const [p, o, s, k, cu] = await Promise.all([
       adminFetch("/api/admin/products", { cache: "no-store" }),
@@ -247,6 +259,7 @@ export default function Admin({
   }, [tenantSlug]);
   useEffect(() => {
     try {
+      setRepeat(localStorage.getItem("repeat:"+tenantSlug)==="on");
       SE(localStorage.getItem("sound:" + tenantSlug) === "on");
     } catch {}
     const resume = () => {
@@ -280,32 +293,34 @@ export default function Admin({
     }
   }
   useEffect(() => {
-    if (!logged) return;
+    if (!logged) {seenOrders.current=false;setUnseen([]);return}
     let active = true;
     let pending = false;
     const poll = () => {
       if (pending) return;
       pending = true;
       adminFetch("/api/admin/orders", { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : null))
+        .then(r=>{
+          if(!active)return null
+          if(r.status===401){L(false);E("انتهت الجلسة، سجّل الدخول مجدداً");return null}
+          if(!r.ok)throw Error()
+          return r.json()
+        })
         .then((d) => {
           if (!active || !d) return;
           const list = (d.orders || []) as Order[];
           const ids = new Set(list.map((o) => o._id));
-          if (
-            seenOrders.current &&
-            soundEnabled &&
-            list.some(
-              (o) => !knownOrderIds.current.has(o._id) && o.status === "new",
-            )
-          ) {
-            void ring();
+          setConnection("")
+          const fresh=list.filter(o=>o.status==="new"&&!knownOrderIds.current.has(o._id)).map(o=>o._id)
+          if(seenOrders.current){
+            setUnseen(old=>[...old.filter(id=>list.some(o=>o._id===id&&o.status==="new")),...fresh])
+            if(fresh.length&&soundEnabled){void ring();reminder.current=Date.now()}
           }
           knownOrderIds.current = ids;
           seenOrders.current = true;
           SO(list);
         })
-        .catch(() => {})
+        .catch(() => {if(active)setConnection("انقطع تحديث الطلبات، ستتم إعادة المحاولة تلقائياً")})
         .finally(() => {
           pending = false;
         });
@@ -317,6 +332,11 @@ export default function Admin({
       window.clearInterval(timer);
     };
   }, [logged, soundEnabled, tenantSlug]);
+  useEffect(()=>{
+    if(!repeat||!soundEnabled||!logged||!unseen.length||connection)return
+    const timer=setInterval(()=>{if(Date.now()-reminder.current>=30000){void ring();reminder.current=Date.now()}},3000)
+    return ()=>clearInterval(timer)
+  },[repeat,soundEnabled,logged,unseen.length,connection])
   function navigateTab(id: string) {
     setMoreOpen(false);
     T(id);
@@ -695,6 +715,8 @@ export default function Admin({
             </aside>
           </>
         )}
+        {connection&&<p role="alert">{connection}</p>}
+        {!!unseen.length&&<button className="primary" onClick={()=>{setUnseen([]);navigateTab("orders")}}>عرض الطلبات الجديدة ({unseen.length}) وإيقاف التذكير</button>}
         {tab === "overview" && (
           <>
             <div
@@ -721,7 +743,7 @@ export default function Admin({
                 slug={tenantSlug}
                 rows={orders.slice(0, 10)}
                 status={status}
-                restaurantName={settings.restaurantName}
+                operations={operations}
               />
             </section>
           </>
@@ -1338,29 +1360,8 @@ export default function Admin({
               }}
             >
               <h2>إدارة الطلبات</h2>
-              <label className="admin-field-label">
-                <input
-                  type="checkbox"
-                  checked={soundEnabled}
-                  onChange={(e) => {
-                    SE(e.target.checked);
-                    try {
-                      localStorage.setItem(
-                        "sound:" + tenantSlug,
-                        e.target.checked ? "on" : "off",
-                      );
-                    } catch {}
-                    if (e.target.checked) void ring();
-                  }}
-                />{" "}
-                تنبيه صوتي عند وصول طلب جديد
-              </label>
-              <button className="cat" onClick={ring}>
-                اختبار الصوت
-              </button>
               <strong aria-live="polite">
                 طلبات جديدة {orders.filter((o) => o.status === "new").length}{" "}
-                {audioNotice}
               </strong>
             </div>
             <p className="admin-muted">
@@ -1373,13 +1374,22 @@ export default function Admin({
               status={status}
               onDelete={deleteOrder}
               allowDelete
-              restaurantName={settings.restaurantName}
+              operations={operations}
             />
           </section>
         )}
         {tab === "reports" && (
           <section className="card">
-            <h2>تقارير المبيعات والطلبات</h2>
+            <details onToggle={async e=>{
+ if(!e.currentTarget.open)return
+ try{const r=await adminFetch("/api/admin/tools?mode=activity")
+ if(!r.ok)throw Error()
+ setEvents((await r.json()).items)}catch{E("تعذر جلب السجل")}
+}}>
+ <summary>سجل النشاطات · آخر ١٠٠ عملية</summary>
+ {events.map(x=><p key={x._id}>{new Date(x.createdAt).toLocaleString("ar-JO")} · {x.actor} · {({product_create:"إضافة صنف",product_update:"تعديل صنف",product_delete:"حذف صنف",category_update:"تعديل تصنيف",settings_update:"تعديل الإعدادات",order_status:"تحديث طلب",order_delete:"حذف طلب"} as Record<string,string>)[x.type]||x.type} {x.details?.orderNumber||x.details?.id} {x.details?.status} {x.details?.price!=null&&"السعر "+x.details.price}</p>)}
+ </details>
+ <h2>تقارير المبيعات والطلبات</h2>
             <div className="report-filters">
               <label>
                 من تاريخ
@@ -1431,7 +1441,7 @@ export default function Admin({
                       { cache: "no-store" },
                     );
                     if (!r.ok) throw Error("تعذر جلب التقرير");
-                    RD(await r.json());
+                    RD({...await r.json(),query:q.toString()});
                   } catch (e) {
                     E(e instanceof Error ? e.message : "خطأ");
                   } finally {
@@ -1444,12 +1454,20 @@ export default function Admin({
             </div>
             {reportData && (
               <>
-                {reportData.truncated && (
-                  <p>أحدث ٥٠٠٠ طلب فقط، اختر فترة أقصر للتقرير الكامل</p>
-                )}
+                <p>كل الطلبات {reportData.summary.allOrders} · المكتملة {reportData.summary.completed} · قيمة الأصناف {reportData.summary.gross.toFixed(3)} · الخصومات {reportData.summary.discounts.toFixed(3)}</p>
+{reportData.summary.ratings>0&&<p>متوسط التقييم {reportData.summary.averageRating.toFixed(2)} من ٥ · عدد التقييمات {reportData.summary.ratings}</p>}
+{reportData.pages>1&&<div>التفاصيل والطباعة والتصدير للصفحة {reportData.page} من {reportData.pages} · الإجماليات لكامل الفترة
+{[-1,1].map(n=><button key={n} className="cat" disabled={reportBusy||reportData.page+n<1||reportData.page+n>reportData.pages} onClick={async()=>{
+ RB(true)
+ try{
+ const r=await adminFetch("/api/admin/reports?"+reportData.query+"&page="+(reportData.page+n))
+ if(!r.ok)throw Error()
+ RD({...await r.json(),query:reportData.query})
+ }catch{E("تعذر تحميل الصفحة")}finally{RB(false)}
+}}>{n===1?"التالي":"السابق"}</button>)}</div>}
                 {reportData.analytics?.map((a: any) => (
                   <details key={a.label}>
-                    <summary>{a.label} · أعلى ١٠</summary>
+                    <summary>{a.label}</summary>
                     {a.rows.map(([v, n]: any) => (
                       <p key={v}>
                         {v} — {Number(n.toFixed(3))}
@@ -1527,7 +1545,7 @@ export default function Admin({
                             .map(
                               (v: any) =>
                                 quote +
-                                String(v ?? "").replaceAll(
+                                String(v ?? "").replace(/^([\s]*[=+@-])/, "'$1").replaceAll(
                                   quote,
                                   quote + quote,
                                 ) +
@@ -1598,132 +1616,17 @@ export default function Admin({
           </section>
         )}
         {tab === "settings" && (
-          <section className="card">
-            <h2>إعدادات المطعم</h2>
-            <div className="admin-social-settings">
-              <h3>تصميم واجهة المتجر والموقع</h3>
-              <label className="admin-field-label">
-                نمط الواجهة
-                <select
-                  className="field"
-                  value={settings.storefrontStyle || "mobile"}
-                  onChange={(e) =>
-                    SS({ ...settings, storefrontStyle: e.target.value })
-                  }
-                >
-                  <option value="mobile">Mobile App — واجهة تطبيق</option>
-                  <option value="classic">Classic — التصميم الحالي</option>
-                </select>
-              </label>
-              <label className="admin-field-label">
-                <input
-                  type="checkbox"
-                  checked={settings.showIntro !== false}
-                  onChange={(e) =>
-                    SS({ ...settings, showIntro: e.target.checked })
-                  }
-                />{" "}
-                إظهار النص فوق البانر
-              </label>
-              <label className="admin-field-label">
-                عنوان الترحيب
-                <input
-                  className="field"
-                  maxLength={80}
-                  value={settings.introTitle || ""}
-                  onChange={(e) =>
-                    SS({ ...settings, introTitle: e.target.value })
-                  }
-                />
-              </label>
-              <label className="admin-field-label">
-                وصف الترحيب
-                <input
-                  className="field"
-                  maxLength={160}
-                  value={settings.introDescription || ""}
-                  onChange={(e) =>
-                    SS({ ...settings, introDescription: e.target.value })
-                  }
-                />
-              </label>
-              <label className="admin-field-label">
-                ارتفاع البانر: {settings.bannerHeight || 230}px
-                <input
-                  type="range"
-                  min="120"
-                  max="420"
-                  value={settings.bannerHeight || 230}
-                  onChange={(e) =>
-                    SS({ ...settings, bannerHeight: Number(e.target.value) })
-                  }
-                />
-              </label>
-              <label className="admin-field-label">
-                عدد أعمدة المنتجات
-                <select
-                  className="field"
-                  value={settings.productColumns || 2}
-                  onChange={(e) =>
-                    SS({ ...settings, productColumns: Number(e.target.value) })
-                  }
-                >
-                  <option value={1}>عمود واحد</option>
-                  <option value={2}>عمودان</option>
-                </select>
-              </label>
-              <label className="admin-field-label">
-                <input
-                  type="checkbox"
-                  checked={settings.stickyCategories !== false}
-                  onChange={(e) =>
-                    SS({ ...settings, stickyCategories: e.target.checked })
-                  }
-                />{" "}
-                تثبيت التصنيفات في واجهة التطبيق
-              </label>
-              <label className="admin-field-label">
-                <input
-                  type="checkbox"
-                  checked={settings.showBottomNav !== false}
-                  onChange={(e) =>
-                    SS({ ...settings, showBottomNav: e.target.checked })
-                  }
-                />{" "}
-                إظهار شريط التنقل السفلي
-              </label>
-              <h3>موقع المتجر على الخريطة</h3>
-              <label className="admin-field-label">
-                رابط Google Maps — يظهر في أعلى المتجر وأسفل المنيو
-                <input
-                  className="field"
-                  type="url"
-                  value={settings.mapUrl || ""}
-                  placeholder="https://maps.app.goo.gl/..."
-                  onChange={(e) => SS({ ...settings, mapUrl: e.target.value })}
-                />
-              </label>
-              <label className="admin-field-label">
-                اسم الموقع أو الفرع
-                <input
-                  className="field"
-                  value={settings.mapLabel || ""}
-                  onChange={(e) =>
-                    SS({ ...settings, mapLabel: e.target.value })
-                  }
-                />
-              </label>
-              <label className="admin-field-label">
-                <input
-                  type="checkbox"
-                  checked={settings.showMap !== false}
-                  onChange={(e) =>
-                    SS({ ...settings, showMap: e.target.checked })
-                  }
-                />{" "}
-                إظهار الموقع للزبائن
-              </label>
-            </div>
+<section className="card store-preferences">
+<h2>إعدادات المتجر</h2>
+<div className="preference-switch" role="group" aria-label="أقسام الإعدادات">
+{sections.map(([id,label])=><button type="button" key={id} aria-pressed={preference===id} onClick={()=>{setPreference(id);E("")}}>{label}</button>)}
+</div>
+<label className="preference-select">قسم الإعدادات
+<select className="field" value={preference} onChange={e=>{setPreference(e.target.value);E("")}}>
+{sections.map(([id,label])=><option key={id} value={id}>{label}</option>)}
+</select></label>
+{tools.failure&&<p role="alert">تعذّر تحميل إعدادات التشغيل. <button className="cat" onClick={()=>saveTool()}>إعادة المحاولة</button></p>}
+<div className="preference-panel" hidden={preference!=="identity"}>
             <label className="admin-field-label">اسم المطعم</label>
             <input
               className="field"
@@ -1785,6 +1688,157 @@ export default function Admin({
               value={settings.website || ""}
               onChange={(e) => SS({ ...settings, website: e.target.value })}
             />
+</div>
+<div className="preference-panel" hidden={preference!=="contact"}>
+            <label className="admin-field-label">
+              رقم الاتصال الظاهر للزبائن
+            </label>
+            <input
+              className="field"
+              placeholder="0781776889"
+              value={settings.contactPhone}
+              onChange={(e) =>
+                SS({ ...settings, contactPhone: e.target.value })
+              }
+            />
+            <label className="admin-field-label">
+              رقم واتساب بصيغة دولية (أرقام فقط)
+            </label>
+            <input
+              className="field"
+              placeholder="9627XXXXXXXX"
+              value={settings.whatsappPhone}
+              onChange={(e) =>
+                SS({ ...settings, whatsappPhone: e.target.value })
+              }
+            /><div className="admin-social-settings">              <h3>موقع المتجر على الخريطة</h3>
+              <label className="admin-field-label">
+                رابط Google Maps — يظهر في أعلى المتجر وأسفل المنيو
+                <input
+                  className="field"
+                  type="url"
+                  value={settings.mapUrl || ""}
+                  placeholder="https://maps.app.goo.gl/..."
+                  onChange={(e) => SS({ ...settings, mapUrl: e.target.value })}
+                />
+              </label>
+              <label className="admin-field-label">
+                اسم الموقع أو الفرع
+                <input
+                  className="field"
+                  value={settings.mapLabel || ""}
+                  onChange={(e) =>
+                    SS({ ...settings, mapLabel: e.target.value })
+                  }
+                />
+              </label>
+              <label className="admin-field-label">
+                <input
+                  type="checkbox"
+                  checked={settings.showMap !== false}
+                  onChange={(e) =>
+                    SS({ ...settings, showMap: e.target.checked })
+                  }
+                />{" "}
+                إظهار الموقع للزبائن
+              </label></div>            <div className="admin-social-settings">
+              <h3>روابط التواصل الاجتماعي</h3>
+              <p className="admin-muted">
+                أضف رابط المنصة، وستظهر أيقونتها تلقائياً أسفل المنيو للزبائن.
+              </p>
+              {[
+                ["facebook", "Facebook"],
+                ["instagram", "Instagram"],
+                ["tiktok", "TikTok"],
+                ["youtube", "YouTube"],
+                ["snapchat", "Snapchat"],
+              ].map(([key, label]) => (
+                <label className="admin-field-label" key={key}>
+                  {label}
+                  <input
+                    className="field"
+                    type="url"
+                    placeholder={"https:// رابط " + label}
+                    value={(settings.socialLinks as any)?.[key] || ""}
+                    onChange={(e) =>
+                      SS({
+                        ...settings,
+                        socialLinks: {
+                          ...(settings.socialLinks as any),
+                          [key]: e.target.value,
+                        },
+                      })
+                    }
+                  />
+                </label>
+              ))}
+              <label className="admin-field-label">
+                الجملة التي تظهر بجانب أيقونات التواصل
+                <input
+                  className="field"
+                  maxLength={160}
+                  value={settings.socialMessage || ""}
+                  onChange={(e) =>
+                    SS({ ...settings, socialMessage: e.target.value })
+                  }
+                />
+              </label></div>
+</div>
+<div className="preference-panel" hidden={preference!=="appearance"}>
+            <div className="admin-social-settings">
+              <h3>تصميم واجهة المتجر والموقع</h3>
+              <label className="admin-field-label">
+                نمط الواجهة
+                <select
+                  className="field"
+                  value={settings.storefrontStyle || "mobile"}
+                  onChange={(e) =>
+                    SS({ ...settings, storefrontStyle: e.target.value })
+                  }
+                >
+                  <option value="mobile">Mobile App — واجهة تطبيق</option>
+                  <option value="classic">Classic — التصميم الحالي</option>
+                </select>
+              </label>              <label className="admin-field-label">
+                عدد أعمدة المنتجات
+                <select
+                  className="field"
+                  value={settings.productColumns || 2}
+                  onChange={(e) =>
+                    SS({ ...settings, productColumns: Number(e.target.value) })
+                  }
+                >
+                  <option value={1}>عمود واحد</option>
+                  <option value={2}>عمودان</option>
+                </select>
+              </label>
+              <label className="admin-field-label">
+                <input
+                  type="checkbox"
+                  checked={settings.stickyCategories !== false}
+                  onChange={(e) =>
+                    SS({ ...settings, stickyCategories: e.target.checked })
+                  }
+                />{" "}
+                تثبيت التصنيفات في واجهة التطبيق
+              </label>
+              <label className="admin-field-label">
+                <input
+                  type="checkbox"
+                  checked={settings.showBottomNav !== false}
+                  onChange={(e) =>
+                    SS({ ...settings, showBottomNav: e.target.checked })
+                  }
+                />{" "}
+                إظهار شريط التنقل السفلي
+              </label></div>            <label className="admin-field-label">النص الظاهر في الفوتر</label>
+            <input
+              className="field"
+              value={settings.footerText || ""}
+              onChange={(e) => SS({ ...settings, footerText: e.target.value })}
+            />
+</div>
+<div className="preference-panel" hidden={preference!=="colors"}>
             <div className="admin-theme-editor">
               <h3>
                 ألوان واجهة المتجر Signature — تطبق على الهيدر والبطاقات
@@ -1907,34 +1961,8 @@ export default function Admin({
                 </div>
               </div>
             </div>
-            <label className="admin-field-label">النص الظاهر في الفوتر</label>
-            <input
-              className="field"
-              value={settings.footerText || ""}
-              onChange={(e) => SS({ ...settings, footerText: e.target.value })}
-            />
-            <label className="admin-field-label">
-              رقم الاتصال الظاهر للزبائن
-            </label>
-            <input
-              className="field"
-              placeholder="0781776889"
-              value={settings.contactPhone}
-              onChange={(e) =>
-                SS({ ...settings, contactPhone: e.target.value })
-              }
-            />
-            <label className="admin-field-label">
-              رقم واتساب بصيغة دولية (أرقام فقط)
-            </label>
-            <input
-              className="field"
-              placeholder="9627XXXXXXXX"
-              value={settings.whatsappPhone}
-              onChange={(e) =>
-                SS({ ...settings, whatsappPhone: e.target.value })
-              }
-            />
+</div>
+<div className="preference-panel" hidden={preference!=="banner"}>
             <BannerEditor images={[settings.bannerUrl||"",...(settings.bannerSlides||[])]} change={list=>SS(prev=>({...prev,bannerUrl:list[0]||"",bannerSlides:list.slice(1)}))}/>
             {settings.bannerUrl && (
               <div className="admin-banner-crop-editor">
@@ -2084,7 +2112,52 @@ export default function Admin({
                 </button>
               </div>
             )}
-            <div className="admin-banner-style">
+</div>
+<div className="preference-panel" hidden={preference!=="intro"}>
+<div className="admin-social-settings">              <label className="admin-field-label">
+                <input
+                  type="checkbox"
+                  checked={settings.showIntro !== false}
+                  onChange={(e) =>
+                    SS({ ...settings, showIntro: e.target.checked })
+                  }
+                />{" "}
+                إظهار النص فوق البانر
+              </label>
+              <label className="admin-field-label">
+                عنوان الترحيب
+                <input
+                  className="field"
+                  maxLength={80}
+                  value={settings.introTitle || ""}
+                  onChange={(e) =>
+                    SS({ ...settings, introTitle: e.target.value })
+                  }
+                />
+              </label>
+              <label className="admin-field-label">
+                وصف الترحيب
+                <input
+                  className="field"
+                  maxLength={160}
+                  value={settings.introDescription || ""}
+                  onChange={(e) =>
+                    SS({ ...settings, introDescription: e.target.value })
+                  }
+                />
+              </label>
+              <label className="admin-field-label">
+                ارتفاع البانر: {settings.bannerHeight || 230}px
+                <input
+                  type="range"
+                  min="120"
+                  max="420"
+                  value={settings.bannerHeight || 230}
+                  onChange={(e) =>
+                    SS({ ...settings, bannerHeight: Number(e.target.value) })
+                  }
+                />
+              </label></div>            <div className="admin-banner-style">
               <h3>وضوح النص والظل فوق البانر</h3>
               <p className="admin-muted">
                 تحكم بدرجة التعتيم خلف الكتابة حتى تبقى واضحة فوق الصورة، واختر
@@ -2160,48 +2233,8 @@ export default function Admin({
                 <span>معاينة وضوح النص على البانر</span>
               </div>
             </div>
-            <div className="admin-social-settings">
-              <h3>روابط التواصل الاجتماعي</h3>
-              <p className="admin-muted">
-                أضف رابط المنصة، وستظهر أيقونتها تلقائياً أسفل المنيو للزبائن.
-              </p>
-              {[
-                ["facebook", "Facebook"],
-                ["instagram", "Instagram"],
-                ["tiktok", "TikTok"],
-                ["youtube", "YouTube"],
-                ["snapchat", "Snapchat"],
-              ].map(([key, label]) => (
-                <label className="admin-field-label" key={key}>
-                  {label}
-                  <input
-                    className="field"
-                    type="url"
-                    placeholder={"https:// رابط " + label}
-                    value={(settings.socialLinks as any)?.[key] || ""}
-                    onChange={(e) =>
-                      SS({
-                        ...settings,
-                        socialLinks: {
-                          ...(settings.socialLinks as any),
-                          [key]: e.target.value,
-                        },
-                      })
-                    }
-                  />
-                </label>
-              ))}
-              <label className="admin-field-label">
-                الجملة التي تظهر بجانب أيقونات التواصل
-                <input
-                  className="field"
-                  maxLength={160}
-                  value={settings.socialMessage || ""}
-                  onChange={(e) =>
-                    SS({ ...settings, socialMessage: e.target.value })
-                  }
-                />
-              </label>
+</div>
+<div className="preference-panel" hidden={preference!=="delivery"}>
               <div className="admin-order-settings">
                 <h3>إعدادات التوصيل والاستلام</h3>
                 <p className="admin-muted">
@@ -2252,8 +2285,10 @@ export default function Admin({
                     }
                   />{" "}
                   إيقاف استقبال الطلبات مؤقتاً
-                </label>
-                <h3>إعدادات الدفع</h3>
+                </label></div>
+</div>
+<div className="preference-panel" hidden={preference!=="payment"}>
+              <div className="admin-order-settings">                <h3>إعدادات الدفع</h3>
                 <p className="admin-muted">
                   اختر طرق الدفع التي تريد إتاحتها للزبائن.
                 </p>
@@ -2330,7 +2365,43 @@ export default function Admin({
                   </div>
                 )}
               </div>
-            </div>
+</div>
+<div className="preference-panel" hidden={preference!=="alerts"}>
+<div className="admin-social-settings"><h3>تنبيهات الطلبات على هذا الجهاز</h3>              <label className="admin-field-label">
+                <input
+                  type="checkbox"
+                  checked={soundEnabled}
+                  onChange={(e) => {
+                    SE(e.target.checked);
+                    try {
+                      localStorage.setItem(
+                        "sound:" + tenantSlug,
+                        e.target.checked ? "on" : "off",
+                      );
+                    } catch {}
+                    if (e.target.checked) void ring();
+                  }}
+                />{" "}
+                تنبيه صوتي عند وصول طلب جديد
+              </label>
+              <label><input type="checkbox" checked={repeat} onChange={e=>{setRepeat(e.target.checked);try{localStorage.setItem("repeat:"+tenantSlug,e.target.checked?"on":"off")}catch{}}}/> تذكير كل ٣٠ ثانية حتى الاطلاع على الطلبات الجديدة</label>
+              <button className="cat" onClick={ring}>
+                اختبار الصوت
+              </button><span role="status">{audioNotice}</span></div>
+</div>
+<div className="preference-panel" hidden={preference!=="promotions"}>
+{tools.features.promotions && <OperationSettings section="promotions" key={JSON.stringify(tools.config.promotions)} slug={tenantSlug} config={tools.config} save={saveTool} print={printOrder}/>}
+</div>
+<div className="preference-panel" hidden={preference!=="reviews"}>
+{tools.features.reviews && <OperationSettings section="reviews" key={JSON.stringify(tools.config.reviews)} slug={tenantSlug} config={tools.config} save={saveTool} print={printOrder}/>}
+</div>
+<div className="preference-panel" hidden={preference!=="printing"}>
+{tools.features.printing && <OperationSettings section="printing" key={JSON.stringify(tools.config.printing)} slug={tenantSlug} config={tools.config} save={saveTool} print={printOrder}/>}
+</div>
+<div className="preference-panel" hidden={preference!=="kds"}>
+{tools.features.kds && <OperationSettings section="kds" key={JSON.stringify(tools.config.kds)} slug={tenantSlug} config={tools.config} save={saveTool} print={printOrder}/>}
+</div>
+{!["alerts","printing","kds","reviews","promotions"].includes(preference)&&<div className="preferences-save">
             <button
               type="button"
               className="primary admin-save-settings"
@@ -2349,7 +2420,8 @@ export default function Admin({
                 {err}
               </p>
             )}
-          </section>
+</div>}
+</section>
         )}
         {tab === "qr" && (
           <section className="card">
@@ -2390,21 +2462,7 @@ export default function Admin({
     </main>
   );
 }
-function Orders({
-  slug,
-  rows,
-  status,
-  onDelete,
-  allowDelete = false,
-  restaurantName = "رويال",
-}: {
-  slug: string;
-  rows: Order[];
-  status: (id: string, s: string) => void;
-  onDelete?: (id: string) => void;
-  allowDelete?: boolean;
-  restaurantName?: string;
-}) {
+function useStoreTools(slug:string,restaurantName:string,enabled:boolean){
   const [tools, T] = useState<any>({ features: {}, config: {} });
   async function save(patch?: any) {
     try {
@@ -2417,12 +2475,12 @@ function Orders({
       const d = await r.json();
       T({ ...d, config: d.config || {} });
     } catch {
-      if (patch) alert("تعذر الحفظ، تحقق من الصلاحيات والقيم");
+      if(!patch) T({features:{},config:{},failure:true}); else alert("تعذر الحفظ، تحقق من الصلاحيات والقيم");
     }
   }
   useEffect(() => {
-    void save();
-  }, [slug]);
+    if(enabled) void save(); else T({features:{},config:{}});
+  }, [slug,enabled]);
   const printOrder = (
     o: Order,
     kitchen = false,
@@ -2498,17 +2556,27 @@ function Orders({
     );
     w.document.close();
   };
+return {tools,saveTool:save,printOrder};
+}
+function Orders({
+  slug,
+  rows,
+  status,
+  onDelete,
+  allowDelete = false,
+  operations,
+}: {
+  slug: string;
+  rows: Order[];
+  status: (id: string, s: string) => void;
+  onDelete?: (id: string) => void;
+  allowDelete?: boolean;
+  operations:ReturnType<typeof useStoreTools>;
+}) {
+const {tools,printOrder}=operations;
   return (
     <>
-      <Operations
-        key={JSON.stringify(tools.config)}
-        slug={slug}
-        status={status}
-        print={printOrder}
-        {...tools}
-        save={save}
-      />
-      return{" "}
+{tools.features.kds && tools.config.kds && <Operations slug={slug} status={status} print={printOrder}/>}
       <div className="admin-table-wrap">
         <table className="admin-table">
           <thead>
@@ -2566,7 +2634,7 @@ function Orders({
                         طاولة {o.tableNumber || "—"}
                       </strong>
                     )}{" "}
-                    · {o.paymentMethod === "cliq" ? "CliQ" : "كاش"}
+                    · {o.paymentMethod === "cliq" ? "CliQ" : "كاش"} · {o.paymentStatus==="paid"?"مدفوع":o.paymentStatus==="pending_verification"?"قيد التحقق":"غير مدفوع"}
                     {o.deliveryAddress ? " · " + o.deliveryAddress : ""}
                     {o.prepTimeMinutes
                       ? " · تحضير " + o.prepTimeMinutes + " د"

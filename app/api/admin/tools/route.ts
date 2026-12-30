@@ -6,6 +6,10 @@ async function handle(req:Request){
  const db=await getDb(),{features}=await access(tenantId),col=db.collection("store_tools")
  const cfg=await col.findOne({tenantId})
  const mode=new URL(req.url).searchParams.get("mode")
+ if(mode==="activity"){
+ const items=await db.collection("platform_activity").find({slug:tenantId,actor:{$exists:true}},{projection:{actor:1,type:1,createdAt:1,details:1}}).sort({createdAt:-1}).limit(100).toArray()
+ return Response.json({items},{headers:{"Cache-Control":"no-store"}})
+ }
  if(mode==="kds"){
  if(!features.kds||!cfg?.kds)return new Response(null,{status:403})
  const orders=await db.collection("orders").find({tenantId,status:{$in:["new","confirmed","preparing","ready"]}},{projection:{orderNumber:1,status:1,createdAt:1,items:1,notes:1,tableNumber:1,fulfillmentType:1}}).sort({createdAt:1}).limit(200).toArray()
