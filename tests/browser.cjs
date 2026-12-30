@@ -138,25 +138,35 @@ module.exports = async ({
         .collection("settings")
         .updateOne(
           { tenantId: "alpha" },
-          { $set: { bannerSlides: [pic + "?second"], bannerIntervalSeconds: 8 } },
+          {
+            $set: {
+              bannerDesktopUrl: pic + "?desktop",
+              bannerDesktopSlides: [pic + "?desktop-second"],
+              bannerMobileUrl: pic + "?mobile",
+              bannerMobileSlides: [pic + "?mobile-second"],
+              bannerSlides: [pic + "?desktop-second"],
+              bannerIntervalSeconds: 8,
+            },
+          },
         );
       await page.setViewportSize({ width: 390, height: 830 });
       await page.reload();
       await page.locator(".slide-controls").waitFor();
       await page.waitForFunction(
-        () =>
-          document
-            .querySelector(".signature-hero-image")
-            .src.includes("?second"),
+        () => document.querySelector(".signature-hero picture source")?.srcset.includes("?mobile-second"),
         null,
         { timeout: 8000 },
       );
       assert.equal(await page.locator(".signature-hero").getAttribute("data-slide-interval"), "8");
       await page.getByLabel("صورة 1", { exact: true }).click();
-      assert.equal(
-        await page.locator(".signature-hero-image").getAttribute("src"),
-        pic,
+      assert.ok((await page.locator(".signature-hero-image").evaluate((img) => img.currentSrc)).includes("?mobile"));
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.waitForFunction(
+        () => document.querySelector(".signature-hero-image")?.currentSrc.includes("?desktop"),
+        null,
+        { timeout: 8000 },
       );
+      assert.equal(await page.locator(".signature-hero picture source").getAttribute("srcset"), pic + "?mobile");
       console.log("single banner and carousel passed");
       await page.locator(".food-card .item-heart").first().click();
       await page.locator(".food-card h3").first().click();
