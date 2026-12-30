@@ -758,3 +758,67 @@
     object-position:var(--banner-mobile-position,62% 50%)!important;
   }
 }
+
+
+/* Store checkout coupon field: visible state, using each tenant's palette. */
+.app-page.storefront-v2 .cart-coupon-entry{
+  display:grid!important;
+  gap:10px!important;
+  margin:10px 12px!important;
+  padding:13px!important;
+  border:1px solid var(--sf-border)!important;
+  border-radius:16px!important;
+  background:color-mix(in srgb,var(--sf-primary) 5%,var(--sf-card))!important;
+  color:var(--sf-text)!important;
+}
+.app-page.storefront-v2 .cart-coupon-heading{
+  min-width:0!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+}
+.app-page.storefront-v2 .cart-coupon-icon{
+  width:38px!important;
+  height:38px!important;
+  flex:0 0 38px!important;
+  display:grid!important;
+  place-items:center!important;
+  border-radius:12px!important;
+  background:color-mix(in srgb,var(--sf-primary) 15%,var(--sf-card))!important;
+  color:var(--sf-primary)!important;
+  font-size:20px!important;
+  font-weight:950!important;
+}
+.app-page.storefront-v2 .cart-coupon-heading>div{
+  min-width:0!important;
+  display:grid!important;
+  gap:2px!important;
+}
+.app-page.storefront-v2 .cart-coupon-heading strong{
+  color:var(--sf-text)!important;
+  font-size:13px!important;
+  font-weight:900!important;
+}
+.app-page.storefront-v2 .cart-coupon-heading small{
+  color:var(--sf-text)!important;
+  opacity:.62!important;
+  font-size:10px!important;
+  line-height:1.5!important;
+}
+.app-page.storefront-v2 .cart-coupon-entry .cart-coupon-input{
+  width:100%!important;
+  min-height:46px!important;
+  margin:0!important;
+  padding:10px 13px!important;
+  border:1px solid var(--sf-border)!important;
+  border-radius:12px!important;
+  background:var(--sf-card)!important;
+  color:var(--sf-text)!important;
+  font-size:16px!important;
+  text-align:start!important;
+  direction:ltr!important;
+}
+.app-page.storefront-v2 .cart-coupon-entry .cart-coupon-input:disabled{
+  opacity:.6!important;
+  cursor:not-allowed!important;
+}
