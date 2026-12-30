@@ -137,3 +137,20 @@
     gap:8px!important; min-height:44px!important;
   }
 }
+
+/* Mobile readability and vertical rhythm */
+@media(max-width:760px){
+.app-page.storefront-v2.mobile-store.reference-v4 .category-chip {min-height:76px!important;height:auto!important;padding:8px 6px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .category-chip span {display:block!important;width:100%!important;font-size:15px!important;font-weight:800!important;line-height:1.35!important;opacity:1!important;color:var(--category-text)!important;overflow-wrap:anywhere!important;text-align:center!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .category-chip.selected span {color:var(--category-active-text)!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .food-grid.reference-grid {margin-bottom:28px!important;row-gap:16px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .food-card.reference-card .food-info {padding:14px 10px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .food-card.reference-card .food-info h3 {font-size:16px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .food-card.reference-card .food-price strong {font-size:19px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .food-card.reference-card .add-button {min-height:44px!important;font-size:14px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .product-detail-content {gap:20px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .item-buy {display:flex!important;flex-direction:column!important;gap:20px!important;width:100%!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .item-buy .add-button {display:flex!important;width:100%!important;min-height:56px!important;padding:14px 18px!important;align-items:center!important;justify-content:center!important;gap:10px!important;font-size:18px!important;font-weight:800!important;line-height:1.4!important;background:var(--store-button-bg)!important;color:var(--store-button-text)!important;border-radius:16px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .product-information {margin-top:24px!important}
+.app-page.storefront-v2.mobile-store.reference-v4 .reference-detail .product-information section {padding-block:18px!important}
+}
