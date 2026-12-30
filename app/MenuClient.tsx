@@ -1075,18 +1075,20 @@ export default function Home({
             href="#store-top"
             onClick={(event) => {
               event.preventDefault();
-              window.scrollTo({ top: 0, behavior: "smooth" });
               setCartOpen(false);
               setInfoOpen(false);
               setSelectedProduct(null);
               chooseCategory("الكل");
               setSearch("");
+              window.requestAnimationFrame(() =>
+                window.scrollTo({ top: 0, behavior: "smooth" }),
+              );
             }}
           >
             <House size={19} strokeWidth={1.8} />
             <span>الرئيسية</span>
           </a>
-          <a href="#store-categories" onClick={(event) => { event.preventDefault(); setCartOpen(false); setInfoOpen(false); setSelectedProduct(null); document.getElementById("store-categories")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+          <a href="#store-categories" onClick={(event) => { event.preventDefault(); setCartOpen(false); setInfoOpen(false); setSelectedProduct(null); window.requestAnimationFrame(() => document.getElementById("store-categories")?.scrollIntoView({ behavior: "smooth", block: "start" })); }}>
             <LayoutGrid size={19} strokeWidth={1.8} />
             <span>التصنيفات</span>
           </a>
@@ -1293,6 +1295,7 @@ export default function Home({
                 <X />
               </button>
             </div>
+            <div className="cart-scroll-content">
             <div className="cart-lines">
               {cart.length ? cart.map((x) => (
                 <div className="cart-line" key={x.key}>
@@ -1505,6 +1508,8 @@ export default function Home({
                 {pushMessage}
               </p>
             )}
+            </div>
+            <div className="cart-actions-footer">
             <button
               className="checkout-button"
               disabled={
@@ -1530,6 +1535,7 @@ export default function Home({
                 ? "سيتم إنشاء رقم طلب وإرسال تفاصيله إلى المطعم عبر واتساب."
                 : "سيتم تسجيل طلبك وإظهاره للمطعم مباشرة في لوحة الطلبات."}
             </p>
+            </div>
           </section>
         </div>
       )}
