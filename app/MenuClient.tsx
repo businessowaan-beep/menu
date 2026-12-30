@@ -1368,8 +1368,8 @@ export default function Home({
         </div>
       )}
       {cartOpen && (
-        <div className="cart-overlay" onClick={() => setCartOpen(false)}>
-          <section className={"cart-sheet reference-cart " + (cart.length ? "" : "cart-empty-state")} onClick={(e) => e.stopPropagation()}>
+        <div className="cart-overlay" onClick={(e) => { if (e.target === e.currentTarget) setCartOpen(false); }}>
+          <section className={"cart-sheet reference-cart " + (cart.length ? "" : "cart-empty-state")} role="dialog" aria-label="سلة المشتريات" onClick={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
             <div className="sheet-title">
               <div>
@@ -1378,6 +1378,7 @@ export default function Home({
               </div>
               <button
                 className="icon-button"
+                aria-label="إغلاق السلة"
                 onClick={() => setCartOpen(false)}
               >
                 <X />
