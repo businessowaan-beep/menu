@@ -1063,7 +1063,7 @@ export default function Home({
             )}
             <div className="menu-footer-copy">
               <strong>{restaurantName}</strong>
-              <span>
+              <span style={{ whiteSpace: "pre-line" }}>
                 {initialData.footerText ||
                   initialData.description ||
                   "أهلاً وسهلاً فيكم دائماً"}
@@ -1205,7 +1205,7 @@ export default function Home({
               <div className="store-drawer-brand-copy">
                 <small>أهلاً بك في</small>
                 <h3 id="store-drawer-title">{restaurantName}</h3>
-                {initialData.description && <p>{initialData.description}</p>}
+                {initialData.description && <p style={{ whiteSpace: "pre-line" }}>{initialData.description}</p>}
               </div>
               <button
                 className="store-drawer-close"
