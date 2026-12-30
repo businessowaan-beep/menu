@@ -800,6 +800,8 @@ export default function Home({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="شو بدك تطلب اليوم؟"
             aria-label="البحث عن المنتجات"
+            autoComplete="off"
+            inputMode="search"
           />
           {search && (
             <button onClick={() => setSearch("")}>
@@ -1068,6 +1070,8 @@ export default function Home({
             onClick={(event) => {
               event.preventDefault();
               window.scrollTo({ top: 0, behavior: "smooth" });
+              setCartOpen(false);
+              setInfoOpen(false);
               setSelectedProduct(null);
               chooseCategory("الكل");
               setSearch("");
@@ -1076,12 +1080,13 @@ export default function Home({
             <House size={19} strokeWidth={1.8} />
             <span>الرئيسية</span>
           </a>
-          <a href="#store-categories" onClick={(event) => { event.preventDefault(); setSelectedProduct(null); document.getElementById("store-categories")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+          <a href="#store-categories" onClick={(event) => { event.preventDefault(); setCartOpen(false); setInfoOpen(false); setSelectedProduct(null); document.getElementById("store-categories")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
             <LayoutGrid size={19} strokeWidth={1.8} />
             <span>التصنيفات</span>
           </a>
           <button
             onClick={() => {
+              setInfoOpen(false);
               setSelectedProduct(null);
               setCartOpen(true);
             }}
@@ -1098,7 +1103,7 @@ export default function Home({
               <span>الموقع</span>
             </a>
           ) : (
-            <a href="#store-info" onClick={(event) => { event.preventDefault(); document.getElementById("store-info")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+            <a href="#store-info" onClick={(event) => { event.preventDefault(); setCartOpen(false); setInfoOpen(false); document.getElementById("store-info")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
               <MapPin size={19} strokeWidth={1.8} />
               <span>الموقع</span>
             </a>
@@ -1106,21 +1111,26 @@ export default function Home({
         </nav>
       )}
       {infoOpen && (
-        <aside className="store-info-panel">
-          <button onClick={() => setInfoOpen(false)} aria-label="إغلاق">
-            ×
-          </button>
-          <h3>{restaurantName}</h3>
-          {mapHref && initialData.showMap && (
-            <a href={mapHref} target="_blank" rel="noopener noreferrer">
-              ⌖ {initialData.mapLabel || "موقع المتجر"}
+        <div className="store-drawer-backdrop" onClick={() => setInfoOpen(false)}>
+          <aside className="store-info-panel" role="dialog" aria-modal="true" aria-label="قائمة المتجر" onClick={(event) => event.stopPropagation()}>
+            <button onClick={() => setInfoOpen(false)} aria-label="إغلاق">
+              ×
+            </button>
+            <h3>{restaurantName}</h3>
+            <p className="store-drawer-caption">كيف يمكننا مساعدتك؟</p>
+            {mapHref && initialData.showMap && (
+              <a href={mapHref} target="_blank" rel="noopener noreferrer" onClick={() => setInfoOpen(false)}>
+                <MapPin size={18} /> {initialData.mapLabel || "موقع المتجر"}
+              </a>
+            )}
+            <a href={"tel:" + contact} onClick={() => setInfoOpen(false)}>
+              <Phone size={18} /> اتصل بنا
             </a>
-          )}
-          <a href={"tel:" + contact}>اتصل بنا</a>
-          <a href="#store-info" onClick={() => setInfoOpen(false)}>
-            معلومات المتجر
-          </a>
-        </aside>
+            <a href="#store-info" onClick={() => { setInfoOpen(false); document.getElementById("store-info")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+              <Info size={18} /> معلومات المتجر
+            </a>
+          </aside>
+        </div>
       )}
       <button
         className={
