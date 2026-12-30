@@ -431,7 +431,7 @@ export default function Home({
         window.prompt("انسخ رابط المنتج", url);
     }
   }
-  const normalizeSearch = (v: string) => v.toLowerCase().normalize("NFD").replace(/[\\u064b-\\u065f\\u0670]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[^\\p{L}\\p{N}\\s]/gu," ").replace(/\\s+/g," ").trim();
+  const normalizeSearch = (v: string) => v.toLowerCase().normalize("NFD").replace(/[\u064b-\u065f\u0670]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
   const tokenDistance = (a: string, b: string) => {
     if (a === b) return 0;
     if (Math.abs(a.length-b.length)>2) return 3;
