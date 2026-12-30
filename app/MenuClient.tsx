@@ -1395,7 +1395,7 @@ export default function Home({
                     <input
                       value={deliveryAddress}
                       onChange={(e) => setDeliveryAddress(e.target.value)}
-                      placeholder="المنطقة، الشارع، اسم البناية، وأي علامة مميزة"
+                      placeholder="المنطقة، الشارع، اسم البناية"
                       required
                     />
                   </label>
