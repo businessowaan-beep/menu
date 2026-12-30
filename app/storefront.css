@@ -671,3 +671,50 @@
     .item-buy button.add-button {border-radius:17px !important}
   }
 }
+
+
+/* Reference storefront: kaak-beid only; no admin or other tenant changes. */
+.app-page[data-reference-store="kaak-beid"] {
+ --ref-bg:#fff8ef;--ref-ink:#351e19;--ref-wine:#781c2c;
+ background:var(--ref-bg)!important;color:var(--ref-ink)!important;
+}
+@media(max-width:760px){
+ .app-page[data-reference-store="kaak-beid"] .app-header{background:var(--ref-bg)!important;color:var(--ref-ink)!important;box-shadow:none!important}
+ .app-page[data-reference-store="kaak-beid"] .app-header-inner{min-height:70px!important;padding:8px 16px!important}
+ .app-page[data-reference-store="kaak-beid"] .brand-lockup strong{color:var(--ref-ink)!important}
+ .app-page[data-reference-store="kaak-beid"] .header-bag{color:var(--ref-wine)!important}
+ .app-page[data-reference-store="kaak-beid"] .menu-wrap{padding:0 16px 90px!important}
+ .app-page[data-reference-store="kaak-beid"] .signature-hero{margin:0 0 12px!important;width:100%!important;border-radius:22px!important;min-height:190px!important;padding:20px 17px 30px!important;overflow:hidden}
+ .app-page[data-reference-store="kaak-beid"] .signature-hero-content{width:67%!important;gap:5px!important}
+ .app-page[data-reference-store="kaak-beid"] .signature-hero-content h1{font-size:clamp(22px,6.5vw,30px)!important;line-height:1.25!important;color:#fff!important}
+ .app-page[data-reference-store="kaak-beid"] .signature-hero-content p{font-size:12px!important;color:#fff!important}
+ .app-page[data-reference-store="kaak-beid"] .signature-hero-cta{background:var(--ref-wine)!important;color:#fff!important;border:0!important;min-height:32px!important;padding:5px 12px!important;font-size:12px!important}
+ .app-page[data-reference-store="kaak-beid"] .slide-controls{bottom:4px!important;background:none!important}
+ .app-page[data-reference-store="kaak-beid"] .slide-controls div button:before{width:6px!important;height:6px!important}
+ .app-page[data-reference-store="kaak-beid"] .search-box{height:44px!important;margin:0 0 12px!important;background:#fff!important;border:1px solid #eadfd3!important;box-shadow:none!important;border-radius:12px!important}
+ .app-page[data-reference-store="kaak-beid"] .category-browser{background:var(--ref-bg)!important}
+ .app-page[data-reference-store="kaak-beid"] .category-rail{gap:8px!important}
+ .app-page[data-reference-store="kaak-beid"] .category-chip{min-height:77px!important;border:1px solid #eadfd3!important;background:#fff!important;box-shadow:none!important;border-radius:12px!important;color:var(--ref-ink)!important}
+ .app-page[data-reference-store="kaak-beid"] .category-chip.selected{border-color:var(--ref-wine)!important;background:#f9eee9!important;color:var(--ref-wine)!important}
+ .app-page[data-reference-store="kaak-beid"] .category-chip img{width:52px!important;height:43px!important;border-radius:8px!important}
+ .app-page[data-reference-store="kaak-beid"] .section-heading{margin:12px 0!important}
+ .app-page[data-reference-store="kaak-beid"] .section-heading h2{color:var(--ref-ink)!important;font-size:19px!important}
+ .app-page[data-reference-store="kaak-beid"] .show-menu{color:var(--ref-wine)!important;font-size:12px!important}
+ .app-page[data-reference-store="kaak-beid"] .food-grid{gap:10px!important}
+ .app-page[data-reference-store="kaak-beid"] .food-card{border:1px solid #eee2d5!important;background:#fff!important;box-shadow:none!important;border-radius:13px!important}
+ .app-page[data-reference-store="kaak-beid"] .food-card .food-photo{aspect-ratio:1.25!important;border-radius:12px 12px 0 0!important}
+ .app-page[data-reference-store="kaak-beid"] .food-card .food-info{padding:8px!important;color:var(--ref-ink)!important}
+ .app-page[data-reference-store="kaak-beid"] .food-card .food-price,.app-page[data-reference-store="kaak-beid"] .food-card .food-price strong,.app-page[data-reference-store="kaak-beid"] .food-card .food-price small{color:var(--ref-wine)!important}
+ .app-page[data-reference-store="kaak-beid"] .food-bottom .add-button{background:var(--ref-wine)!important;color:#fff!important}
+ .app-page[data-reference-store="kaak-beid"] .store-bottom-nav.menu-tabs{background:var(--ref-bg)!important;border-top:1px solid #eadfd3!important;box-shadow:none!important}
+ .app-page[data-reference-store="kaak-beid"] .store-bottom-nav.menu-tabs>:is(a,button){color:var(--ref-ink)!important}
+ .app-page[data-reference-store="kaak-beid"] .store-bottom-nav.menu-tabs>a:first-child{color:var(--ref-wine)!important}
+ .app-page[data-reference-store="kaak-beid"] .product-detail-sheet{background:var(--ref-bg)!important;color:var(--ref-ink)!important}
+ .app-page[data-reference-store="kaak-beid"] .product-detail-sheet .product-detail-photo{height:clamp(260px,43dvh,420px)!important}
+ .app-page[data-reference-store="kaak-beid"] .product-detail-sheet .product-detail-photo:after{background:var(--ref-bg)!important;filter:none!important;border-radius:50% 50% 0 0!important;height:35px!important}
+ .app-page[data-reference-store="kaak-beid"] .product-detail-sheet .product-detail-content{background:var(--ref-bg)!important;margin:-12px 0 0!important;padding:18px 20px!important}
+ .app-page[data-reference-store="kaak-beid"] .product-detail-content h2{color:var(--ref-ink)!important;font-size:24px!important}
+ .app-page[data-reference-store="kaak-beid"] .product-detail-content .food-price,.app-page[data-reference-store="kaak-beid"] .product-detail-content .food-price strong,.app-page[data-reference-store="kaak-beid"] .product-detail-content .food-price small{color:var(--ref-wine)!important}
+ .app-page[data-reference-store="kaak-beid"] .product-detail-content .add-button{background:var(--ref-wine)!important;color:#fff!important}
+ .app-page[data-reference-store="kaak-beid"] .product-detail-sheet .product-detail-close,.app-page[data-reference-store="kaak-beid"] .item-tools button{background:#fff!important;color:var(--ref-wine)!important}
+}
