@@ -768,29 +768,24 @@ export default function Home({
               <span>المنيو الإلكترونية</span>
             </div>
           </div>
-          {mapHref && initialData.showMap && (
-            <a
-              className="store-map-header"
-              href={mapHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="موقع المتجر"
-            >
-              <MapPin size={21} />
-            </a>
-          )}
-          {(!modern || !initialData.showBottomNav) && (<button
+          <button
             className="header-bag"
             aria-label="فتح السلة"
             onClick={() => setCartOpen(true)}
           >
-            <ShoppingBag size={27} />
+            <ShoppingBag size={23} />
             {count > 0 && <i>{count}</i>}
-          </button>)}
-          <a className="call-button" href={"tel:" + contact}>
-            <Phone size={17} />
-            <span>اتصل بنا</span>
-          </a>
+          </button>
+          <button
+            className="store-menu-trigger"
+            aria-label="معلومات المتجر"
+            aria-expanded={infoOpen}
+            onClick={() => setInfoOpen(true)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
         </div>
       </header>
       <main className="menu-wrap">
