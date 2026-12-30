@@ -26,6 +26,18 @@ import {
   Info,
   MapPin,
 } from "lucide-react";
+import { bakeryPalette } from "@/lib/palette";
+
+function luminance(color: string) {
+  const hex = color.replace(/^#/, "");
+  const value = hex.length === 3 ? hex.replace(/./g, c => c + c) : hex;
+  const channels = [0,2,4].map(i => {
+    const n = parseInt(value.slice(i,i+2),16)/255;
+    return n <= .04045 ? n/12.92 : ((n+.055)/1.055)**2.4;
+  });
+  return channels[0]*.2126 + channels[1]*.7152 + channels[2]*.0722;
+}
+
 import { Banner } from "./Banner";
 import { Options } from "./Options";
 import { Extras, available, priced } from "@/lib/options";
@@ -135,6 +147,31 @@ export default function Home({
     (tenantSlug === "royal"
       ? "https://res.cloudinary.com/dyhbzxjvi/image/upload/v1795618682/Glossy_Royal_Arabic_Restaurant_Emblem_gojnwn.webp"
       : "");
+  // Upgrade only the original preset, leaving saved custom palettes intact.
+  if (initialData.headerBackground === "#171613" &&
+      initialData.bottomNavBackground === "#171613" &&
+      initialData.buttonBackground === "#171613" &&
+      initialData.pageBackground === "#f7f5f0" &&
+      initialData.primaryColor === "#a67c45" &&
+      initialData.accentColor === "#e9bd58" &&
+      initialData.cardBackground === "#ffffff" &&
+      initialData.headerText === "#ffffff" &&
+      initialData.textColor === "#29251d" &&
+      initialData.buttonText === "#f3d48e" &&
+      initialData.categoryBackground === "#ffffff" &&
+      initialData.categoryText === "#716b61" &&
+      initialData.categoryActiveBackground === "#191814" &&
+      initialData.categoryActiveText === "#f2d28b" &&
+      initialData.bannerAccentColor === "#f0c45f") {
+    initialData = { ...initialData, ...bakeryPalette };
+  }
+  const bg = luminance(initialData.bottomNavBackground || initialData.headerBackground || "#171613");
+  const navText = bg > .179 ? "#000" : "#fff";
+  const navActive = [initialData.buttonBackground, initialData.primaryColor, initialData.accentColor].find(color => {
+    if (!color) return false;
+    const fg = luminance(color);
+    return (Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05) >= 4.5;
+  }) || navText;
   const modern = true;
   const [infoOpen, setInfoOpen] = useState(false);
   const mapHref = (() => {
@@ -620,6 +657,8 @@ export default function Home({
       className={"app-page " + (modern ? "mobile-store" : "")}
       style={
         {
+          "--nav-active": navActive,
+          "--nav-text": navText,
           "--mobile-banner-height":
             Math.max(120, Math.min(420, initialData.bannerHeight || 230)) +
             "px",
@@ -985,12 +1024,13 @@ export default function Home({
       {modern && (
         <nav
           className={
-            "store-bottom-nav " +
+            "store-bottom-nav menu-tabs " +
             (mapHref && initialData.showMap ? "nav-has-location" : "")
           }
           aria-label="التنقل الرئيسي"
         >
           <a
+            aria-current="page"
             href="#store-top"
             onClick={() => {
               setSelectedProduct(null);
@@ -1005,12 +1045,6 @@ export default function Home({
             <Grid2X2 size={22} />
             <span>التصنيفات</span>
           </a>
-          {mapHref && initialData.showMap && (
-            <a href={mapHref} target="_blank" rel="noopener noreferrer">
-              <MapPin size={22} />
-              <span>الموقع</span>
-            </a>
-          )}
           <button
             onClick={() => {
               setSelectedProduct(null);
@@ -1023,6 +1057,12 @@ export default function Home({
             </span>
             <span>السلة</span>
           </button>
+          {mapHref && initialData.showMap && (
+            <a href={mapHref} target="_blank" rel="noopener noreferrer">
+              <MapPin size={22} />
+              <span>الموقع</span>
+            </a>
+          )}
         </nav>
       )}
       {infoOpen && (
@@ -1103,7 +1143,7 @@ export default function Home({
                   src={selectedProduct.imageUrl}
                   alt={selectedProduct.name}
                   style={{
-                    objectFit: "cover",
+                    objectFit: selectedProduct.imageFit === "contain" ? "contain" : "cover",
                     objectPosition: selectedProduct.imagePosition || "50% 50%",
                   }}
                 />
@@ -1119,10 +1159,7 @@ export default function Home({
                 {selectedProduct.category}
               </span>
               <h2>{selectedProduct.name}</h2>
-              <p>
-                {selectedProduct.description ||
-                  "منتج مميز من " + restaurantName + "."}
-              </p>
+              <p>{selectedProduct.category || restaurantName}</p>
               <div className="product-detail-bottom">
                 <div className="food-price">
                   <strong>
@@ -1161,16 +1198,24 @@ export default function Home({
                   setSelectedProduct(null);
                 }}
               />
+            </div>
+            <div className="product-information">
+              {(selectedProduct.description || selectedProduct.ingredients || selectedProduct.allergens) && (
+                <section>
+                  <h3><Info size={18} /> معلومات المنتج</h3>
+                  {selectedProduct.description && <p>{selectedProduct.description}</p>}
+                  {selectedProduct.ingredients && <p>المكونات · {selectedProduct.ingredients}</p>}
+                  {selectedProduct.allergens && <strong>مسببات الحساسية · {selectedProduct.allergens}</strong>}
+                </section>
+              )}
               {mapHref && initialData.showMap && (
-                <a
-                  className="detail-map"
-                  href={mapHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MapPin size={18} /> {initialData.mapLabel || "موقعنا"} · عرض
-                  على الخريطة
-                </a>
+                <section>
+                  <h3><MapPin size={18} /> موقعنا</h3>
+                  <p>{initialData.address || initialData.mapLabel || restaurantName}</p>
+                  <a className="detail-map" href={mapHref} target="_blank" rel="noopener noreferrer">
+                    عرض على الخريطة
+                  </a>
+                </section>
               )}
             </div>
           </section>

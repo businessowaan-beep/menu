@@ -97,7 +97,7 @@ module.exports = async ({
           },
         );
       await page.goto(base + "/alpha");
-      for (const width of [390, 768, 1366]) {
+      for (const width of [320, 390, 768, 1366]) {
         await page.setViewportSize({ width, height: 800 });
         await page.locator(".food-card").first().waitFor();
         assert.equal(
@@ -116,6 +116,20 @@ module.exports = async ({
         await page.locator(".food-card h3").first().click();
         await page.waitForTimeout(400);
         await page.screenshot({ path: "test-results/detail" + width + ".png" });
+        if (width <= 760) {
+          const tabs = page.locator(".menu-tabs > * > span:last-child");
+          assert.deepEqual(await tabs.allInnerTexts(), ["الرئيسية","التصنيفات","السلة","الموقع"]);
+          const positions = await tabs.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().left));
+          assert.ok(positions.every((x,i) => !i || x > positions[i-1]));
+          const bounds = await page.locator(".product-detail-sheet").boundingBox();
+          assert.equal(bounds.width, width);
+          assert.equal(bounds.height, 800);
+          assert.ok(await page.locator(".menu-tabs a").first().evaluate(el => {
+            const r = el.getBoundingClientRect();
+            return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)) &&
+              getComputedStyle(el).color !== getComputedStyle(el.parentElement).backgroundColor;
+          }));
+        }
         await page.locator(".product-detail-close").click();
       }
 
