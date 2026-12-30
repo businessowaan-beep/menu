@@ -1098,7 +1098,7 @@ export default function Home({
             <span>السلة</span>
           </button>
           {mapHref && initialData.showMap ? (
-            <a href={mapHref} target="_blank" rel="noopener noreferrer">
+            <a href={mapHref} target="_blank" rel="noopener noreferrer" onClick={() => { setCartOpen(false); setInfoOpen(false); }}>
               <MapPin size={19} strokeWidth={1.8} />
               <span>الموقع</span>
             </a>
