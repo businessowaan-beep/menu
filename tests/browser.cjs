@@ -138,7 +138,7 @@ module.exports = async ({
         .collection("settings")
         .updateOne(
           { tenantId: "alpha" },
-          { $set: { bannerSlides: [pic + "?second"] } },
+          { $set: { bannerSlides: [pic + "?second"], bannerIntervalSeconds: 8 } },
         );
       await page.setViewportSize({ width: 390, height: 830 });
       await page.reload();
@@ -151,7 +151,7 @@ module.exports = async ({
         null,
         { timeout: 8000 },
       );
-      await page.getByLabel("إيقاف الشرائح").click();
+      assert.equal(await page.locator(".signature-hero").getAttribute("data-slide-interval"), "8");
       await page.getByLabel("صورة 1", { exact: true }).click();
       assert.equal(
         await page.locator(".signature-hero-image").getAttribute("src"),
