@@ -198,7 +198,12 @@ module.exports = async ({
       assert.match(item, /جبنة/);
       assert.match(item, /بدون ملح/);
       console.log("cart restored", item);
+      await page.getByRole("button", { name: /تأكيد الطلب/ }).click();
+      await page.getByText("يرجى تعبئة الاسم ورقم الهاتف قبل تأكيد الطلب.").waitFor();
+      assert.equal(await page.locator("#checkout-customer-name").getAttribute("aria-invalid"), "true");
+      assert.equal(await page.locator("#checkout-customer-phone").getAttribute("aria-invalid"), "true");
       await page.getByPlaceholder("اكتب اسمك").fill("QA Test");
+      assert.equal(await page.locator("#checkout-customer-name").getAttribute("aria-invalid"), "false");
       await page.getByPlaceholder("07XXXXXXXX").fill("0790000000");
       const addr = page.getByPlaceholder(/المنطقة، الشارع/);
       if (await addr.count()) await addr.fill("Amman test address");
