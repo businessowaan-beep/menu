@@ -556,3 +556,8 @@
   color:var(--sf-text)!important;
   opacity:.7!important;
 }
+
+
+/* Storefront load stability: disable browser scroll anchoring around asynchronously loaded media. */
+.app-page.storefront-v2{overflow-anchor:none!important}
+.app-page.storefront-v2 .signature-hero,.app-page.storefront-v2 .food-photo,.app-page.storefront-v2 .product-detail-photo{overflow-anchor:none!important}
