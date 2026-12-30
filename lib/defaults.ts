@@ -6,6 +6,7 @@ export const defaults = (name: string) => ({
   mapLabel: "موقع المتجر",
   showMap: true,
   showIntro: true,
+  showBannerTitle: true, showBannerDescription: true, showBannerButton: true, productLayout: "grid",
   introTitle: "تصفح منتجاتنا",
   introDescription: "اختار المنتجات وأرسل طلبك بسهولة.",
   bannerHeight: 230,

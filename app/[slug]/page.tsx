@@ -117,6 +117,7 @@ export default async function StorePage({
         mapLabel: settings?.mapLabel || "موقع المتجر",
         showMap: settings?.showMap !== false,
         showIntro: settings?.showIntro !== false,
+        showBannerTitle: settings?.showBannerTitle !== false, showBannerDescription: settings?.showBannerDescription !== false, showBannerButton: settings?.showBannerButton !== false, productLayout: settings?.productLayout || "grid",
         introTitle: settings?.introTitle || "",
         introDescription: settings?.introDescription || "",
         bannerHeight: Number(settings?.bannerHeight || 230),

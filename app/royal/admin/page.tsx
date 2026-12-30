@@ -77,6 +77,7 @@ export default function Admin({
       mapLabel: "موقع المتجر",
       showMap: true,
       showIntro: true,
+      showBannerTitle: true, showBannerDescription: true, showBannerButton: true, productLayout: "grid",
       introTitle: "تصفح منتجاتنا",
       introDescription: "اختار المنتجات وأرسل طلبك بسهولة.",
       bannerHeight: 230,
@@ -2114,7 +2115,11 @@ export default function Admin({
             )}
 </div>
 <div className="preference-panel" hidden={preference!=="intro"}>
-<div className="admin-social-settings">              <label className="admin-field-label">
+<div className="admin-social-settings">              <div style={{display:"grid",gap:8,margin:"12px 0"}}>
+                  {([["showBannerTitle","إظهار عنوان البانر"],["showBannerDescription","إظهار وصف البانر"],["showBannerButton","إظهار زر اكتشف القائمة"]] as const).map(([key,label])=><label key={key}><input type="checkbox" checked={settings[key] !== false} onChange={e=>SS({...settings,[key]:e.target.checked})}/> {label}</label>)}
+                  <label>شكل عرض المنتجات <select className="field" value={settings.productLayout || "grid"} onChange={e=>SS({...settings,productLayout:e.target.value})}><option value="grid">شبكة</option><option value="list">قائمة</option><option value="hybrid">مدمج</option></select></label>
+                </div>
+                <label className="admin-field-label">
                 <input
                   type="checkbox"
                   checked={settings.showIntro !== false}

@@ -110,6 +110,7 @@ type MenuInitialData = {
   bannerTextColor: string;
   bannerAccentColor: string;
   bannerShadow: number;
+  showBannerTitle?: boolean; showBannerDescription?: boolean; showBannerButton?: boolean; productLayout?: string;
   categoryBackground: string;
   categoryText: string;
   categoryActiveBackground: string;
@@ -430,13 +431,17 @@ export default function Home({
         window.prompt("انسخ رابط المنتج", url);
     }
   }
+  const normalizeSearch = (v: string) => v.toLowerCase().normalize("NFD").replace(/[\u064b-\u065f\u0670]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
   const visible = useMemo(
-    () =>
-      products.filter(
-        (p) =>
-          (cat === "الكل" || p.category === cat) &&
-          p.name.toLowerCase().includes(search.toLowerCase()),
-      ),
+    () => {
+      const terms = normalizeSearch(search).split(" ").filter(Boolean);
+      return products.map(p => {
+        const name = normalizeSearch(p.name);
+        const hay = normalizeSearch([p.name, p.category, (p as any).description || ""].join(" "));
+        const score = terms.reduce((sum,t) => sum + (name.includes(t) ? 3 : hay.includes(t) ? 1 : 0),0);
+        return {p,score,match:terms.every(t=>hay.includes(t))};
+      }).filter(x=>(cat==="الكل" || x.p.category===cat) && x.match).sort((a,b)=>b.score-a.score).map(x=>x.p);
+    },
     [products, cat, search],
   );
   const total = cart.reduce((s, x) => s + x.qty * x.product.price, 0),
@@ -655,7 +660,7 @@ export default function Home({
   useLayoutEffect(() => {
     history.scrollRestoration = "manual";
     const reset = () => {
-      if (!location.hash.startsWith("#item-")) window.scrollTo(0, 0);
+      if (!location.hash.startsWith("#item-")) window.scrollTo({top:0,left:0,behavior:"instant" as ScrollBehavior});
     };
     reset();
     let second = 0;
@@ -764,22 +769,19 @@ export default function Home({
           images={[bannerUrl, ...(initialData.bannerSlides || [])]}
           name={restaurantName}
         >
-          <div className="signature-hero-shade" />
+          {initialData.bannerShadow > 0 && <div className="signature-hero-shade" />}
           <div className="signature-hero-content">
             {initialData.showIntro !== false && (
               <>
                 <span className="signature-kicker">أهلاً وسهلاً بكم</span>
 
-                <h1>{initialData.introTitle || restaurantName}</h1>
-                <p>
-                  {initialData.introDescription ||
-                    "نكهات طازجة وتجربة طلب سهلة."}
-                </p>
+                {initialData.showBannerTitle !== false && <h1>{initialData.introTitle || restaurantName}</h1>}
+                {initialData.showBannerDescription !== false && <p>{initialData.introDescription || "نكهات طازجة وتجربة طلب سهلة."}</p>}
               </>
             )}
-            <a href="#store-search" className="signature-hero-cta">
+            {initialData.showBannerButton !== false && <a href="#store-search" className="signature-hero-cta">
               اكتشف القائمة <ArrowLeft size={16} />
-            </a>
+            </a>}
           </div>
           <div className="signature-hero-brand">
             {logoUrl && <img src={logoUrl} alt="" />}
@@ -792,6 +794,7 @@ export default function Home({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="شو بدك تطلب اليوم؟"
+            aria-label="البحث عن المنتجات"
           />
           {search && (
             <button onClick={() => setSearch("")}>
@@ -859,7 +862,7 @@ export default function Home({
             عرض الكل <ArrowLeft size={18} />
           </button>
         </div>
-        <section className="food-grid">
+        <section className={"food-grid layout-"+(initialData.productLayout || "grid")}>
           {visible.length ? (
             visible.map((p) => (
               <article

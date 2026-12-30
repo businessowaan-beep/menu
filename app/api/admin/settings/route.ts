@@ -101,6 +101,7 @@ export async function PATCH(req: NextRequest) {
     mapLabel: String(b.mapLabel || "موقع المتجر").slice(0, 80),
     showMap: b.showMap !== false,
     showIntro: b.showIntro !== false,
+    showBannerTitle: b.showBannerTitle !== false, showBannerDescription: b.showBannerDescription !== false, showBannerButton: b.showBannerButton !== false, productLayout: ["grid","list","hybrid"].includes(b.productLayout) ? b.productLayout : "grid",
     introTitle: String(b.introTitle || "").slice(0, 80),
     introDescription: String(b.introDescription || "").slice(0, 160),
     bannerHeight: Math.max(120, Math.min(420, Number(b.bannerHeight) || 230)),
