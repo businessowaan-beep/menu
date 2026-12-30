@@ -194,6 +194,8 @@ module.exports = async ({
       await page.goto(base + "/alpha");
       await page.locator(".nav-cart-icon i").waitFor();
       await page.locator(".nav-cart-icon").click();
+      assert.equal(await page.locator("#cart-coupon-code").count(), 1);
+      assert.equal(await page.locator("#cart-coupon-code").isDisabled(), true);
       const item = await page.locator(".cart-line").innerText();
       assert.match(item, /جبنة/);
       assert.match(item, /بدون ملح/);
