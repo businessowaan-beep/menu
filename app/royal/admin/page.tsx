@@ -115,6 +115,7 @@ export default function Admin({
       contactPhone: "",
       bannerUrl: "",
       bannerSlides: [] as string[],
+      bannerIntervalSeconds: 5,
       bannerDesktopPosition: "50% 45%",
       bannerMobilePosition: "62% 50%",
       socialLinks: {
@@ -1976,6 +1977,23 @@ export default function Admin({
 </div>
 <div className="preference-panel" hidden={preference!=="banner"}>
             <BannerEditor images={[settings.bannerUrl||"",...(settings.bannerSlides||[])]} change={list=>SS(prev=>({...prev,bannerUrl:list[0]||"",bannerSlides:list.slice(1)}))}/>
+            <label className="admin-field-label" style={{ marginTop: 14 }}>
+              مدة الانتقال بين صور البانر (بالثواني)
+              <input
+                className="field"
+                type="number"
+                min={2}
+                max={60}
+                step={1}
+                inputMode="numeric"
+                value={settings.bannerIntervalSeconds ?? 5}
+                onChange={(e) => SS({
+                  ...settings,
+                  bannerIntervalSeconds: e.target.value === "" ? 5 : Math.max(2, Math.min(60, Math.round(Number(e.target.value) || 5))),
+                })}
+              />
+              <small className="admin-muted">تُطبّق المدة على جميع صور هذا المتجر، ويمكنك اختيار 2 إلى 60 ثانية.</small>
+            </label>
             {settings.bannerUrl && (
               <div className="admin-banner-crop-editor">
                 <h3>ضبط موضع البانر حسب الشاشة</h3>
