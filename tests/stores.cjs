@@ -241,37 +241,75 @@ test("isolated stores on production build", async (t) => {
     },
   );
   await t.test(
-    "banner list persistence, validation and isolation",
+    "responsive banner sets persist and remain isolated by tenant",
     async () => {
       const settings = await a.admin("settings");
-      const bannerUrl = "https://example.com/first.webp",
-        bannerSlides = [
-          "https://example.com/second.jpg",
-          "https://example.com/third.png",
-        ];
+      const desktopUrl = "https://example.com/desktop-first.webp";
+      const desktopSlides = [
+        "https://example.com/desktop-second.jpg",
+        "https://example.com/desktop-third.png",
+      ];
+      const mobileUrl = "https://example.com/mobile-first.webp";
+      const mobileSlides = ["https://example.com/mobile-second.webp"];
       await a.admin(
         "settings",
-        { ...settings, bannerUrl, bannerSlides },
+        {
+          ...settings,
+          bannerUrl: desktopUrl,
+          bannerSlides: desktopSlides,
+          bannerDesktopUrl: desktopUrl,
+          bannerDesktopSlides: desktopSlides,
+          bannerMobileUrl: mobileUrl,
+          bannerMobileSlides: mobileSlides,
+        },
         "PATCH",
       );
-      assert.deepEqual(
-        (await call("menu?slug=alpha")).bannerSlides,
-        bannerSlides,
-      );
-      assert.deepEqual((await call("menu?slug=beta")).bannerSlides, []);
+      const alphaMenu = await call("menu?slug=alpha");
+      assert.deepEqual(alphaMenu.bannerSlides, desktopSlides);
+      assert.deepEqual(alphaMenu.bannerDesktopSlides, desktopSlides);
+      assert.deepEqual(alphaMenu.bannerMobileSlides, mobileSlides);
+      const betaMenu = await call("menu?slug=beta");
+      assert.deepEqual(betaMenu.bannerSlides, []);
+      assert.deepEqual(betaMenu.bannerMobileSlides, []);
       await a.admin(
         "settings",
-        { ...settings, bannerSlides: ["not-an-image"] },
+        {
+          ...settings,
+          bannerUrl: desktopUrl,
+          bannerDesktopUrl: desktopUrl,
+          bannerSlides: ["not-an-image"],
+          bannerDesktopSlides: ["not-an-image"],
+        },
         "PATCH",
         400,
       );
       await a.admin(
         "settings",
-        { ...settings, bannerUrl, bannerSlides: [] },
+        {
+          ...settings,
+          bannerUrl: desktopUrl,
+          bannerSlides: [],
+          bannerDesktopUrl: desktopUrl,
+          bannerDesktopSlides: [],
+          bannerMobileUrl: "",
+          bannerMobileSlides: [],
+        },
         "PATCH",
       );
       assert.deepEqual((await a.admin("settings")).bannerSlides, []);
-      await a.admin("settings", { ...settings, bannerSlides: [] }, "PATCH");
+      await a.admin(
+        "settings",
+        {
+          ...settings,
+          bannerUrl: desktopUrl,
+          bannerSlides: [],
+          bannerDesktopUrl: desktopUrl,
+          bannerDesktopSlides: [],
+          bannerMobileUrl: "",
+          bannerMobileSlides: [],
+        },
+        "PATCH",
+      );
     },
   );
 
