@@ -1368,7 +1368,7 @@ export default function Home({
         </div>
       )}
       {cartOpen && (
-        <div className="cart-overlay" onClick={(e) => { if (e.target === e.currentTarget) setCartOpen(false); }}>
+        <div className="cart-overlay" onTouchMove={(e) => { if (e.target === e.currentTarget) e.preventDefault(); }} onClick={(e) => { if (e.target === e.currentTarget) setCartOpen(false); }}>
           <section className={"cart-sheet reference-cart " + (cart.length ? "" : "cart-empty-state")} role="dialog" aria-label="سلة المشتريات" onClick={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
             <div className="sheet-title">
