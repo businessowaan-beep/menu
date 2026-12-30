@@ -653,25 +653,26 @@ export default function Home({
   }
   // A storefront refresh starts at the menu header, not at a stale browser scroll position.
   useLayoutEffect(() => {
-    const previous = history.scrollRestoration;
     history.scrollRestoration = "manual";
     const reset = () => {
       if (!location.hash.startsWith("#item-")) window.scrollTo(0, 0);
     };
     reset();
-    const frame = requestAnimationFrame(() => requestAnimationFrame(reset));
+    let second = 0;
+    const frame = requestAnimationFrame(() => { second = requestAnimationFrame(reset); });
     const onShow = (event: PageTransitionEvent) => { if (event.persisted) reset(); };
     window.addEventListener("pageshow", onShow);
     return () => {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(second);
       window.removeEventListener("pageshow", onShow);
-      history.scrollRestoration = previous;
+
     };
   }, []);
 
   return (
     <div
-      data-reference-store={tenantSlug === "kaak-beid" ? "kaak-beid" : undefined}
+      data-reference-store="shared"
       data-storefront-version={modern ? "signature-v3" : "classic"}
       className={"app-page " + (modern ? "mobile-store" : "")}
       style={
@@ -1051,7 +1052,9 @@ export default function Home({
           <a
             aria-current="page"
             href="#store-top"
-            onClick={() => {
+            onClick={(event) => {
+              event.preventDefault();
+              window.scrollTo({ top: 0, behavior: "smooth" });
               setSelectedProduct(null);
               chooseCategory("الكل");
               setSearch("");
@@ -1060,7 +1063,7 @@ export default function Home({
             <HomeIcon size={22} />
             <span>الرئيسية</span>
           </a>
-          <a href="#store-categories" onClick={() => setSelectedProduct(null)}>
+          <a href="#store-categories" onClick={(event) => { event.preventDefault(); setSelectedProduct(null); document.getElementById("store-categories")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
             <Grid2X2 size={22} />
             <span>التصنيفات</span>
           </a>
