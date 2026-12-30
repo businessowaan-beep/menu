@@ -18,9 +18,11 @@ async function compress(file: File) {
 export function BannerEditor({
   images,
   change,
+  title = "صور البانر",
 }: {
   images: string[];
   change: (list: string[]) => void;
+  title?: string;
 }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -37,7 +39,7 @@ export function BannerEditor({
   }
   return (
     <fieldset disabled={busy} style={{ minWidth: 0, border: 0, padding: 0 }}>
-      <legend>صور البانر</legend>
+      <legend>{title}</legend>
       <p className="admin-muted">
         عند إضافة أكثر من صورة، تتبدّل تلقائياً حسب المدة التي تحددها أدناه. احفظ
         الإعدادات بعد التعديل.
