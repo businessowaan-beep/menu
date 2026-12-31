@@ -1516,6 +1516,14 @@ export default function Home({
               )}
             </div>
             {cart.length > 0 && <>
+            <div className="cart-coupon-entry">
+              <label className="coupon-input" htmlFor="cart-coupon-code">
+                <span>عندك كوبون خصم؟</span>
+                <input id="cart-coupon-code" className="field" value={coupon} placeholder="اكتب رمز الكوبون هنا"
+                  autoComplete="off" onChange={e=>Coupon(e.target.value.toUpperCase().replace(/\s+/g,""))}/>
+                <small>أدخل رمز الكوبون إن وجد، وسيظهر الخصم في ملخص الطلب بعد التحقق.</small>
+              </label>
+            </div>
             <div className="checkout-fields">
               <label>
                 الاسم
@@ -1668,10 +1676,7 @@ export default function Home({
                 />
               </label>
             </div>
-            <label className="coupon-input">رمز الخصم
-              <input id="cart-coupon-code" className="field" value={coupon} placeholder="اكتب رمز الكوبون هنا"
-                autoComplete="off" onChange={e=>Coupon(e.target.value.toUpperCase().replace(/\s+/g,""))}/>
-            </label>
+
             {initialData.orderingPaused && (
               <p className="error-message">
                 المتجر متوقف مؤقتاً عن استقبال الطلبات حالياً.

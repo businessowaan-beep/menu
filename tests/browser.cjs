@@ -231,7 +231,21 @@ module.exports = async ({
       await page.locator(".cart-line").waitFor();
       assert.equal(await page.locator(".cart-scroll-content").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
       assert.match(await page.locator(".bill-total").innerText(),/3.50/);
-      assert.equal(await page.locator("#cart-coupon-code").count(), 0);
+      const coupon = page.locator("#cart-coupon-code");
+      assert.equal(await coupon.count(), 1, "coupon must exist in a non-empty cart");
+      assert.equal(await coupon.isVisible(), true, "coupon must be visible");
+      assert.equal(await coupon.evaluate(el => !!(el.compareDocumentPosition(document.querySelector(".checkout-fields")) & Node.DOCUMENT_POSITION_FOLLOWING)), true, "coupon must precede customer details");
+      for (const width of [320,390,430]) {
+        await page.setViewportSize({width,height:830});
+        await coupon.scrollIntoViewIfNeeded();
+        const bounds = await coupon.boundingBox();
+        assert.ok(bounds && bounds.width > 0 && bounds.height >= 44, "coupon must be visible and usable at " + width);
+      }
+      await coupon.fill("invalidcoupon");
+      assert.equal(await coupon.inputValue(), "INVALIDCOUPON");
+      await page.getByText("الكوبون غير صالح أو لم تتحقق شروطه").waitFor();
+      await coupon.fill("");
+      await page.waitForFunction(() => !document.querySelector(".bill p[role=alert]"));
       const item = await page.locator(".cart-line").innerText();
       assert.match(item, /جبنة/);
       assert.match(item, /بدون ملح/);
@@ -253,6 +267,11 @@ module.exports = async ({
         null,
       );
       console.log("cart cleared on success");
+      await page.locator(".nav-cart-icon").click();
+      await page.getByText("سلتك فارغة حالياً").waitFor();
+      assert.equal(await page.locator("#cart-coupon-code").count(), 0, "empty cart must not show coupon");
+      assert.equal(await page.locator("#checkout-customer-name").count(), 0, "empty cart must not show checkout fields");
+      await page.locator(".nav-cart-icon").click();
 
       await page
         .context()
