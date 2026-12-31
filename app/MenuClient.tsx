@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  Search, MoreHorizontal, ChefHat, Bike, ShieldCheck, Star, Check,
+  MoreHorizontal, ChefHat, Bike, ShieldCheck, Star, Check,
   Plus,
   Minus,
   ShoppingBag,
@@ -203,7 +203,6 @@ export default function Home({
   const [products, setProducts] = useState<Product[]>(initialData.products),
     [cats, setCats] = useState(["الكل", ...initialData.categories]),
     [cat, setCat] = useState("الكل"),
-    [search, setSearch] = useState(""),
     [coupon, Coupon] = useState(""),
     [cart, setCart] = useState<CartItem[]>([]),
     [cartOpen, setCartOpen] = useState(false),
@@ -410,39 +409,7 @@ export default function Home({
         window.prompt("انسخ رابط المنتج", url);
     }
   }
-  const normalizeSearch = (v: string) => v.toLowerCase().normalize("NFD").replace(/[\u064b-\u065f\u0670]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
-  const tokenDistance = (a: string, b: string) => {
-    if (a === b) return 0;
-    if (Math.abs(a.length-b.length)>2) return 3;
-    let prev = Array.from({length:b.length+1},(_,i)=>i);
-    for(let i=1;i<=a.length;i++){
-      const next=[i];
-      for(let j=1;j<=b.length;j++) next[j]=Math.min(next[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
-      prev=next;
-    }
-    return prev[b.length];
-  };
-  const visible = useMemo(
-    () => {
-      const terms = normalizeSearch(search).split(" ").filter(Boolean);
-      return products.map(p => {
-        const name = normalizeSearch(p.name);
-        const hay = normalizeSearch([p.name, p.category, p.description || ""].join(" "));
-        const tokens = hay.split(" ");
-        let score = 0;
-        const match = terms.every(t => {
-          if(name.includes(t)){score+=5;return true;}
-          if(hay.includes(t)){score+=2;return true;}
-          if(t.length<3) return false;
-          const closest = tokens.reduce((best,word)=>Math.min(best,tokenDistance(t,word)),3);
-          if(closest<=1){score+=1;return true;}
-          return false;
-        });
-        return {p,score,match};
-      }).filter(x=>(cat==="الكل" || x.p.category===cat) && x.match).sort((a,b)=>b.score-a.score).map(x=>x.p);
-    },
-    [products, cat, search],
-  );
+  const visible = useMemo(() => products.filter(p => cat === "الكل" || p.category === cat), [products, cat]);
   const total = cart.reduce((s, x) => s + x.qty * x.product.price, 0),
     count = cart.reduce((s, x) => s + x.qty, 0);
   const [quote,setQuote] = useState<{key:string; subtotal?:number;discount?:number;total?:number;error?:string}>();
@@ -487,7 +454,6 @@ export default function Home({
     setInfoOpen(false);
     setSelectedProduct(null);
     chooseCategory("الكل");
-    setSearch("");
     window.requestAnimationFrame(() =>
       window.scrollTo({ top: 0, behavior: "smooth" }),
     );
@@ -891,7 +857,7 @@ export default function Home({
                 {initialData.showBannerDescription !== false && <p>{initialData.introDescription || "نكهات طازجة وتجربة طلب سهلة."}</p>}
               </>
             )}
-            {initialData.showBannerButton !== false && <a href="#store-search" className="signature-hero-cta">
+            {initialData.showBannerButton !== false && <a href="#store-products" className="signature-hero-cta">
               اكتشف القائمة <ArrowLeft size={16} />
             </a>}
           </div>
@@ -900,27 +866,7 @@ export default function Home({
             <span>{restaurantName}</span>
           </div>
         </Banner>
-        <div className="search-box" id="store-search">
-          <Search size={19} />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="ابحث عن منتج..."
-            aria-label="البحث عن المنتجات"
-            autoComplete="off"
-            inputMode="search"
-          />
-          {search && (
-            <button onClick={() => setSearch("")}>
-              <X size={16} />
-            </button>
-          )}
-        </div>
-        {search.trim() && (
-          <div className="store-search-feedback" role="status" aria-live="polite">
-            {visible.length ? <>وجدنا <strong>{visible.length}</strong> نتيجة لبحثك</> : "ما لقينا نتيجة مطابقة تماماً — جرّب كلمة أقصر أو مختلفة"}
-          </div>
-        )}
+        <div id="store-products" />
         {initialData.menuImageEnabled !== false && initialData.menuImageVersion && (
           <button type="button" className="store-menu-image-button" onClick={() => setMenuImageOpen(true)} style={{display:"flex",alignItems:"center",justifyContent:"center",gap:9,width:"100%",margin:"12px 0",padding:"13px 18px",border:0,borderRadius:14,background:initialData.menuButtonBackground || initialData.buttonBackground,color:initialData.menuButtonText || initialData.buttonText,fontSize:16,fontWeight:700,cursor:"pointer"}}>
             <Utensils size={19} aria-hidden="true" /> القائمة
@@ -987,7 +933,6 @@ export default function Home({
             className="show-menu"
             onClick={() => {
               chooseCategory("الكل");
-              setSearch("");
               document.querySelector(".food-grid")?.scrollIntoView();
             }}
           >
@@ -1077,12 +1022,8 @@ export default function Home({
               <div className="empty-icon">
                 <Utensils />
               </div>
-              <h3>{search ? "ما لقينا هالصنف" : "قائمتنا قيد التجهيز"}</h3>
-              <p>
-                {search
-                  ? "جرّب كلمة بحث ثانية أو اختار تصنيف مختلف."
-                  : "قريباً ستظهر المنتجات هنا. تابعونا!"}
-              </p>
+              <h3>قائمتنا قيد التجهيز</h3>
+              <p>قريباً ستظهر المنتجات هنا. تابعونا!</p>
             </div>
           )}
         </section>
