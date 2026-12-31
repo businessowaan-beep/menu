@@ -108,6 +108,9 @@ export async function PATCH(req: NextRequest) {
     /^#[0-9a-f]{6}$/i.test(String(v || "")) ? String(v) : d;
   const set = {
     storefrontLayoutVersion: 2,
+    menuImageEnabled: b.menuImageEnabled !== false,
+    menuButtonBackground: color(b.menuButtonBackground, color(b.buttonBackground, "#171613")),
+    menuButtonText: color(b.menuButtonText, color(b.buttonText, "#ffffff")),
     storefrontStyle: b.storefrontStyle === "classic" ? "classic" : "mobile",
     mapUrl: mapUrl.slice(0, 1000),
     mapLabel: String(b.mapLabel || "موقع المتجر").slice(0, 80),

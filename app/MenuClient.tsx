@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Search, MoreHorizontal, ChefHat, Bike, ShieldCheck, Star, Check,
   Plus,
@@ -85,6 +86,10 @@ type MenuInitialData = {
   showIntro: boolean;
   introTitle: string;
   introDescription: string;
+  menuImageVersion?: string;
+  menuImageEnabled?: boolean;
+  menuButtonBackground?: string;
+  menuButtonText?: string;
   bannerHeight: number;
   productColumns: number;
   stickyCategories: boolean;
@@ -164,6 +169,17 @@ export default function Home({
   }) || navText;
   const modern = true;
   const [infoOpen, setInfoOpen] = useState(false);
+  const [menuImageOpen, setMenuImageOpen] = useState(false);
+  const menuCloseRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!menuImageOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    menuCloseRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuImageOpen(false); };
+    document.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = previous; document.removeEventListener("keydown", onKey); };
+  }, [menuImageOpen]);
   const mapHref = (() => {
     try {
       const u = new URL(initialData.mapUrl);
@@ -904,6 +920,19 @@ export default function Home({
           <div className="store-search-feedback" role="status" aria-live="polite">
             {visible.length ? <>وجدنا <strong>{visible.length}</strong> نتيجة لبحثك</> : "ما لقينا نتيجة مطابقة تماماً — جرّب كلمة أقصر أو مختلفة"}
           </div>
+        )}
+        {initialData.menuImageEnabled !== false && initialData.menuImageVersion && (
+          <button type="button" className="store-menu-image-button" onClick={() => setMenuImageOpen(true)} style={{display:"flex",alignItems:"center",justifyContent:"center",gap:9,width:"100%",margin:"12px 0",padding:"13px 18px",border:0,borderRadius:14,background:initialData.menuButtonBackground || initialData.buttonBackground,color:initialData.menuButtonText || initialData.buttonText,fontSize:16,fontWeight:700,cursor:"pointer"}}>
+            <Utensils size={19} aria-hidden="true" /> القائمة
+          </button>
+        )}
+        {menuImageOpen && initialData.menuImageVersion && createPortal(
+          <div onClick={() => setMenuImageOpen(false)} style={{position:"fixed",inset:0,zIndex:10000,background:"rgba(0,0,0,.78)",display:"flex",alignItems:"center",justifyContent:"center",padding:"max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom))"}}>
+            <section role="dialog" aria-modal="true" aria-label="صورة القائمة" onClick={e=>e.stopPropagation()} style={{position:"relative",width:"min(100%, 760px)",maxHeight:"100%",overflow:"auto",borderRadius:16,background:initialData.cardBackground,padding:10}}>
+              <button ref={menuCloseRef} type="button" aria-label="إغلاق القائمة" onClick={() => setMenuImageOpen(false)} style={{position:"absolute",top:12,insetInlineEnd:12,zIndex:1,width:42,height:42,border:0,borderRadius:"50%",background:"rgba(0,0,0,.78)",color:"#fff",display:"grid",placeItems:"center",cursor:"pointer"}}><X size={24}/></button>
+              <img src={"/api/store/menu-image?slug="+encodeURIComponent(tenantSlug)+"&v="+encodeURIComponent(initialData.menuImageVersion)} alt="قائمة المتجر" style={{display:"block",width:"100%",height:"auto",maxHeight:"80vh",objectFit:"contain",borderRadius:10}} />
+            </section>
+          </div>, document.body
         )}
         <div
           className={

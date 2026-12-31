@@ -80,6 +80,10 @@ export default function Admin({
       showBannerTitle: true, showBannerDescription: true, showBannerButton: true, productLayout: "grid",
       introTitle: "تصفح منتجاتنا",
       introDescription: "اختار المنتجات وأرسل طلبك بسهولة.",
+      menuImageVersion: "",
+      menuImageEnabled: true,
+      menuButtonBackground: "#171613",
+      menuButtonText: "#ffffff",
       bannerHeight: 230,
       productColumns: 2,
       stickyCategories: true,
@@ -190,7 +194,7 @@ export default function Admin({
   const [preference,setPreference]=useState("identity")
   const operations=useStoreTools(tenantSlug,settings.restaurantName,logged);
   const {tools,saveTool,printOrder}=operations
-  const sections=Object.entries({"identity":"بيانات المتجر","contact":"التواصل والموقع","appearance":"واجهة المتجر","colors":"الألوان","banner":"صور البانر","intro":"نص البانر","delivery":"استلام الطلبات","payment":"الدفع","alerts":"التنبيهات","promotions":"العروض والكوبونات","reviews":"التقييمات","printing":"الطباعة","kds":"شاشة المطبخ"}).filter(([id])=>!["promotions","reviews","printing","kds"].includes(id)||tools.features[id])
+  const sections=Object.entries({"identity":"بيانات المتجر","contact":"التواصل والموقع","appearance":"واجهة المتجر","colors":"الألوان","menuImage":"صورة القائمة","banner":"صور البانر","intro":"نص البانر","delivery":"استلام الطلبات","payment":"الدفع","alerts":"التنبيهات","promotions":"العروض والكوبونات","reviews":"التقييمات","printing":"الطباعة","kds":"شاشة المطبخ"}).filter(([id])=>!["promotions","reviews","printing","kds"].includes(id)||tools.features[id])
   useEffect(()=>{if(!logged)setPreference("identity")},[logged])
   async function load() {
     const [p, o, s, k, cu] = await Promise.all([
@@ -1978,6 +1982,20 @@ export default function Admin({
                 </div>
               </div>
             </div>
+</div>
+<div className="preference-panel" hidden={preference!=="menuImage"}>
+  <div className="admin-social-settings">
+    <h3>صورة القائمة في واجهة المتجر</h3>
+    <p className="admin-muted">ارفع صورة القائمة من جهازك. تظهر كبسة القائمة بين البحث والأقسام، وتفتح الصورة كاملة. الحد الأقصى 3 ميجابايت.</p>
+    <label className="admin-field-label">رفع أو استبدال صورة القائمة
+      <input className="field" type="file" accept="image/jpeg,image/png,image/webp" onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;if(file.size>3*1024*1024){E("حجم الصورة أكبر من 3 ميجابايت");return;}const fd=new FormData();fd.append("image",file);try{const r=await adminFetch("/api/store/menu-image",{method:"POST",body:fd});const d=await r.json();if(!r.ok){E(d.error||"تعذر رفع الصورة");return;}SS(prev=>({...prev,menuImageVersion:d.version}));E("تم رفع صورة القائمة. احفظ الإعدادات لتفعيل الألوان والظهور.");}catch{E("تعذر رفع الصورة");}}}/>
+    </label>
+    {settings.menuImageVersion && <img src={"/api/store/menu-image?slug="+encodeURIComponent(tenantSlug)+"&v="+encodeURIComponent(settings.menuImageVersion)} alt="معاينة صورة القائمة" style={{maxWidth:"100%",maxHeight:240,objectFit:"contain",borderRadius:12}}/>}
+    <label className="admin-field-label"><input type="checkbox" checked={settings.menuImageEnabled!==false} onChange={e=>SS({...settings,menuImageEnabled:e.target.checked})}/> إظهار كبسة القائمة في المتجر</label>
+    <label className="admin-field-label">لون خلفية الكبسة<input className="field" type="color" value={settings.menuButtonBackground||"#171613"} onChange={e=>SS({...settings,menuButtonBackground:e.target.value})}/></label>
+    <label className="admin-field-label">لون نص وأيقونة الكبسة<input className="field" type="color" value={settings.menuButtonText||"#ffffff"} onChange={e=>SS({...settings,menuButtonText:e.target.value})}/></label>
+    <button type="button" style={{background:settings.menuButtonBackground,color:settings.menuButtonText,border:0,borderRadius:12,padding:"12px 24px",fontWeight:700}}>القائمة</button>
+  </div>
 </div>
 <div className="preference-panel" hidden={preference!=="banner"}>
             <div className="banner-device-editors">
