@@ -234,12 +234,13 @@ module.exports = async ({
       const coupon = page.locator("#cart-coupon-code");
       assert.equal(await coupon.count(), 1, "coupon must exist in a non-empty cart");
       assert.equal(await coupon.isVisible(), true, "coupon must be visible");
-      assert.equal(await coupon.evaluate(el => !!(el.compareDocumentPosition(document.querySelector(".checkout-fields")) & Node.DOCUMENT_POSITION_FOLLOWING)), true, "coupon must precede customer details");
+      assert.equal(await coupon.evaluate(el => !!(el.compareDocumentPosition(document.querySelector(".checkout-fields")) & Node.DOCUMENT_POSITION_PRECEDING)), true, "coupon must follow customer details");
+      assert.equal(await coupon.evaluate(el => !!(el.compareDocumentPosition(document.querySelector(".cart-actions-footer")) & Node.DOCUMENT_POSITION_FOLLOWING)), true, "coupon must precede totals");
       for (const width of [320,390,430]) {
         await page.setViewportSize({width,height:830});
         await coupon.scrollIntoViewIfNeeded();
         const bounds = await coupon.boundingBox();
-        assert.ok(bounds && bounds.width > 0 && bounds.height >= 44, "coupon must be visible and usable at " + width);
+        assert.ok(bounds && bounds.width > 0 && bounds.height >= 38 && bounds.height <= 44, "coupon must be visible and usable at " + width);
       }
       await coupon.fill("invalidcoupon");
       assert.equal(await coupon.inputValue(), "INVALIDCOUPON");

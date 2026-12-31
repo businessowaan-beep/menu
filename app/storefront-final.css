@@ -250,41 +250,9 @@ html.menu-cart-open body {position:fixed!important;top:var(--menu-offset)!import
   pointer-events:none!important;
 }
 
-/* Coupon is an explicit, visible part of a non-empty cart, before checkout. */
-.reference-cart .cart-scroll-content .cart-coupon-entry {
-  display:block!important;
-  visibility:visible!important;
-  opacity:1!important;
-  position:relative!important;
-  margin:14px 0!important;
-  padding:14px!important;
-  border:1.5px solid var(--store-primary)!important;
-  border-radius:14px!important;
-  background:var(--store-card-bg, var(--store-card, #fff))!important;
-  color:var(--store-text)!important;
-}
-.reference-cart .cart-scroll-content .cart-coupon-entry .coupon-input {
-  display:grid!important;
-  gap:8px!important;
-  margin:0!important;
-  padding:0!important;
-  color:inherit!important;
-  font-weight:700!important;
-}
-.reference-cart .cart-coupon-entry #cart-coupon-code {
-  display:block!important;
-  visibility:visible!important;
-  opacity:1!important;
-  width:100%!important;
-  min-height:48px!important;
-  box-sizing:border-box!important;
-  padding:10px 12px!important;
-  border:1.5px solid var(--store-primary)!important;
-  border-radius:10px!important;
-  background:var(--store-card-bg, var(--store-card, #fff))!important;
-  color:var(--store-text)!important;
-  font-size:16px!important;
-}
-.reference-cart .cart-coupon-entry #cart-coupon-code::placeholder {color:var(--store-text)!important;opacity:.68!important}
+/* Compact optional coupon at the end of cart content, above the totals. */
+.reference-cart .cart-scroll-content .cart-coupon-entry {display:block!important;margin:12px 0 4px!important;padding:0!important;color:var(--store-text)!important}
+.reference-cart .cart-coupon-entry .coupon-input {display:grid!important;gap:4px!important;margin:0!important;padding:0!important;color:inherit!important;font-size:12px!important;font-weight:600!important}
+.reference-cart .cart-coupon-entry #cart-coupon-code {display:block!important;width:100%!important;height:38px!important;min-height:38px!important;box-sizing:border-box!important;padding:5px 10px!important;border:1px solid var(--store-border, #d1d5db)!important;border-radius:8px!important;background:transparent!important;color:var(--store-text)!important;font-size:13px!important}
+.reference-cart .cart-coupon-entry #cart-coupon-code::placeholder {color:var(--store-text)!important;opacity:.6!important}
 .reference-cart .cart-coupon-entry #cart-coupon-code:focus-visible {outline:2px solid var(--store-primary)!important;outline-offset:2px!important}
-.reference-cart .cart-coupon-entry small {font-size:12px!important;font-weight:400!important;line-height:1.5!important;color:inherit!important}
